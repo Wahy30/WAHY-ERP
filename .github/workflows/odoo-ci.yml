@@ -50,6 +50,9 @@ jobs:
           action="$(docker compose exec -T db psql -U odoo -d wahy_ci -Atc "SELECT res_id FROM ir_model_data WHERE module='wahy_teachers' AND name='action_wahy_teacher'")"
           [[ "$action" =~ ^[0-9]+$ ]]
           echo "WAHY_TEACHER_ACTION_ID=$action" >> "$GITHUB_ENV"
+          launcher="$(docker compose exec -T db psql -U odoo -d wahy_ci -Atc "SELECT res_id FROM ir_model_data WHERE module='wahy_core' AND name='action_wahy_launcher'")"
+          [[ "$launcher" =~ ^[0-9]+$ ]]
+          echo "WAHY_LAUNCHER_ACTION_ID=$launcher" >> "$GITHUB_ENV"
       - name: Start native web client
         env:
           ODOO_DB_NAME: wahy_ci

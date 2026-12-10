@@ -8,6 +8,6 @@
     "installable": True,
     "assets": {
         "web._assets_primary_variables": [("before", "web/static/src/scss/primary_variables.scss", "wahy_core/static/src/scss/brand_variables.scss")],
-        "web.assets_backend": ["wahy_core/static/src/scss/brand.scss"],
+        "web.assets_backend": ["wahy_core/static/src/scss/brand.scss", "wahy_core/static/src/launcher/launcher.js", "wahy_core/static/src/launcher/launcher.xml", "wahy_core/static/src/launcher/launcher.scss"],
     },
 }

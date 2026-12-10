@@ -1,0 +1,36 @@
+.wahy-launcher {
+    .wahy-launcher-header {
+        background: #004335;
+        color: #fff;
+        border-bottom: 2px solid #d4ac61;
+        text-align: center;
+        padding: 1.5rem;
+        img { width: 72px; height: 72px; object-fit: contain; }
+        h1 { margin: .5rem 0 0; font-size: 1.5rem; }
+    }
+    .wahy-launcher-content {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 1.5rem;
+        h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+    }
+    .wahy-launcher-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 220px));
+        gap: 1rem;
+    }
+    .wahy-launcher-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 132px;
+        gap: .75rem;
+        border: 1px solid #d4ac61;
+        border-radius: 12px;
+        color: inherit;
+        background: var(--body-bg, transparent);
+        i { font-size: 2rem; color: #a67c32; }
+        &:focus-visible { outline: 3px solid #d4ac61; outline-offset: 3px; }
+    }
+}

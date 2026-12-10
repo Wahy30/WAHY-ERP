@@ -1,0 +1,3 @@
+# First native launcher slice
+This is a functional first slice, not the approved six-section visual design completed. It is a native Odoo client action, reached via Wahy Home under the Wahy app. It displays only the existing teacher menu when visible to the current user, and opens the native menu via Odoo's own menu service. No fake cards or hard-coded action IDs in the UI. Current access remains restricted to system administrators. The native ACL is authoritative; menu visibility is not a security boundary.
+Pending: agreed six-section grouping, approved module icon assets, full Arabic labels, mobile visual review, other module destinations as they are implemented, and role-specific access. No upstream changes.
