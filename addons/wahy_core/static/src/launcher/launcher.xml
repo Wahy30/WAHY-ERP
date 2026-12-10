@@ -9,14 +9,14 @@
             <section class="wahy-launcher-content">
                 <h2>Academy sections</h2>
                 <div class="wahy-launcher-grid">
-                    <t t-foreach="entries" t-as="entry" t-key="entry.id">
+                    <t t-foreach="this.entries" t-as="entry" t-key="entry.id">
                         <button class="wahy-launcher-tile" type="button" t-on-click="() => this.open(entry)" t-att-data-menu-xmlid="entry.xmlid">
                             <i class="fa fa-users" aria-hidden="true"/>
                             <span t-esc="entry.name"/>
                         </button>
                     </t>
                 </div>
-                <p t-if="!entries.length">No available sections.</p>
+                <p t-if="!this.entries.length">No available sections.</p>
             </section>
         </main>
     </t>

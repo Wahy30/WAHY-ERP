@@ -21,6 +21,8 @@ with sync_playwright() as p:
     desktop = browser.new_context(viewport={"width": 1440, "height": 900})
     page = desktop.new_page()
     page.set_default_timeout(45_000)
+    page.on("pageerror", lambda error: print(f"BROWSER_PAGE_ERROR: {error}", flush=True))
+    page.on("console", lambda msg: print(f"BROWSER_CONSOLE_ERROR: {msg.text}", flush=True) if msg.type == "error" else None)
     try:
         page.goto(f"{BASE}/web/login?db=wahy_ci", wait_until="domcontentloaded")
         page.locator("input[name=login]").fill("admin")
@@ -30,7 +32,7 @@ with sync_playwright() as p:
         expect(page.locator(".o_main_navbar")).to_have_css("background-color", "rgb(0, 67, 53)")
         page.goto(f"{BASE}/odoo/action-{int(os.environ['WAHY_LAUNCHER_ACTION_ID'])}", wait_until="domcontentloaded")
         expect(page.locator(".wahy-launcher")).to_be_visible(timeout=90_000)
-        tile = page.locator('[data-menu-xmlid="wahy_teachers.menu_wahy_teachers"]')
+        tile = page.locator('.wahy-launcher [data-menu-xmlid="wahy_teachers.menu_wahy_teachers"]')
         expect(tile).to_be_visible()
         page.screenshot(path=str(ARTIFACTS / "wahy-launcher-desktop.png"))
         tile.click()
@@ -67,6 +69,10 @@ with sync_playwright() as p:
         finally:
             mobile.close()
         print("WAHY_NATIVE_BROWSER_OK")
+    except Exception:
+        page.screenshot(path=str(ARTIFACTS / "browser-failure.png"))
+        print(f"BROWSER_FAILURE_URL: {page.url}", flush=True)
+        raise
     finally:
         desktop.close()
         browser.close()
