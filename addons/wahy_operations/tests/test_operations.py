@@ -131,6 +131,27 @@ class TestWahyOperations(TransactionCase):
         self.subscription.teacher_id = other_teacher
         self.assertEqual(report.teacher_id, self.teacher)
 
+    def test_academy_reviewers_can_create_unsent_progress_drafts(self):
+        for role, month in [("owner", "2026-01-01"), ("management", "2026-02-01")]:
+            with self.subTest(role=role):
+                reviewer = self._user_for_role(role)
+                reports = self.env["wahy.progress"].with_user(reviewer)
+                values = {
+                    "name": "Synthetic draft",
+                    "subscription_id": self.subscription.id,
+                    "month": month,
+                }
+                report = reports.with_context(
+                    default_delivery_mail_id=999999,
+                    default_legacy_delivery_state="sent",
+                    default_state="approved",
+                ).create(values)
+                self.assertEqual(report.state, "draft")
+                self.assertEqual(report.delivery_state, "not_sent")
+                self.assertFalse(report.sudo().delivery_mail_id)
+                with self.assertRaises(AccessError), self.env.cr.savepoint():
+                    reports.create({**values, "delivery_mail_id": 999999})
+
     def test_progress_delivery_tracks_native_queue_and_corrections(self):
         self.env.company.email = "academy@example.test"
         self.family.email = "parent@example.test"

@@ -59,17 +59,21 @@ class WahyProgress(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        if "default_teacher_user_id" in self.env.context:
+            raise AccessError(_("Teacher access is derived from the linked teacher."))
         vals_list = [dict(vals) for vals in vals_list]
         for vals in vals_list:
             if self._workflow_fields.intersection(vals):
                 raise AccessError(_("Use the report workflow to set its status and revision."))
             subscription = self.env["wahy.subscription"].browse(vals.get("subscription_id") or self.env.context.get("default_subscription_id"))
             subscription.check_access("read")
-            if "default_teacher_user_id" in self.env.context:
-                raise AccessError(_("Teacher access is derived from the linked teacher."))
             vals.update(teacher_id=subscription.teacher_id.id, state="draft", current=True, version=1,
-                        supersedes_id=False, correction_reason=False, delivery_mail_id=False)
-        return super().create(vals_list)
+                        supersedes_id=False, correction_reason=False)
+        # Keep workflow defaults out of RPC context without writing a field that
+        # only technical administrators can access.
+        workflow_defaults = {f"default_{field}" for field in self._workflow_fields}
+        context = {key: value for key, value in self.env.context.items() if key not in workflow_defaults}
+        return super(WahyProgress, self.with_context(context)).create(vals_list)
 
     def write(self, vals):
         if self._workflow_fields.intersection(vals):
