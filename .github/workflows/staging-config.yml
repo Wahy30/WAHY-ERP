@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Fast preflight regression tests
+        run: python3 test_preflight_checks.py
       - name: Validate isolated compose and proxy
         run: |
           set -euo pipefail
