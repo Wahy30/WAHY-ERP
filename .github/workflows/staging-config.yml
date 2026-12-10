@@ -1,0 +1,31 @@
+name: Staging config validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: deploy/staging
+    env:
+      STAGING_HOST: staging.example.test
+      STAGING_GATE_USER: synthetic
+      POSTGRES_PASSWORD: disposable-ci-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate isolated compose and proxy
+        run: |
+          set -euo pipefail
+          mkdir -p private
+          cp odoo.conf.example private/odoo.conf
+          export STAGING_GATE_HASH="$(docker run --rm caddy:2 caddy hash-password --plaintext disposable-ci-not-a-secret)"
+          docker compose config -q
+          docker compose config --format json | python3 -c 'import json,sys; c=json.load(sys.stdin); s=c["services"]; assert not s["db"].get("ports"); assert not s["odoo"].get("ports"); assert {int(p["target"]) for p in s["proxy"]["ports"]} == {80,443}; assert c["networks"]["backend"]["internal"]; assert "staging_pg" in c["volumes"]; assert "staging_filestore" in c["volumes"]'
+          docker compose run --rm --no-deps proxy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile

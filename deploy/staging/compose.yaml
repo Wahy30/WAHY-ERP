@@ -1,0 +1,59 @@
+# Staging only. Run from this directory using a private .env.
+name: wahy-staging
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:16}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set staging DB password}
+      POSTGRES_DB: postgres
+    volumes:
+      - staging_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [backend]
+  odoo:
+    image: ${ODOO_IMAGE:-odoo:20.0-20261203}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: ${POSTGRES_PASSWORD:?set staging DB password}
+    volumes:
+      - ../../addons:/mnt/extra-addons:ro
+      - ./private/odoo.conf:/etc/odoo/odoo.conf:ro
+      - staging_filestore:/var/lib/odoo
+    command: ["odoo", "-d", "wahy_staging", "--db-filter=^wahy_staging$", "--no-database-list", "--proxy-mode", "--workers=0", "--max-cron-threads=0"]
+    networks: [backend, frontend]
+  proxy:
+    image: ${CADDY_IMAGE:-caddy:2}
+    restart: unless-stopped
+    depends_on: [odoo]
+    environment:
+      STAGING_HOST: ${STAGING_HOST:?set verified staging hostname}
+      STAGING_GATE_USER: ${STAGING_GATE_USER:?set gateway username}
+      STAGING_GATE_HASH: ${STAGING_GATE_HASH:?set gateway password hash}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - staging_tls:/data
+      - staging_proxy_config:/config
+    networks: [frontend]
+networks:
+  backend:
+    internal: true
+  frontend: {}
+volumes:
+  staging_pg:
+  staging_filestore:
+  staging_tls:
+  staging_proxy_config:

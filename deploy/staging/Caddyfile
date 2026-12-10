@@ -1,0 +1,13 @@
+{$STAGING_HOST} {
+    basic_auth {
+        {$STAGING_GATE_USER} {$STAGING_GATE_HASH}
+    }
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy same-origin
+        X-Robots-Tag "noindex, nofollow"
+    }
+    reverse_proxy odoo:8069 {
+        header_up -Authorization
+    }
+}
