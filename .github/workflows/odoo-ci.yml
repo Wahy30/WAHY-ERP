@@ -90,6 +90,8 @@ jobs:
           exit 1
       - name: Native Arabic RTL and PWA identity test
         run: .venv/bin/python scripts/arabic_pwa_smoke.py
+      - name: Install age encryption tool
+        run: sudo apt-get update && sudo apt-get install -y age
       - name: Verify database and filestore recovery
         run: bash scripts/ci_restore_drill.sh
       - uses: actions/upload-artifact@v4

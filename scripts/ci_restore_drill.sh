@@ -36,6 +36,25 @@ test -s "$backup/database.dump"
 test -s "$backup/filestore.tar"
 (cd "$backup" && sha256sum database.dump filestore.tar > SHA256SUMS && sha256sum -c SHA256SUMS)
 
+# Verify the actual public-key encryption helper before restoring.
+# Both private keys are ephemeral CI-only keys, never artifacts.
+keydir="$(mktemp -d)"
+trap 'rm -rf "$backup" "$keydir"' EXIT
+age-keygen -o "$keydir/identity.txt"
+age-keygen -o "$keydir/wrong.txt"
+recipient="$(age-keygen -y "$keydir/identity.txt")"
+bash scripts/encrypt_backup.sh "$backup" "$keydir/snapshot.age" "$recipient"
+if age --decrypt -i "$keydir/wrong.txt" "$keydir/snapshot.age" >/dev/null 2>&1; then
+  echo "Wrong identity unexpectedly decrypted the snapshot" >&2
+  exit 1
+fi
+# Verify recovery from encrypted bytes, not the original plaintext files.
+rm -- "$backup/database.dump" "$backup/filestore.tar" "$backup/SHA256SUMS"
+age --decrypt -i "$keydir/identity.txt" "$keydir/snapshot.age" |
+  tar -C "$backup" -xf - database.dump filestore.tar SHA256SUMS
+(cd "$backup" && sha256sum -c SHA256SUMS)
+echo "WAHY_BACKUP_ENCRYPTION_OK"
+
 # Restore into a distinct database and filestore; the source remains untouched.
 docker compose exec -T db createdb -U odoo -O odoo wahy_restore
 docker compose exec -T db pg_restore -U odoo --exit-on-error -d wahy_restore < "$backup/database.dump"
