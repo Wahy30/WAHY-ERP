@@ -1,0 +1,46 @@
+name: Native Odoo CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: wahy-ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate disposable database password
+        run: |
+          password="$(openssl rand -hex 32)"
+          echo "::add-mask::$password"
+          echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+      - name: Start PostgreSQL
+        run: docker compose up -d --wait db
+      - name: Install Odoo and Wahy addons
+        shell: bash
+        run: |
+          set -o pipefail
+          docker compose run --rm odoo odoo --version
+          docker compose run --rm odoo odoo -d wahy_ci -i wahy_teachers,account --without-demo=all --test-enable --test-tags /wahy_teachers --stop-after-init 2>&1 | tee odoo-test.log
+          grep -F WAHY_NATIVE_TEACHER_CRUD_OK odoo-test.log
+          grep -F WAHY_NATIVE_TEACHER_VALIDATION_OK odoo-test.log
+          grep -F WAHY_NATIVE_TEACHER_ACCESS_OK odoo-test.log
+          result="$(docker compose exec -T db psql -U odoo -d wahy_ci -Atc "SELECT count(*) FROM ir_module_module WHERE state = 'installed' AND name IN ('wahy_core','wahy_teachers','account')")"
+          test "$result" = 3
+      - name: Check addon upgrade
+        run: docker compose run --rm odoo odoo -d wahy_ci -u wahy_core,wahy_teachers --stop-after-init
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: odoo-test-log
+          path: odoo-test.log
+          if-no-files-found: warn
+      - name: Clean disposable volumes
+        if: always()
+        run: docker compose down -v --remove-orphans
