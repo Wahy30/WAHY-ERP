@@ -85,7 +85,7 @@
                             <h2>نتائج الحصص التجريبية</h2>
                             <p>التجارب اللي مواعيدها داخل الفترة المختارة.</p>
                             <t t-call="wahy_operations.DashboardBars"><t t-set="items" t-value="data.trials"/></t>
-                            <div t-if="data.operations?.conversion" class="o_wahy_conversion">
+                            <div t-if="data.operations &amp;&amp; data.operations.conversion" class="o_wahy_conversion">
                                 <t t-set="conversion" t-value="data.operations.conversion"/>
                                 <button type="button" t-on-click="() => this.open(conversion.attended)"><strong t-out="conversion.attended.value"/><span t-out="conversion.attended.label"/></button>
                                 <button type="button" t-on-click="() => this.open(conversion.converted)"><strong t-out="conversion.converted.value"/><span t-out="conversion.converted.label"/></button>
@@ -97,7 +97,7 @@
                             <h2>حضور الحصص</h2>
                             <t t-call="wahy_operations.DashboardBars"><t t-set="items" t-value="data.operations.attendance"/></t>
                         </section>
-                        <section t-if="data.operations?.capacity.length" class="o_wahy_panel">
+                        <section t-if="data.operations &amp;&amp; data.operations.capacity.length" class="o_wahy_panel">
                             <h2>سعة المدرسين هذا الأسبوع</h2>
                             <p>ساعات الحجز لكل مدرس حسب توقيته المحلي. الاختيار الزمني أعلى الصفحة يخص تقارير الفترة.</p>
                             <div class="o_wahy_rows">

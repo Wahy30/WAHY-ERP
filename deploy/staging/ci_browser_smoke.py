@@ -46,9 +46,20 @@ with sync_playwright() as p:
         expect(row).to_contain_text("240")
         page.screenshot(path=str(OUT / "staging-teachers.png"))
         dashboard = f"{BASE}/odoo/action-{int(os.environ['STAGING_DASHBOARD_ID'])}"
+        dashboard_errors = []
+        page.on("pageerror", lambda error: dashboard_errors.append(str(error)))
         page.goto(dashboard, wait_until="domcontentloaded")
         board = page.locator("[data-wahy-dashboard]")
-        expect(board.get_by_role("heading", name="لوحة قيادة الأكاديمية")).to_be_visible()
+        try:
+            expect(board.get_by_role("heading", name="لوحة قيادة الأكاديمية")).to_be_visible(timeout=25_000)
+        except AssertionError:
+            page.screenshot(path=str(OUT / "staging-dashboard-error.png"), full_page=True)
+            errors = dashboard_errors + [page.locator("body").inner_text()[:1000]]
+            for message in errors:
+                for key in ("STAGING_GATE_PASSWORD", "STAGING_ADMIN_PASSWORD"):
+                    message = message.replace(os.environ[key], "[redacted]")
+                print("Dashboard browser diagnostics:", message[:1200], flush=True)
+            raise
         expect(board.get_by_role("heading", name="الفوترة والتحصيل")).to_be_visible()
         expect(board.get_by_role("button", name="صافي الفوترة المرحّلة").filter(has_text="125")).to_be_visible()
         week = board.get_by_role("button", name="آخر 7 يوم")
