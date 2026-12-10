@@ -1,0 +1,82 @@
+name: Staging runtime acceptance
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-staging:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: deploy/staging
+    env:
+      STAGING_HOST: localhost
+      STAGING_GATE_USER: synthetic
+      COMPOSE_PROJECT_NAME: wahy-staging-ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate temporary CI credentials
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p private
+          db="$(openssl rand -hex 32)"
+          gate="$(openssl rand -hex 32)"
+          admin="$(openssl rand -hex 32)"
+          master="$(openssl rand -hex 32)"
+          for secret in "$db" "$gate" "$admin" "$master"; do echo "::add-mask::$secret"; done
+          hash="$(docker run --rm caddy:2 caddy hash-password --plaintext "$gate")"
+          echo "::add-mask::$hash"
+          {
+            echo "POSTGRES_PASSWORD=$db"
+            echo "STAGING_GATE_PASSWORD=$gate"
+            echo "STAGING_GATE_HASH=$hash"
+            echo "STAGING_ADMIN_PASSWORD=$admin"
+          } >> "$GITHUB_ENV"
+          sed "s/REPLACE_WITH_RANDOM_MASTER_PASSWORD/$master/" odoo.conf.example > private/odoo.conf
+          chmod 644 private/odoo.conf
+      - name: Initialize private database and admin
+        run: |
+          set -euo pipefail
+          docker compose up -d --wait db
+          docker compose run --rm -T odoo odoo -d wahy_staging -i wahy_teachers,account --without-demo=all --stop-after-init
+          docker compose run --rm -T -e STAGING_ADMIN_PASSWORD odoo odoo shell -d wahy_staging <<'PY'
+          import os
+          env.ref("base.user_admin").write({"login": "admin", "password": os.environ["STAGING_ADMIN_PASSWORD"], "tz": "Africa/Cairo"})
+          env.cr.commit()
+          PY
+          action="$(docker compose exec -T db psql -U odoo -d wahy_staging -Atc "SELECT res_id FROM ir_model_data WHERE module='wahy_teachers' AND name='action_wahy_teacher'")"
+          [[ "$action" =~ ^[0-9]+$ ]]
+          echo "STAGING_ACTION_ID=$action" >> "$GITHUB_ENV"
+      - name: Start actual staging stack and verify HTTPS gate
+        run: bash ci_gateway_smoke.sh
+      - name: Install browser
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.55.0
+          .venv/bin/python -m playwright install --with-deps chromium
+      - name: Test native login and teacher write through gateway
+        run: .venv/bin/python ci_browser_smoke.py
+      - name: Verify record survives container restart
+        run: |
+          set -euo pipefail
+          docker compose restart odoo
+          docker compose run --rm -T odoo odoo shell -d wahy_staging <<'PY'
+          record = env["wahy.teacher"].search([("name", "=", "Synthetic staging teacher")])
+          assert len(record) == 1 and record.max_weekly_minutes == 240
+          print("WAHY_STAGING_PERSISTENCE_OK")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staging-browser-screenshots
+          path: deploy/staging/browser-artifacts/
+          if-no-files-found: ignore
+      - name: Clean isolated stack
+        if: always()
+        run: docker compose down -v --remove-orphans
