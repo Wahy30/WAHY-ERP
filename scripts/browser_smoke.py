@@ -31,7 +31,7 @@ with sync_playwright() as p:
         expect(page.locator(".o_web_client")).to_be_visible(timeout=90_000)
         expect(page.locator(".o_main_navbar")).to_have_css("background-color", "rgb(0, 67, 53)")
         page.goto(f"{BASE}/odoo/action-{int(os.environ['WAHY_LAUNCHER_ACTION_ID'])}", wait_until="domcontentloaded")
-        expect(page.locator(".wahy-launcher")).to_be_visible(timeout=90_000)
+        expect(page.locator(".wahy-launcher")).to_be_visible(timeout=20_000)
         tile = page.locator('.wahy-launcher [data-menu-xmlid="wahy_teachers.menu_wahy_teachers"]')
         expect(tile).to_be_visible()
         page.screenshot(path=str(ARTIFACTS / "wahy-launcher-desktop.png"))

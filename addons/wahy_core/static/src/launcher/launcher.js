@@ -1,10 +1,10 @@
-import { Component } from "@odoo/owl";
+import { Component, useProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
 export class WahyLauncher extends Component {
     static template = "wahy_core.Launcher";
-    static props = ["*"];
+    props = useProps();
 
     setup() {
         this.menu = useService("menu");
