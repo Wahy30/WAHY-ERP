@@ -3,7 +3,11 @@
     "version": "20.0.1.0.0",
     "category": "Education",
     "depends": ["base", "mail"],
-    "data": ["data/branding.xml", "views/menu.xml"],
+    "data": ["data/branding.xml", "views/menu.xml", "views/branding.xml"],
     "license": "Other proprietary",
     "installable": True,
+    "assets": {
+        "web._assets_primary_variables": [("before", "web/static/src/scss/primary_variables.scss", "wahy_core/static/src/scss/brand_variables.scss")],
+        "web.assets_backend": ["wahy_core/static/src/scss/brand.scss"],
+    },
 }

@@ -27,6 +27,7 @@ with sync_playwright() as p:
         page.locator("input[name=password]").fill(os.environ["WAHY_BROWSER_PASSWORD"])
         page.locator("button[type=submit]").click()
         expect(page.locator(".o_web_client")).to_be_visible(timeout=90_000)
+        expect(page.locator(".o_main_navbar")).to_have_css("background-color", "rgb(0, 67, 53)")
         check_list(page)
         page.locator(".o_list_button_add").click()
         expect(page.locator(".o_form_view")).to_be_visible()

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="wahy_login_brand" inherit_id="web.login_layout">
+        <xpath expr="//div[hasclass('card-body')]" position="inside">
+            <div t-if="res_company.uses_default_logo" class="wahy-login-logo text-center rounded p-3 mt-3" style="background:#004335">
+                <img src="/wahy_core/static/img/wahy-logo.png" alt="Wahy Academy" style="max-width:132px;width:100%;height:auto"/>
+            </div>
+        </xpath>
+    </template>
+    <template id="wahy_webclient_brand" inherit_id="web.webclient_bootstrap">
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
+            <attribute name="href">/wahy/icon/180.png</attribute>
+        </xpath>
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="content">#004335</attribute>
+        </xpath>
+    </template>
+</odoo>
