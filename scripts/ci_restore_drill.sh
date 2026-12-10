@@ -24,7 +24,7 @@ attachment = env["ir.attachment"].create({
 assert attachment.store_fname
 path = Path(config.filestore(env.cr.dbname)) / attachment.store_fname
 assert path.read_bytes() == data
-assert sha256(attachment.raw).digest() == sha256(data).digest()
+assert sha256(attachment.raw.content).digest() == sha256(data).digest(), "source ORM attachment bytes differ"
 env.cr.commit()
 print("WAHY_BACKUP_SOURCE_OK")
 PY
@@ -71,9 +71,10 @@ attachment = env["ir.attachment"].search([
     ("name", "=", "synthetic-recovery.txt")
 ])
 assert len(attachment) == 1 and attachment.store_fname
-assert attachment.raw == b"Wahy synthetic recovery fixture v1"
+restored_bytes = attachment.raw.content
+assert restored_bytes == b"Wahy synthetic recovery fixture v1", "restored ORM attachment bytes differ"
 path = Path(config.filestore(env.cr.dbname)) / attachment.store_fname
-assert path.read_bytes() == attachment.raw
+assert path.read_bytes() == restored_bytes, "restored filestore bytes differ"
 assert env["ir.module.module"].search_count([
     ("name", "in", ["account", "wahy_core", "wahy_teachers"]), ("state", "=", "installed")
 ]) == 3

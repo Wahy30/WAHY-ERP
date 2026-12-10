@@ -19,7 +19,7 @@ done
 temp="$(mktemp "${output}.tmp.XXXXXX")"
 trap 'rm -f -- "$temp"' EXIT
 tar -C "$source_dir" -cf - database.dump filestore.tar SHA256SUMS |
-  age --encrypt --recipient "$recipient" --output "$temp"
+  age --encrypt --recipient "$recipient" > "$temp"
 test -s "$temp"
 # Atomic creation, refusing an existing destination (same filesystem).
 ln -- "$temp" "$output"
