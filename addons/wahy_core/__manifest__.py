@@ -3,7 +3,7 @@
     "version": "20.0.1.0.0",
     "category": "Education",
     "depends": ["base", "mail"],
-    "data": ["data/branding.xml", "views/menu.xml", "views/branding.xml"],
+    "data": ["security/roles.xml", "data/branding.xml", "views/menu.xml", "views/branding.xml"],
     "license": "Other proprietary",
     "installable": True,
     "assets": {

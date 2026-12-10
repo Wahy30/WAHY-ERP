@@ -11,3 +11,38 @@ msgstr ""
 #: model:ir.ui.menu,name:wahy_core.menu_wahy_root
 msgid "Wahy Academy"
 msgstr "أكاديمية وحي"
+
+#. module: wahy_core
+#: model:res.groups,name:wahy_core.group_wahy_owner
+msgid "Owner"
+msgstr "المالك"
+
+#. module: wahy_core
+#: model:res.groups,name:wahy_core.group_wahy_management
+msgid "Management"
+msgstr "الإدارة"
+
+#. module: wahy_core
+#: model:res.groups,name:wahy_core.group_wahy_accountant
+msgid "Accountant"
+msgstr "المحاسب"
+
+#. module: wahy_core
+#: model:res.groups,name:wahy_core.group_wahy_marketing
+msgid "Marketing"
+msgstr "التسويق"
+
+#. module: wahy_core
+#: model:res.groups,name:wahy_core.group_wahy_sales
+msgid "Sales"
+msgstr "المبيعات"
+
+#. module: wahy_core
+#: model:res.groups,name:wahy_core.group_wahy_coordination
+msgid "Coordination"
+msgstr "التنسيق"
+
+#. module: wahy_core
+#: model:res.groups,name:wahy_core.group_wahy_teacher
+msgid "Teacher"
+msgstr "المدرس"

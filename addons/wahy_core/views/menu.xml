@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_wahy_root" name="Wahy Academy" sequence="10" groups="base.group_system"/>
+    <menuitem id="menu_wahy_root" name="Wahy Academy" sequence="10" groups="base.group_system,wahy_core.group_wahy_staff"/>
     <record id="action_wahy_launcher" model="ir.actions.client">
         <field name="name">Wahy Home</field>
         <field name="tag">wahy_core.launcher</field>
     </record>
-    <menuitem id="menu_wahy_launcher" name="Wahy Home" parent="menu_wahy_root" action="action_wahy_launcher" sequence="1" groups="base.group_system"/>
+    <menuitem id="menu_wahy_launcher" name="Wahy Home" parent="menu_wahy_root" action="action_wahy_launcher" sequence="1" groups="base.group_system,wahy_core.group_wahy_staff"/>
 </odoo>
