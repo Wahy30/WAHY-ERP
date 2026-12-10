@@ -45,6 +45,25 @@ with sync_playwright() as p:
         expect(row).to_have_count(1)
         expect(row).to_contain_text("240")
         page.screenshot(path=str(OUT / "staging-teachers.png"))
+        dashboard = f"{BASE}/odoo/action-{int(os.environ['STAGING_DASHBOARD_ID'])}"
+        page.goto(dashboard, wait_until="domcontentloaded")
+        board = page.locator("[data-wahy-dashboard]")
+        expect(board.get_by_role("heading", name="لوحة قيادة الأكاديمية")).to_be_visible()
+        expect(board.get_by_role("heading", name="الفوترة والتحصيل")).to_be_visible()
+        expect(board.get_by_role("button", name="صافي الفوترة المرحّلة").filter(has_text="125")).to_be_visible()
+        week = board.get_by_role("button", name="آخر 7 يوم")
+        week.click()
+        expect(week).to_have_attribute("aria-pressed", "true")
+        expect(board.locator(".o_wahy_loading")).to_have_count(0)
+        assert board.locator(".o_wahy_notice[role=alert]").count() == 0
+        page.screenshot(path=str(OUT / "staging-dashboard.png"), full_page=True)
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert board.evaluate("(el) => el.scrollWidth <= el.clientWidth + 2")
+        page.screenshot(path=str(OUT / "staging-dashboard-mobile.png"), full_page=True)
+        page.set_viewport_size({"width": 1440, "height": 900})
+        board.get_by_role("button", name="العملاء النشطون").click()
+        expect(page.locator(".o_data_row").filter(has_text="Synthetic dashboard customer")).to_have_count(1)
+        print("WAHY_STAGING_DASHBOARD_OK")
         manifest = context.request.get(BASE + "/web/manifest.webmanifest")
         assert manifest.ok
         assert manifest.json()["theme_color"] == "#004335"

@@ -39,6 +39,36 @@ class TestWahyOperations(TransactionCase):
             "state": "booked",
         }
 
+    def test_dashboard_links_exact_visible_records_and_respects_roles(self):
+        owner = self._user_for_role("owner")
+        sales = self._user_for_role("sales")
+        teacher = self._user_for_role("teacher")
+        self.session.create({**self.lesson_values, "state": "held"})
+        self.session.create({**self.trial_values, "state": "attended"})
+        own_families = self.env["wahy.family"].with_user(owner).with_context(tz="Africa/Cairo")
+        snapshot = own_families.dashboard_snapshot("2026-01-05", "2026-01-11", self.teacher.id)
+        metrics = {row["label"]: row for row in snapshot["operations"]["metrics"]}
+        held = metrics["حصص انعقدت"]
+        self.assertEqual(held["value"], 1)
+        self.assertEqual(held["previous"], 0)
+        self.assertEqual(self.session.with_user(owner).search_count(held["domain"]), held["value"])
+        self.assertEqual(metrics["نسبة حضور الطلاب"]["value"], 100)
+        cohort = snapshot["operations"]["conversion"]
+        self.assertEqual(cohort["attended"]["value"], 1)
+        self.assertEqual(cohort["converted"]["value"], 0)  # Existing enrollment predates the trial.
+        self.assertTrue(cohort["small_sample"])
+        self.assertIsNone(cohort["rate"])
+        self.assertIsNone(snapshot["finance"])
+        self.assertEqual(len(snapshot["operations"]["calendar"]), 7)
+        sales_snapshot = own_families.with_user(sales).dashboard_snapshot("2026-01-05", "2026-01-11")
+        self.assertIsNone(sales_snapshot["operations"])
+        self.assertFalse(sales_snapshot["teachers"])
+        self.assertIsNone(sales_snapshot["finance"])
+        with self.assertRaises(AccessError):
+            own_families.with_user(teacher).dashboard_snapshot()
+        with self.assertRaises(ValidationError):
+            own_families.dashboard_snapshot("2026-01-12", "2026-01-05")
+
     def test_schedule_blocks_teacher_and_student_conflicts(self):
         self.session.create(self.lesson_values)
         self.session.create(self.trial_values)

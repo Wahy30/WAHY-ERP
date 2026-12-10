@@ -1,72 +1,131 @@
-import { Component, onWillStart, usePlugin, useProps } from "@odoo/owl";
-import { _t } from "@web/core/l10n/translation";
+import { Component, onWillDestroy, onWillStart, proxy, usePlugin, useProps } from "@odoo/owl";
 import { ORM } from "@web/core/orm_plugin";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
-const metrics = [
-    {
-        menu: "wahy_operations.menu_families",
-        model: "wahy.family",
-        label: _t("Active Customers"),
-        domain: [],
-    },
-    {
-        menu: "wahy_operations.menu_trials",
-        model: "wahy.session",
-        label: _t("Booked Trials"),
-        domain: [["kind", "=", "trial"], ["state", "=", "booked"]],
-    },
-    {
-        menu: "wahy_operations.menu_subscriptions",
-        model: "wahy.subscription",
-        label: _t("Active Subscriptions"),
-        domain: [["state", "=", "active"]],
-    },
-    {
-        menu: "wahy_operations.menu_lessons",
-        model: "wahy.session",
-        label: _t("Scheduled Lessons"),
-        domain: [["kind", "=", "lesson"], ["state", "=", "scheduled"]],
-    },
-    {
-        menu: "wahy_operations.menu_followups",
-        model: "wahy.followup",
-        label: _t("Open Follow-up Tasks"),
-        domain: [["state", "=", "open"]],
-    },
-];
+const count = new Intl.NumberFormat("ar-EG-u-nu-latn", { maximumFractionDigits: 1 });
+const date = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { month: "short", day: "numeric", timeZone: "UTC" });
+const civilDate = (value) => new Date(value + "T12:00:00Z");
 
 export class WahyDashboard extends Component {
     static template = "wahy_operations.Dashboard";
     props = useProps();
+    state = proxy({ data: null, start: "", end: "", teacher: "", currency: "", days: 30, loading: true, error: false });
+    orm = usePlugin(ORM);
 
     setup() {
-        this.menu = useService("menu");
         this.action = useService("action");
-        const orm = usePlugin(ORM);
-        onWillStart(async () => {
-            const menusByXmlId = new Map(this.menu.getAll().map((entry) => [entry.xmlid, entry]));
-            this.metrics = await Promise.all(
-                metrics.filter(({ menu }) => menusByXmlId.has(menu)).map(async (metric) => ({
-                    ...metric,
-                    count: await orm.searchCount(metric.model, metric.domain),
-                }))
-            );
-        });
+        this.request = 0;
+        onWillStart(() => this.load());
+        onWillDestroy(() => this.request++);
     }
 
-    open(metric) {
+    async load() {
+        const id = ++this.request;
+        this.state.loading = true;
+        this.state.error = false;
+        try {
+            const data = await this.orm.call("wahy.family", "dashboard_snapshot", [], {
+                date_from: this.state.start || null,
+                date_to: this.state.end || null,
+                teacher_id: Number(this.state.teacher) || null,
+            });
+            if (id !== this.request) {
+                return;
+            }
+            this.state.data = data;
+            this.state.start = data.start;
+            this.state.end = data.end;
+            const currencies = data.finance?.currencies || [];
+            if (!currencies.some(({ currency }) => currency === this.state.currency)) {
+                this.state.currency = currencies[0]?.currency || "";
+            }
+        } catch {
+            if (id === this.request) {
+                this.state.error = true;
+            }
+        } finally {
+            if (id === this.request) {
+                this.state.loading = false;
+            }
+        }
+    }
+
+    setPeriod(days) {
+        const end = civilDate(this.state.data.today);
+        const start = new Date(end.getTime());
+        start.setUTCDate(start.getUTCDate() - days + 1);
+        this.state.start = start.toISOString().slice(0, 10);
+        this.state.end = end.toISOString().slice(0, 10);
+        this.state.days = days;
+        return this.load();
+    }
+
+    setDate(which, event) {
+        this.state[which] = event.target.value;
+        this.state.days = 0;
+    }
+
+    setTeacher(event) {
+        this.state.teacher = event.target.value;
+        return this.load();
+    }
+
+    setCurrency(event) {
+        this.state.currency = event.target.value;
+    }
+
+    format(item) {
+        if (item.value === null) {
+            return "—";
+        }
+        if (item.unit === "money") {
+            return new Intl.NumberFormat("ar-EG-u-nu-latn", { style: "currency", currency: item.currency }).format(item.value);
+        }
+        const value = count.format(item.value);
+        return item.unit === "percent" ? value + "٪" : item.unit === "hours" ? value + " س" : value;
+    }
+
+    shortDate(value) {
+        return value ? date.format(civilDate(value)) : "—";
+    }
+
+    variation(item) {
+        const difference = item.value - item.previous;
+        return difference > 0 ? "+" + count.format(difference) : count.format(difference);
+    }
+
+    relative(value, maximum) {
+        return maximum && value ? Math.max(3, Math.round(100 * Math.abs(value) / maximum)) + "%" : "0%";
+    }
+
+    max(items) {
+        return Math.max(0, ...items.map((item) => Math.abs(item.value)));
+    }
+
+    get currency() {
+        return this.state.data?.finance?.currencies.find((entry) => entry.currency === this.state.currency);
+    }
+
+    activityMax(buckets) {
+        return Math.max(0, ...buckets.map(({ lessons, trials }) => lessons + trials));
+    }
+
+    openHealth() {
+        return this.action.doAction("wahy_operations.action_health");
+    }
+
+    open(item, row = null) {
         return this.action.doAction({
             type: "ir.actions.act_window",
-            name: metric.label,
-            res_model: metric.model,
-            views: [[false, "list"], [false, "form"]],
-            domain: metric.domain,
+            name: item.label,
+            res_model: item.model,
+            ...(row ? { res_id: row.id } : {}),
+            views: row ? [[false, "form"]] : [[false, "list"], [false, "form"]],
+            domain: item.domain,
             context: { create: false },
             target: "current",
         });
     }
 }
-
 registry.category("actions").add("wahy_operations.dashboard", WahyDashboard);

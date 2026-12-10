@@ -5,3 +5,5 @@ from . import education
 from . import progress
 from . import reminders
 from . import settings
+
+from . import dashboard

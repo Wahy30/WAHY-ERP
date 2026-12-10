@@ -44,15 +44,39 @@ jobs:
         run: |
           set -euo pipefail
           docker compose up -d --wait db
-          docker compose run --rm -T odoo odoo -d wahy_staging -i wahy_teachers,account --without-demo=all --stop-after-init
+          docker compose run --rm -T odoo odoo -d wahy_staging -i wahy_operations,account --without-demo=all --stop-after-init
           docker compose run --rm -T -e STAGING_ADMIN_PASSWORD odoo odoo shell -d wahy_staging <<'PY'
           import os
+          from odoo import fields
           env.ref("base.user_admin").write({"login": "admin", "password": os.environ["STAGING_ADMIN_PASSWORD"], "tz": "Africa/Cairo"})
+          customer = env["wahy.family"].create({"name": "Synthetic dashboard customer"})
+          company = env.company
+          accounts = env["account.account"].with_company(company)
+          revenue = accounts.search([("company_ids", "in", company.ids), ("account_type", "=", "income")], limit=1)
+          if not revenue:
+              revenue = accounts.create({"name": "Synthetic revenue", "code": "99401", "account_type": "income", "company_ids": [(6, 0, company.ids)]})
+          receivable = customer.partner_id.with_company(company).property_account_receivable_id
+          if not receivable:
+              receivable = accounts.create({"name": "Synthetic receivable", "code": "99400", "account_type": "asset_receivable", "reconcile": True, "company_ids": [(6, 0, company.ids)]})
+              customer.partner_id.with_company(company).property_account_receivable_id = receivable
+          journal = env["account.journal"].search([("company_id", "=", company.id), ("type", "=", "sale")], limit=1)
+          if not journal:
+              journal = env["account.journal"].create({"name": "Synthetic sales", "code": "QADSH", "type": "sale", "company_id": company.id})
+          move = env["account.move"].create({
+              "move_type": "out_invoice", "journal_id": journal.id,
+              "partner_id": customer.partner_id.id, "invoice_date": fields.Date.context_today(customer),
+              "invoice_line_ids": [(0, 0, {"name": "Synthetic dashboard invoice", "quantity": 1, "price_unit": 125,
+                                           "account_id": revenue.id, "tax_ids": [(6, 0, [])]})],
+          })
+          move.action_post()
           env.cr.commit()
           PY
           action="$(docker compose exec -T db psql -U odoo -d wahy_staging -Atc "SELECT res_id FROM ir_model_data WHERE module='wahy_teachers' AND name='action_wahy_teacher'")"
           [[ "$action" =~ ^[0-9]+$ ]]
           echo "STAGING_ACTION_ID=$action" >> "$GITHUB_ENV"
+          dashboard="$(docker compose exec -T db psql -U odoo -d wahy_staging -Atc "SELECT res_id FROM ir_model_data WHERE module='wahy_operations' AND name='action_dashboard'")"
+          [[ "$dashboard" =~ ^[0-9]+$ ]]
+          echo "STAGING_DASHBOARD_ID=$dashboard" >> "$GITHUB_ENV"
       - name: Start actual staging stack and verify HTTPS gate
         run: bash ci_gateway_smoke.sh
       - name: Install browser

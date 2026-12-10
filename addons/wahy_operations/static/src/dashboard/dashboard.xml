@@ -1,16 +1,196 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-name="wahy_operations.Dashboard">
-        <main class="p-4 overflow-auto h-100">
-            <h1 class="h3 mb-4">Academy Dashboard</h1>
-            <div class="row g-3">
-                <div class="col-12 col-sm-6 col-lg-4 col-xl-3" t-foreach="this.metrics" t-as="metric" t-key="metric.menu">
-                    <button class="btn btn-light border w-100 text-start p-3" type="button" t-on-click="() => this.open(metric)">
-                        <span class="d-block" t-out="metric.label"/>
-                        <strong class="d-block fs-2" t-out="metric.count"/>
+        <main class="o_wahy_dashboard" dir="rtl" data-wahy-dashboard="1">
+            <div class="o_wahy_layout">
+                <header class="o_wahy_header">
+                    <div>
+                        <h1>لوحة قيادة الأكاديمية</h1>
+                        <p t-if="this.state.data">
+                            <t t-out="this.shortDate(this.state.data.start)"/> – <t t-out="this.shortDate(this.state.data.end)"/>
+                            <span class="o_wahy_separator">·</span><t t-out="this.state.data.timezone"/>
+                        </p>
+                    </div>
+                    <button class="o_wahy_refresh" type="button" t-on-click="() => this.load()" t-att-disabled="this.state.loading">
+                        <i class="fa fa-refresh" aria-hidden="true"/> تحديث
                     </button>
+                </header>
+                <div t-if="this.state.error" class="o_wahy_notice" role="alert">
+                    تعذّر تحميل الفترة المطلوبة. راجع التواريخ واستخدم «عرض» لإعادة المحاولة.
                 </div>
+                <p t-if="this.state.loading" class="o_wahy_loading" role="status">جارٍ جلب المؤشرات…</p>
+                <t t-if="this.state.data">
+                    <t t-set="data" t-value="this.state.data"/>
+                    <div class="o_wahy_filters" aria-label="مرشحات الداشبورد">
+                        <div class="o_wahy_periods">
+                            <button t-foreach="[7, 30, 90]" t-as="days" t-key="days" type="button"
+                                    t-att-aria-pressed="this.state.days === days ? 'true' : 'false'"
+                                    t-att-disabled="this.state.loading" t-on-click="() => this.setPeriod(days)">
+                                آخر <t t-out="days"/> يوم
+                            </button>
+                        </div>
+                        <form class="o_wahy_date_range" t-on-submit.prevent="() => this.load()">
+                            <label>من <input type="date" t-att-value="this.state.start" t-on-change="(ev) => this.setDate('start', ev)" required="required"/></label>
+                            <label>إلى <input type="date" t-att-value="this.state.end" t-on-change="(ev) => this.setDate('end', ev)" required="required"/></label>
+                            <button type="submit" class="o_wahy_apply" t-att-disabled="this.state.loading">عرض</button>
+                        </form>
+                        <label t-if="data.teachers.length" class="o_wahy_teacher_filter">مدرّس (التعليم فقط)
+                            <select t-on-change="(ev) => this.setTeacher(ev)" t-att-disabled="this.state.loading">
+                                <option value="" t-att-selected="!this.state.teacher">كل المدرسين</option>
+                                <option t-foreach="data.teachers" t-as="teacher" t-key="teacher.id"
+                                        t-att-value="teacher.id" t-att-selected="teacher.id.toString() === this.state.teacher"
+                                        t-out="teacher.display_name"/>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div t-if="data.alerts.length" class="o_wahy_alerts" aria-label="اللي محتاج متابعة">
+                        <button t-foreach="data.alerts" t-as="item" t-key="item.label" type="button" t-on-click="() => this.open(item)">
+                            <span t-out="item.label"/><strong t-out="this.format(item)"/>
+                        </button>
+                    </div>
+
+                    <div class="o_wahy_kpis" aria-label="المؤشرات الرئيسية">
+                        <t t-call="wahy_operations.DashboardKpis"><t t-set="items" t-value="data.family_metrics"/></t>
+                        <t t-if="data.operations" t-call="wahy_operations.DashboardKpis">
+                            <t t-set="items" t-value="data.operations.metrics"/>
+                        </t>
+                    </div>
+
+                    <div class="o_wahy_grid">
+                        <section t-if="data.operations" class="o_wahy_panel o_wahy_wide">
+                            <h2>نشاط الحصص والتجارب</h2>
+                            <p>المواعيد خلال الفترة، بعد استبعاد الإلغاءات ومواعيد الجدولة القديمة.</p>
+                            <t t-set="scale" t-value="this.activityMax(data.operations.calendar)"/>
+                            <div class="o_wahy_chart">
+                                <button t-foreach="data.operations.calendar" t-as="bucket" t-key="bucket.date" type="button"
+                                        t-on-click="() => this.open(bucket.link)"
+                                        t-att-title="this.shortDate(bucket.date) + ' · حصص ' + bucket.lessons + ' · تجارب ' + bucket.trials">
+                                    <strong t-out="bucket.lessons + bucket.trials"/>
+                                    <span class="o_wahy_columns">
+                                        <span class="o_wahy_column_trial" t-att-style="'height:' + (scale ? bucket.trials * 100 / scale : 0) + '%'"/>
+                                        <span class="o_wahy_column_lesson" t-att-style="'height:' + (scale ? bucket.lessons * 100 / scale : 0) + '%'"/>
+                                    </span>
+                                    <span t-out="this.shortDate(bucket.date)"/>
+                                </button>
+                            </div>
+                            <div class="o_wahy_legend"><span>الحصص</span><span>التجارب</span></div>
+                        </section>
+                        <section class="o_wahy_panel">
+                            <h2>مسار العملاء</h2>
+                            <p>المرحلة الحالية لكل عميل نشط داخل Odoo.</p>
+                            <t t-call="wahy_operations.DashboardBars"><t t-set="items" t-value="data.pipeline"/></t>
+                        </section>
+                        <section class="o_wahy_panel">
+                            <h2>نتائج الحصص التجريبية</h2>
+                            <p>التجارب اللي مواعيدها داخل الفترة المختارة.</p>
+                            <t t-call="wahy_operations.DashboardBars"><t t-set="items" t-value="data.trials"/></t>
+                            <div t-if="data.operations?.conversion" class="o_wahy_conversion">
+                                <t t-set="conversion" t-value="data.operations.conversion"/>
+                                <button type="button" t-on-click="() => this.open(conversion.attended)"><strong t-out="conversion.attended.value"/><span t-out="conversion.attended.label"/></button>
+                                <button type="button" t-on-click="() => this.open(conversion.converted)"><strong t-out="conversion.converted.value"/><span t-out="conversion.converted.label"/></button>
+                                <p t-if="conversion.small_sample">عدد من حضروا أقل من 20 طالب؛ الأعداد ظاهرة والنسبة غير معروضة.</p>
+                                <p t-elif="conversion.rate !== null"><strong><t t-out="conversion.rate"/>٪</strong> بدأوا أول اشتراك من يوم حضور التجربة وحتى نهاية الفترة أو اليوم، أيهما أقرب.</p>
+                            </div>
+                        </section>
+                        <section t-if="data.operations" class="o_wahy_panel">
+                            <h2>حضور الحصص</h2>
+                            <t t-call="wahy_operations.DashboardBars"><t t-set="items" t-value="data.operations.attendance"/></t>
+                        </section>
+                        <section t-if="data.operations?.capacity.length" class="o_wahy_panel">
+                            <h2>سعة المدرسين هذا الأسبوع</h2>
+                            <p>ساعات الحجز لكل مدرس حسب توقيته المحلي. الاختيار الزمني أعلى الصفحة يخص تقارير الفترة.</p>
+                            <div class="o_wahy_rows">
+                                <button t-foreach="data.operations.capacity" t-as="item" t-key="item.teacher_id" type="button" t-on-click="() => this.open(item)">
+                                    <span t-out="item.label"/>
+                                    <strong t-out="this.format(item)"/>
+                                    <small t-out="item.limit ? 'الحد ' + item.limit + ' س' : 'بلا حد مسجّل'"/>
+                                </button>
+                            </div>
+                        </section>
+                        <section t-if="data.tasks" class="o_wahy_panel">
+                            <h2>مهام المتابعة</h2>
+                            <t t-call="wahy_operations.DashboardQueue">
+                                <t t-set="queue" t-value="data.tasks"/><t t-set="dateField" t-value="'due_date'"/>
+                            </t>
+                        </section>
+                        <section t-if="data.paused" class="o_wahy_panel">
+                            <h2>اشتراكات محتاجة رجوع</h2>
+                            <t t-call="wahy_operations.DashboardQueue">
+                                <t t-set="queue" t-value="data.paused"/><t t-set="dateField" t-value="'pause_return_date'"/>
+                            </t>
+                        </section>
+                    </div>
+
+                    <section t-if="data.finance" class="o_wahy_panel o_wahy_finance">
+                        <header>
+                            <div><h2>الفوترة والتحصيل</h2><p t-out="data.finance.company"/></div>
+                            <label t-if="data.finance.currencies.length">العملة
+                                <select t-on-change="(ev) => this.setCurrency(ev)">
+                                    <option t-foreach="data.finance.currencies" t-as="entry" t-key="entry.currency"
+                                            t-att-value="entry.currency" t-att-selected="entry.currency === this.state.currency"
+                                            t-out="entry.currency"/>
+                                </select>
+                            </label>
+                        </header>
+                        <t t-if="this.currency">
+                            <div class="o_wahy_kpis">
+                                <t t-call="wahy_operations.DashboardKpis"><t t-set="items" t-value="this.currency.metrics"/></t>
+                            </div>
+                            <p>الفوترة المرحّلة والمقبوضات حسب تواريخ الفترة. الأرصدة المفتوحة والمتأخرة حسب الحالة الحالية.</p>
+                            <h3>صافي الفوترة المرحّلة · آخر 12 شهر</h3>
+                            <p>الفواتير بعد خصم الإشعارات الدائنة، بكل عملة على حدة.</p>
+                            <t t-set="scale" t-value="this.max(this.currency.months.map((month) => month.link))"/>
+                            <div class="o_wahy_money_chart">
+                                <button t-foreach="this.currency.months" t-as="month" t-key="month.date" type="button" t-on-click="() => this.open(month.link)">
+                                    <span t-out="month.date.slice(0, 7)"/>
+                                    <span class="o_wahy_track"><i t-att-class="month.link.value &lt; 0 ? 'is-negative' : ''"
+                                          t-att-style="'width:' + this.relative(month.link.value, scale)"/></span>
+                                    <strong t-out="this.format(month.link)"/>
+                                </button>
+                            </div>
+                            <h3>أعمار المتأخرات حسب تاريخ الاستحقاق</h3>
+                            <t t-call="wahy_operations.DashboardBars"><t t-set="items" t-value="this.currency.aging"/></t>
+                            <p t-if="!data.finance.payments_available" class="o_wahy_notice">مصدر المدفوعات غير متاح لهذا الحساب.</p>
+                        </t>
+                        <p t-else="">مفيش مستندات فوترة أو تحصيل مطابقة للفترة أو أرصدة مفتوحة للعملاء في الشركة الحالية.</p>
+                    </section>
+                    <footer class="o_wahy_limits">
+                        <button t-if="data.can_open_health" type="button" class="o_wahy_more" t-on-click="() => this.openHealth()">فحص حالة Odoo</button>
+                        <p>التوقف المعروض هو عدد الاشتراكات المسجلة كمتوقفة. خسارة الساعات التاريخية وأهداف الإيراد وتكلفة اكتساب العميل تحتاج مصادر بيانات إضافية.</p>
+                    </footer>
+                </t>
             </div>
         </main>
+    </t>
+
+    <t t-name="wahy_operations.DashboardKpis">
+        <button t-foreach="items" t-as="item" t-key="item.label" class="o_wahy_kpi" type="button" t-on-click="() => this.open(item)">
+            <span t-out="item.label"/>
+            <strong t-out="this.format(item)"/>
+            <small t-if="item.previous !== null &amp;&amp; item.previous !== undefined"><bdi t-out="this.variation(item)"/> عن الفترة السابقة</small>
+            <small t-elif="item.note" t-out="item.note"/>
+        </button>
+    </t>
+    <t t-name="wahy_operations.DashboardBars">
+        <t t-set="scale" t-value="this.max(items)"/>
+        <div t-if="items.length" class="o_wahy_bars">
+            <button t-foreach="items" t-as="item" t-key="item.label" type="button" t-on-click="() => this.open(item)">
+                <span t-out="item.label"/>
+                <span class="o_wahy_track"><i t-att-style="'width:' + this.relative(item.value, scale)"/></span>
+                <strong t-out="this.format(item)"/>
+            </button>
+        </div>
+    </t>
+    <t t-name="wahy_operations.DashboardQueue">
+        <div t-if="queue.rows.length" class="o_wahy_rows">
+            <button t-foreach="queue.rows" t-as="row" t-key="row.id" type="button" t-on-click="() => this.open(queue, row)">
+                <span t-out="row.name"/><small t-out="this.shortDate(row[dateField])"/>
+            </button>
+        </div>
+        <p t-else="">مفيش سجلات تستدعي المتابعة هنا.</p>
+        <button class="o_wahy_more" type="button" t-on-click="() => this.open(queue)">
+            عرض الكل (<t t-out="queue.value"/>)
+        </button>
     </t>
 </templates>
