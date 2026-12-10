@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_wahy_teacher_admin,wahy.teacher administrator,wahy.teacher,base.group_system,cru,
+access_wahy_teacher_owner,wahy.teacher owner,wahy.teacher,wahy_core.group_wahy_owner,cru,
+access_wahy_teacher_management,wahy.teacher management,wahy.teacher,wahy_core.group_wahy_management,cru,

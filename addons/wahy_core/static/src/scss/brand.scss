@@ -1,0 +1,10 @@
+.o_main_navbar {
+    background: #004335;
+    border-bottom: 2px solid #d4ac61;
+    --NavBar-entry-color: #fff;
+    .o_menu_brand, .o_menu_toggle, .o_navbar_breadcrumbs .btn,
+    .o_menu_sections > .dropdown > .dropdown-toggle,
+    .o_menu_systray > .dropdown > .dropdown-toggle {
+        color: #fff;
+    }
+}

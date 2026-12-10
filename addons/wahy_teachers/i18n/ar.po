@@ -1,0 +1,45 @@
+# Arabic translation for Wahy Teachers.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: wahy_teachers
+#: model:ir.actions.act_window,name:wahy_teachers.action_wahy_teacher
+#: model:ir.ui.menu,name:wahy_teachers.menu_wahy_teachers
+msgid "Teachers"
+msgstr "المدرسون"
+
+#. module: wahy_teachers
+#: model:ir.model.fields,field_description:wahy_teachers.field_wahy_teacher__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: wahy_teachers
+#: model:ir.model.fields,field_description:wahy_teachers.field_wahy_teacher__max_weekly_minutes
+msgid "Weekly Limit (Minutes)"
+msgstr "الحد الأسبوعي (بالدقائق)"
+
+#. module: wahy_teachers
+#: model:ir.model.fields,field_description:wahy_teachers.field_wahy_teacher__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: wahy_teachers
+#: model_terms:ir.ui.view,arch_db:wahy_teachers.view_wahy_teacher_search
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: wahy_teachers
+#: model_terms:ir.ui.view,arch_db:wahy_teachers.view_wahy_teacher_search
+msgid "Creation Month"
+msgstr "شهر الإنشاء"
+
+#. module: wahy_teachers
+#: code:addons/wahy_teachers/models/teacher.py:0
+#, python-format
+msgid "Weekly limit must not be negative."
+msgstr "يجب ألا يكون الحد الأسبوعي سالبًا."

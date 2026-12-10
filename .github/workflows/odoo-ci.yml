@@ -1,0 +1,114 @@
+name: Native Odoo CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: wahy-ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate disposable database password
+        run: |
+          password="$(openssl rand -hex 32)"
+          echo "::add-mask::$password"
+          echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+      - name: Start PostgreSQL
+        run: docker compose up -d --wait db
+      - name: Install Odoo and Wahy addons
+        shell: bash
+        run: |
+          set -o pipefail
+          docker compose run --rm odoo odoo --version
+          docker compose run --rm odoo odoo -d wahy_ci -i wahy_teachers,account --without-demo=all --test-enable --test-tags /wahy_teachers --stop-after-init 2>&1 | tee odoo-test.log
+          grep -F WAHY_NATIVE_TEACHER_CRUD_OK odoo-test.log
+          grep -F WAHY_NATIVE_TEACHER_VALIDATION_OK odoo-test.log
+          grep -F WAHY_NATIVE_TEACHER_ACCESS_OK odoo-test.log
+          result="$(docker compose exec -T db psql -U odoo -d wahy_ci -Atc "SELECT count(*) FROM ir_module_module WHERE state = 'installed' AND name IN ('wahy_core','wahy_teachers','account')")"
+          test "$result" = 3
+      - name: Check addon upgrade
+        run: docker compose run --rm odoo odoo -d wahy_ci -u wahy_core,wahy_teachers --stop-after-init
+      - name: Prepare disposable browser account
+        shell: bash
+        run: |
+          password="$(openssl rand -hex 32)"
+          echo "::add-mask::$password"
+          export WAHY_BROWSER_PASSWORD="$password"
+          echo "WAHY_BROWSER_PASSWORD=$password" >> "$GITHUB_ENV"
+          docker compose run --rm -T -e WAHY_BROWSER_PASSWORD odoo odoo shell -d wahy_ci <<'PY'
+          import os
+          env.ref("base.user_admin").write({"login": "admin", "password": os.environ["WAHY_BROWSER_PASSWORD"]})
+          env.cr.commit()
+          PY
+          action="$(docker compose exec -T db psql -U odoo -d wahy_ci -Atc "SELECT res_id FROM ir_model_data WHERE module='wahy_teachers' AND name='action_wahy_teacher'")"
+          [[ "$action" =~ ^[0-9]+$ ]]
+          echo "WAHY_TEACHER_ACTION_ID=$action" >> "$GITHUB_ENV"
+          launcher="$(docker compose exec -T db psql -U odoo -d wahy_ci -Atc "SELECT res_id FROM ir_model_data WHERE module='wahy_core' AND name='action_wahy_launcher'")"
+          [[ "$launcher" =~ ^[0-9]+$ ]]
+          echo "WAHY_LAUNCHER_ACTION_ID=$launcher" >> "$GITHUB_ENV"
+      - name: Start native web client
+        env:
+          ODOO_DB_NAME: wahy_ci
+        run: |
+          docker compose up -d odoo
+          for attempt in $(seq 1 90); do
+            if curl -fsS 'http://127.0.0.1:8069/web/login?db=wahy_ci' >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs --tail=100 odoo
+          exit 1
+      - name: Install Chromium browser test runner
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.55.0
+          .venv/bin/python -m playwright install --with-deps chromium
+      - name: Native teacher browser smoke test
+        run: .venv/bin/python scripts/browser_smoke.py
+      - name: Activate Arabic for disposable admin
+        run: |
+          docker compose stop odoo
+          docker compose run --rm -T odoo odoo shell -d wahy_ci <<'PY'
+          lang = env["res.lang"]._activate_and_install_lang("ar_001")
+          assert lang and lang.active and lang.direction == "rtl"
+          env.ref("base.user_admin").lang = "ar_001"
+          env.cr.commit()
+          PY
+      - name: Restart native web client for RTL test
+        env:
+          ODOO_DB_NAME: wahy_ci
+        run: |
+          docker compose up -d odoo
+          for attempt in $(seq 1 90); do
+            if curl -fsS 'http://127.0.0.1:8069/web/login?db=wahy_ci' >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs --tail=100 odoo
+          exit 1
+      - name: Native Arabic RTL and PWA identity test
+        run: .venv/bin/python scripts/arabic_pwa_smoke.py
+      - name: Install age encryption tool
+        run: sudo apt-get update && sudo apt-get install -y age
+      - name: Verify database and filestore recovery
+        run: bash scripts/ci_restore_drill.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-browser-screenshots
+          path: browser-artifacts/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: odoo-test-log
+          path: odoo-test.log
+          if-no-files-found: warn
+      - name: Clean disposable volumes
+        if: always()
+        run: docker compose down -v --remove-orphans

@@ -1,0 +1,8 @@
+# First native launcher slice
+This is a functional first slice, not the approved six-section visual design completed. It is a native Odoo client action, reached via Wahy Home under the Wahy app. It displays only the existing teacher menu when visible to the current user, and opens the native menu via Odoo's own menu service. No fake cards or hard-coded action IDs in the UI. Current access remains restricted to system administrators. The native ACL is authoritative; menu visibility is not a security boundary.
+Pending: agreed six-section grouping, approved module icon assets, full Arabic labels, mobile visual review, other module destinations as they are implemented, and role-specific access. No upstream changes.
+
+The initial browser check timed out before the launcher appeared. Native Odoo 20 OWL templates use explicit component scope (`this`); the component template now follows that convention. Browser failure screenshot and JS error capture are enabled for disposable CI only. This remains a hypothesis until the rerun succeeds.
+
+## Confirmed root cause (CI run 48448273966)
+Browser console reported that WahyLauncher declares static props, rejected by Owl 3 during component instantiation. The 90-second locator timeout was downstream of the render error, not evidence of slow CI. Official Owl 3 migration guide also identifies t-esc as removed and explicit component scope as required. Replace static props with useProps() and t-esc with t-out; keep all functional assertions. A successful rerun is still required. Reference: https://odoo.github.io/owl/documentation/v3/owl/migration_owl2_to_owl3.html

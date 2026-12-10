@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="wahy_core.Launcher">
+        <main class="wahy-launcher h-100 overflow-auto">
+            <header class="wahy-launcher-header">
+                <img src="/wahy_core/static/img/wahy-logo.png" alt="Wahy Academy"/>
+                <h1>Wahy ERP</h1>
+            </header>
+            <section class="wahy-launcher-content">
+                <h2>Academy sections</h2>
+                <div class="wahy-launcher-grid">
+                    <t t-foreach="this.entries" t-as="entry" t-key="entry.id">
+                        <button class="wahy-launcher-tile" type="button" t-on-click="() => this.open(entry)" t-att-data-menu-xmlid="entry.xmlid">
+                            <i class="fa fa-users" aria-hidden="true"/>
+                            <span t-out="entry.name"/>
+                        </button>
+                    </t>
+                </div>
+                <p t-if="!this.entries.length">No available sections.</p>
+            </section>
+        </main>
+    </t>
+</templates>
