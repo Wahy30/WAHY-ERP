@@ -91,6 +91,7 @@
                         <field name="legacy_ref"/>
                         <field name="child_id"/>
                         <field name="family_id"/>
+                        <field name="customer_partner_id"/>
                         <field name="teacher_id"/>
                         <field name="subject_id"/>
                         <field name="start_date"/>

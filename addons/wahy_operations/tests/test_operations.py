@@ -213,3 +213,62 @@ class TestWahyOperations(TransactionCase):
             self.assertFalse(suppressions._is_blocked("email", "other@example.test"))
         with patch.dict("os.environ", WAHY_LEGACY_SUPPRESSION_PEPPER=""):
             self.assertTrue(suppressions._is_blocked("email", "other@example.test"))
+
+    def test_customer_can_study_and_sponsor_students_with_one_contact(self):
+        sales_user = self._user_for_role("sales")
+        customer = self.env["wahy.family"].with_user(sales_user).create({
+            "name": "Synthetic adult", "email": "adult@example.test",
+        })
+        first = customer.action_enroll_self()["res_id"]
+        self.assertEqual(customer.action_enroll_self()["res_id"], first)
+        student = self.env["wahy.child"].browse(first).with_user(sales_user)
+        self.assertEqual(student.student_partner_id, customer.partner_id)
+        dependent = self.env["wahy.child"].with_user(sales_user).create({
+            "name": "Synthetic dependent", "family_id": customer.id,
+        })
+        self.assertFalse(dependent.student_partner_id)
+        subscription = self.subscription.copy({
+            "name": "Self-funded subscription", "child_id": student.id,
+        })
+        self.assertEqual(subscription.customer_partner_id, customer.partner_id)
+        customer.write({"name": "Renamed adult", "phone": "+12025550123"})
+        self.assertEqual(student.name, "Renamed adult")
+        self.assertEqual(customer.partner_id.phone, "+12025550123")
+        self.assertEqual(dependent.name, "Synthetic dependent")
+        customer.partner_id.sudo().write({"email": "updated@example.test"})
+        self.assertEqual(customer.email, "updated@example.test")
+
+    def test_existing_contact_reused_without_replacing_native_permissions(self):
+        contact = self.env["res.partner"].create({"name": "Existing native contact", "email": "native@example.test"})
+        sales_user = self._user_for_role("sales")
+        action = contact.with_user(sales_user).action_open_wahy_customer()
+        self.assertEqual(action["context"]["default_partner_id"], contact.id)
+        customer = self.env["wahy.family"].with_user(sales_user).with_context(**action["context"]).create({
+            "name": "Untrusted name", "email": "discard@example.test",
+        })
+        self.assertEqual(customer.partner_id, contact)
+        self.assertEqual(customer.email, "native@example.test")
+        self.assertEqual(contact.with_user(sales_user).action_open_wahy_customer()["res_id"], customer.id)
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            customer.write({"email": "disallowed@example.test"})
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            customer.write({"owns_partner": True})
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            customer.write({"partner_id": self.family.partner_id.id})
+
+    def test_existing_student_activity_keeps_paying_customer(self):
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            self.child.write({"family_id": self.family.copy({"name": "Alternative payer"}).id})
+
+    def test_native_contact_email_change_cancels_queued_progress_email(self):
+        self.env.company.email = "academy@example.test"
+        self.family.email = "old-payer@example.test"
+        report = self.env["wahy.progress"].create({
+            "name": "Synthetic report", "subscription_id": self.subscription.id, "month": "2026-01-01",
+        })
+        report.action_approve()
+        report.action_queue_email()
+        self.assertEqual(report.delivery_state, "queued")
+        self.family.partner_id.write({"email": "new-payer@example.test"})
+        self.assertEqual(self.family.email, "new-payer@example.test")
+        self.assertEqual(report.delivery_mail_id.state, "cancel")

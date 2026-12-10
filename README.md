@@ -27,7 +27,7 @@ The dated official Odoo image is 20.0-20261203; PostgreSQL 16 uses a floating pa
 Open Wahy Academy → Wahy Home. The launcher shows sections available to the signed-in role.
 
 - **Dashboard** shows live counts for accessible operational records, with links to the filtered lists.
-- **Sales and Families** covers families and students, the non-financial pipeline, trials, follow-up tasks, manual conversation records and broadcast drafts. Draft audiences respect the recorded marketing opt-out.
+- **Sales and Customers** covers native Odoo Contacts, students paying for themselves or sponsored by a customer, the non-financial pipeline, trials, follow-up tasks, manual conversation records and broadcast drafts. Draft audiences respect the recorded marketing opt-out.
 - **Education** covers the teacher directory and availability records, subscriptions, recurring lesson generation, attendance, progress reports and monthly teacher activity. A linked teacher login sees its assigned sessions and students, records attendance, and edits its own report drafts. Generation covers the next 14 calendar days at the subscription's time zone. Conflicting teacher or student bookings are rejected by PostgreSQL.
 - **Reports** offers operational attendance and pipeline analysis with native pivot and graph views.
 - **Settings** includes personal preferences, subject configuration, system health, the native family import entry point and user administration for technical administrators.

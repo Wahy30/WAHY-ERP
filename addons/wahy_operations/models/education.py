@@ -5,6 +5,16 @@ import pytz
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from .sales import CUSTOMER_GROUPS
+
+
+DERIVED_LINKS = {"teacher_user_id", "family_id", "customer_partner_id"}
+
+
+def _check_derived_links(vals):
+    if DERIVED_LINKS.intersection(vals):
+        raise AccessError(_("Teacher access and the paying contact are derived from the linked records."))
+
 
 class WahyTeacher(models.Model):
     _inherit = "wahy.teacher"
@@ -77,6 +87,8 @@ class WahySubscription(models.Model):
     legacy_ref = fields.Char(string="Legacy Reference", copy=False)
     child_id = fields.Many2one("wahy.child", required=True, ondelete="restrict", index=True, tracking=True)
     family_id = fields.Many2one(related="child_id.family_id", store=True, index=True)
+    customer_partner_id = fields.Many2one(related="family_id.partner_id", string="Paying Contact",
+                                          store=True, index=True, groups=CUSTOMER_GROUPS)
     teacher_id = fields.Many2one("wahy.teacher", required=True, ondelete="restrict", index=True, tracking=True)
     teacher_user_id = fields.Many2one(related="teacher_id.user_id", store=True, index=True, groups=False)
     subject_id = fields.Many2one("wahy.subject", ondelete="restrict")
@@ -113,13 +125,13 @@ class WahySubscription(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if "default_teacher_user_id" in self.env.context or any("teacher_user_id" in vals for vals in vals_list):
-            raise AccessError(_("Teacher access is derived from the linked teacher."))
+        _check_derived_links(key[8:] for key in self.env.context if key.startswith("default_"))
+        for vals in vals_list:
+            _check_derived_links(vals)
         return super().create(vals_list)
 
     def write(self, vals):
-        if "teacher_user_id" in vals:
-            raise AccessError(_("Teacher access is derived from the linked teacher."))
+        _check_derived_links(vals)
         if "child_id" in vals:
             changed = self.filtered(lambda subscription: subscription.child_id.id != vals["child_id"])
             if changed.session_ids or self.env["wahy.progress"].search_count(
@@ -257,6 +269,8 @@ class WahySession(models.Model):
     subscription_id = fields.Many2one("wahy.subscription", ondelete="restrict", index=True)
     child_id = fields.Many2one("wahy.child", required=True, ondelete="restrict", index=True)
     family_id = fields.Many2one(related="child_id.family_id", store=True, index=True)
+    customer_partner_id = fields.Many2one(related="family_id.partner_id", string="Paying Contact",
+                                          store=True, index=True, groups=CUSTOMER_GROUPS)
     teacher_id = fields.Many2one("wahy.teacher", required=True, ondelete="restrict", index=True)
     teacher_user_id = fields.Many2one(related="teacher_id.user_id", store=True, index=True, groups=False)
     starts_at = fields.Datetime(required=True, index=True, tracking=True)
@@ -322,13 +336,13 @@ class WahySession(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if "default_teacher_user_id" in self.env.context or any("teacher_user_id" in vals for vals in vals_list):
-            raise AccessError(_("Teacher access is derived from the linked teacher."))
+        _check_derived_links(key[8:] for key in self.env.context if key.startswith("default_"))
+        for vals in vals_list:
+            _check_derived_links(vals)
         return super().create(vals_list)
 
     def write(self, vals):
-        if "teacher_user_id" in vals:
-            raise AccessError(_("Teacher access is derived from the linked teacher."))
+        _check_derived_links(vals)
         if "kind" in vals and any(session.kind != vals["kind"] for session in self):
             raise ValidationError(_("The session type cannot change after booking."))
         return super().write(vals)

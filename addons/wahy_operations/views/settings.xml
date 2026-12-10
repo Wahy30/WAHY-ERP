@@ -39,5 +39,5 @@ action["res_id"] = env.uid</field>
 
     <menuitem id="menu_health" name="System Health" parent="menu_settings" action="action_health" sequence="40" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management"/>
 
-    <menuitem id="menu_imports" name="Import Families" parent="menu_settings" action="action_family" sequence="50" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management"/>
+    <menuitem id="menu_imports" name="Import Customers" parent="menu_settings" action="action_family" sequence="50" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management"/>
 </odoo>

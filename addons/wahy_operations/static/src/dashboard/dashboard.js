@@ -8,7 +8,7 @@ const metrics = [
     {
         menu: "wahy_operations.menu_families",
         model: "wahy.family",
-        label: _t("Active Families"),
+        label: _t("Active Customers"),
         domain: [],
     },
     {

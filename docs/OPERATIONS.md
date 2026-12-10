@@ -1,5 +1,15 @@
 # Academy operations setup
 
+## Customers and students
+
+Open **Sales and Customers → Customers**. Enter a name and contact details to create a native Odoo Contact, or select an existing **Odoo Contact**. You can also open a person in Contacts and use **Wahy Customer** to open or create their Wahy profile.
+
+- For a customer studying themselves, choose **Enroll Customer as Student** from the customer profile. Their student record references the same Odoo Contact.
+- For a customer paying for other students, add the students on the **Students** tab. Each student has a separate academic record and the same paying Contact. A customer can study themselves and pay for other students.
+- The **Paying Contact** on a subscription comes from the student’s customer profile. Existing Contacts keep their native Odoo editing permissions.
+
+On upgrade, each existing Wahy family record gets a native Contact using its existing contact details. Student and subscription references stay in place. The upgrade avoids merging existing Contacts using names, email, or phone as identity. Accounting, billing and invoices are outside this addon.
+
 ## Teacher access
 
 Create an internal Odoo login with the **Teacher** Academy role. In Education → Teachers, an owner, manager or administrator can link it from **Teacher Login**. A login maps to one teacher. The teacher's Education entry opens **My Sessions**, **My Students**, and **My Progress Reports**. Teachers can record attendance once their own session starts and prepare their own monthly draft from a subscription. Approvals, corrections and delivery require an academy reviewer. An approved version is locked. A correction preserves the preceding version and its send history.

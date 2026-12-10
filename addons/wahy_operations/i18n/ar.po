@@ -26,6 +26,12 @@ msgid "60 minutes"
 msgstr "٦٠ دقيقة"
 
 #. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/contact.py:0
+msgid "A Wahy customer must remain a named Odoo Contact."
+msgstr "عميل وحي لازم يكون جهة اتصال في أودو وليها اسم."
+
+#. module: wahy_operations
 #: model:ir.model.constraint,message:wahy_operations.constraint_wahy_teacher_unique_login
 msgid "A login can only be linked to one teacher."
 msgstr "حساب الدخول يرتبط بمدرس واحد فقط."
@@ -79,6 +85,12 @@ msgid "Academy Schedule"
 msgstr "جدول الأكاديمية"
 
 #. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Activate the customer and their Odoo Contact before enrolling them."
+msgstr "فعّل العميل وجهة الاتصال في أودو قبل تسجيله كطالب."
+
+#. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_broadcast__active
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__active
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__active
@@ -90,8 +102,8 @@ msgstr "نشط"
 #. module: wahy_operations
 #. odoo-javascript
 #: code:addons/wahy_operations/static/src/dashboard/dashboard.js:0
-msgid "Active Families"
-msgstr "الأسر النشطة"
+msgid "Active Customers"
+msgstr "العملاء النشطون"
 
 #. module: wahy_operations
 #. odoo-javascript
@@ -230,6 +242,12 @@ msgid "Cancelled"
 msgstr "ملغاة"
 
 #. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Change this student's name on their Odoo Contact."
+msgstr "عدّل اسم الطالب من جهة اتصاله في أودو."
+
+#. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__changed_by
 msgid "Changed By"
 msgstr "عدّل الموعد"
@@ -256,6 +274,18 @@ msgstr "اختر سبب الإغلاق المناسب لمرحلة المبيع�
 #. module: wahy_operations
 #. odoo-python
 #: code:addons/wahy_operations/models/sales.py:0
+msgid "Choose an active Odoo Contact with a name."
+msgstr "اختار جهة اتصال نشطة في أودو وليها اسم."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Choose an active paying customer for self-enrollment."
+msgstr "اختار عميل نشط عشان تسجّله كطالب على حسابه."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
 msgid "Clear the closure reason when reopening the family."
 msgstr "امسح سبب الإغلاق عند إعادة فتح ملف الأسرة."
 
@@ -273,6 +303,11 @@ msgstr "سبب الإغلاق"
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__competitor
 msgid "Competitor"
 msgstr "اختار منافسًا"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
 
 #. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__contact_opt_out
@@ -315,6 +350,24 @@ msgstr "إنشاء مسودة مصححة"
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__current
 msgid "Current"
 msgstr "النسخة الحالية"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_conversation__family_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__family_id
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_followup__scope__family
+msgid "Customer"
+msgstr "العميل"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__is_self_paying
+msgid "Customer Is the Student"
+msgstr "العميل هو الطالب"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_family
+#: model:ir.ui.menu,name:wahy_operations.menu_families
+msgid "Customers"
+msgstr "العملاء"
 
 #. module: wahy_operations
 #: model:ir.ui.menu,name:wahy_operations.menu_dashboard
@@ -407,6 +460,25 @@ msgid "English"
 msgstr "الإنجليزية"
 
 #. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_family_form
+msgid "Enroll Customer as Student"
+msgstr "تسجيل العميل كطالب"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid ""
+"Enroll the customer from the customer profile to create their own student "
+"record."
+msgstr "سجّل العميل كطالب من ملف العميل."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Enter a customer name or select an Odoo Contact."
+msgstr "اكتب اسم العميل أو اختار جهة اتصال موجودة في أودو."
+
+#. module: wahy_operations
 #. odoo-python
 #: code:addons/wahy_operations/models/progress.py:0
 msgid "Enter a reason to correct the current approved report."
@@ -419,18 +491,6 @@ msgid "Failed"
 msgstr "فشل الإرسال"
 
 #. module: wahy_operations
-#: model:ir.actions.act_window,name:wahy_operations.action_family
-#: model:ir.ui.menu,name:wahy_operations.menu_families
-msgid "Families"
-msgstr "الأسر"
-
-#. module: wahy_operations
-#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__family_id
-#: model:ir.model.fields,field_description:wahy_operations.field_wahy_conversation__family_id
-#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__family_id
-#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__family_id
-#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__family_id
-#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_followup__scope__family
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__changed_by__family
 msgid "Family"
 msgstr "الأسرة"
@@ -468,8 +528,8 @@ msgstr "انعقدت"
 
 #. module: wahy_operations
 #: model:ir.ui.menu,name:wahy_operations.menu_imports
-msgid "Import Families"
-msgstr "استيراد الأسر"
+msgid "Import Customers"
+msgstr "استيراد العملاء"
 
 #. module: wahy_operations
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_conversation__direction__in
@@ -676,6 +736,11 @@ msgid "Occurred At"
 msgstr "وقت المحادثة"
 
 #. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__partner_id
+msgid "Odoo Contact"
+msgstr "جهة اتصال أودو"
+
+#. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_health__odoo_release
 msgid "Odoo Release"
 msgstr "إصدار أودو"
@@ -738,6 +803,11 @@ msgid "Owner"
 msgstr "المسؤول"
 
 #. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__owns_partner
+msgid "Owns Partner"
+msgstr "جهة الاتصال منشأة من وحي"
+
+#. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__pause_return_date
 msgid "Pause Return Date"
 msgstr "تاريخ العودة"
@@ -746,6 +816,19 @@ msgstr "تاريخ العودة"
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_subscription__state__paused
 msgid "Paused"
 msgstr "موقوف مؤقتًا"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__customer_partner_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__customer_partner_id
+msgid "Paying Contact"
+msgstr "جهة الاتصال المسؤولة عن الدفع"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__family_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__family_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__family_id
+msgid "Paying Customer"
+msgstr "العميل المسؤول عن الدفع"
 
 #. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__phone
@@ -879,8 +962,8 @@ msgstr "مرحلة المبيعات"
 
 #. module: wahy_operations
 #: model:ir.ui.menu,name:wahy_operations.menu_sales
-msgid "Sales and Families"
-msgstr "المبيعات والأسر"
+msgid "Sales and Customers"
+msgstr "المبيعات والعملاء"
 
 #. module: wahy_operations
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_availability__weekday__5
@@ -982,6 +1065,11 @@ msgstr "موقوف"
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__state__student_absent
 msgid "Student Absent"
 msgstr "غياب الطالب"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__student_partner_id
+msgid "Student Contact"
+msgstr "جهة اتصال الطالب"
 
 #. module: wahy_operations
 #: model:ir.actions.act_window,name:wahy_operations.action_child
@@ -1089,15 +1177,44 @@ msgid "Teacher Notes"
 msgstr "ملاحظات المدرس"
 
 #. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid ""
+"Teacher access and the paying contact are derived from the linked records."
+msgstr ""
+"صلاحية المدرس وجهة الاتصال المسؤولة عن الدفع بتتحدد من السجلات المرتبطة."
+
+#. module: wahy_operations
 #: model:ir.ui.menu,name:wahy_operations.menu_teachers
 msgid "Teachers"
 msgstr "المدرسون"
 
 #. module: wahy_operations
 #. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "The Odoo Contact cannot be replaced on an existing customer."
+msgstr "جهة اتصال أودو المرتبطة بعميل موجود ثابته."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "The customer contact ownership is maintained by Wahy."
+msgstr "وحي هو اللي بيحدد مين يدير جهة اتصال العميل."
+
+#. module: wahy_operations
+#. odoo-python
 #: code:addons/wahy_operations/models/education.py:0
 msgid "The number of weekly slots must match the subscription frequency."
 msgstr "عدد المواعيد الأسبوعية لازم يطابق عدد حصص الاشتراك."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid ""
+"The paying customer cannot change after self-enrollment or recorded "
+"activity."
+msgstr ""
+"العميل المسؤول عن الدفع بيبقى ثابت بعد التسجيل الذاتي أو تسجيل نشاط للطالب."
 
 #. module: wahy_operations
 #. odoo-python
@@ -1114,6 +1231,16 @@ msgstr "لدى الطالب حصة أو تجربة في هذا الوقت بال
 #: model:ir.model.constraint,message:wahy_operations.constraint_wahy_session_teacher_overlap
 msgid "The teacher already has a lesson or trial at this time."
 msgstr "لدى المدرس حصة أو تجربة في هذا الوقت بالفعل."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_family_unique_partner
+msgid "This Odoo Contact already has a Wahy customer profile."
+msgstr "جهة الاتصال دي ليها ملف عميل في وحي بالفعل."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_child_single_self_student
+msgid "This customer is already enrolled as a student."
+msgstr "العميل ده متسجل كطالب بالفعل."
 
 #. module: wahy_operations
 #. odoo-python
@@ -1194,6 +1321,14 @@ msgstr "رقم النسخة"
 #: model:ir.module.module,shortdesc:base.module_wahy_operations
 msgid "Wahy Academy Operations"
 msgstr "تشغيل أكاديمية وحي"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/contact.py:0
+#: model:ir.model,name:wahy_operations.model_wahy_family
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_native_contact_wahy_customer
+msgid "Wahy Customer"
+msgstr "عميل وحي"
 
 #. module: wahy_operations
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_availability__weekday__2
