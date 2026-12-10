@@ -51,10 +51,8 @@
                     </div>
 
                     <div class="o_wahy_kpis" aria-label="المؤشرات الرئيسية">
-                        <t t-call="wahy_operations.DashboardKpis"><t t-set="items" t-value="data.family_metrics"/></t>
-                        <t t-if="data.operations" t-call="wahy_operations.DashboardKpis">
-                            <t t-set="items" t-value="data.operations.metrics"/>
-                        </t>
+                        <t t-call="wahy_operations.DashboardKpis" items="data.family_metrics"/>
+                        <t t-if="data.operations" t-call="wahy_operations.DashboardKpis" items="data.operations.metrics"/>
                     </div>
 
                     <div class="o_wahy_grid">
@@ -79,12 +77,12 @@
                         <section class="o_wahy_panel">
                             <h2>مسار العملاء</h2>
                             <p>المرحلة الحالية لكل عميل نشط داخل Odoo.</p>
-                            <t t-call="wahy_operations.DashboardBars"><t t-set="items" t-value="data.pipeline"/></t>
+                            <t t-call="wahy_operations.DashboardBars" items="data.pipeline"/>
                         </section>
                         <section class="o_wahy_panel">
                             <h2>نتائج الحصص التجريبية</h2>
                             <p>التجارب اللي مواعيدها داخل الفترة المختارة.</p>
-                            <t t-call="wahy_operations.DashboardBars"><t t-set="items" t-value="data.trials"/></t>
+                            <t t-call="wahy_operations.DashboardBars" items="data.trials"/>
                             <div t-if="data.operations &amp;&amp; data.operations.conversion" class="o_wahy_conversion">
                                 <t t-set="conversion" t-value="data.operations.conversion"/>
                                 <button type="button" t-on-click="() => this.open(conversion.attended)"><strong t-out="conversion.attended.value"/><span t-out="conversion.attended.label"/></button>
@@ -95,7 +93,7 @@
                         </section>
                         <section t-if="data.operations" class="o_wahy_panel">
                             <h2>حضور الحصص</h2>
-                            <t t-call="wahy_operations.DashboardBars"><t t-set="items" t-value="data.operations.attendance"/></t>
+                            <t t-call="wahy_operations.DashboardBars" items="data.operations.attendance"/>
                         </section>
                         <section t-if="data.operations &amp;&amp; data.operations.capacity.length" class="o_wahy_panel">
                             <h2>سعة المدرسين هذا الأسبوع</h2>
@@ -110,15 +108,11 @@
                         </section>
                         <section t-if="data.tasks" class="o_wahy_panel">
                             <h2>مهام المتابعة</h2>
-                            <t t-call="wahy_operations.DashboardQueue">
-                                <t t-set="queue" t-value="data.tasks"/><t t-set="dateField" t-value="'due_date'"/>
-                            </t>
+                            <t t-call="wahy_operations.DashboardQueue" queue="data.tasks" dateField="'due_date'"/>
                         </section>
                         <section t-if="data.paused" class="o_wahy_panel">
                             <h2>اشتراكات محتاجة رجوع</h2>
-                            <t t-call="wahy_operations.DashboardQueue">
-                                <t t-set="queue" t-value="data.paused"/><t t-set="dateField" t-value="'pause_return_date'"/>
-                            </t>
+                            <t t-call="wahy_operations.DashboardQueue" queue="data.paused" dateField="'pause_return_date'"/>
                         </section>
                     </div>
 
@@ -135,7 +129,7 @@
                         </header>
                         <t t-if="this.currency">
                             <div class="o_wahy_kpis">
-                                <t t-call="wahy_operations.DashboardKpis"><t t-set="items" t-value="this.currency.metrics"/></t>
+                                <t t-call="wahy_operations.DashboardKpis" items="this.currency.metrics"/>
                             </div>
                             <p>الفوترة المرحّلة والمقبوضات حسب تواريخ الفترة. الأرصدة المفتوحة والمتأخرة حسب الحالة الحالية.</p>
                             <h3>صافي الفوترة المرحّلة · آخر 12 شهر</h3>
@@ -150,7 +144,7 @@
                                 </button>
                             </div>
                             <h3>أعمار المتأخرات حسب تاريخ الاستحقاق</h3>
-                            <t t-call="wahy_operations.DashboardBars"><t t-set="items" t-value="this.currency.aging"/></t>
+                            <t t-call="wahy_operations.DashboardBars" items="this.currency.aging"/>
                             <p t-if="!data.finance.payments_available" class="o_wahy_notice">مصدر المدفوعات غير متاح لهذا الحساب.</p>
                         </t>
                         <p t-else="">مفيش مستندات فوترة أو تحصيل مطابقة للفترة أو أرصدة مفتوحة للعملاء في الشركة الحالية.</p>
