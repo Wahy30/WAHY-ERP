@@ -1,0 +1,1357 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* wahy_operations
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_subscription__duration_minutes__30
+msgid "30 minutes"
+msgstr "٣٠ دقيقة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_subscription__duration_minutes__45
+msgid "45 minutes"
+msgstr "٤٥ دقيقة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_subscription__duration_minutes__60
+msgid "60 minutes"
+msgstr "٦٠ دقيقة"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/contact.py:0
+msgid "A Wahy customer must remain a named Odoo Contact."
+msgstr "عميل وحي لازم يكون جهة اتصال في أودو وليها اسم."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_teacher_unique_login
+msgid "A login can only be linked to one teacher."
+msgstr "حساب الدخول يرتبط بمدرس واحد فقط."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_subscription_pause_requires_date
+msgid "A paused subscription needs a return date."
+msgstr "حدد تاريخ العودة للاشتراك الموقوف مؤقتًا."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_progress_valid_rating
+msgid "A rating must be between one and five."
+msgstr "التقييم لازم يكون من واحد إلى خمسة."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_progress_current_month
+msgid "A report already exists for this subscription and month."
+msgstr "يوجد بالفعل تقرير لهذا الاشتراك في هذا الشهر."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_subscription_stop_requires_details
+msgid "A stopped subscription needs an end date and reason."
+msgstr "حدد تاريخ نهاية الاشتراك وسبب إيقافه."
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__abusive_spam
+msgid "Abuse or Spam"
+msgstr "رسالة مسيئة أو مزعجة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_followup__scope__system
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__changed_by__academy
+msgid "Academy"
+msgstr "الأكاديمية"
+
+#. module: wahy_operations
+#. odoo-javascript
+#: code:addons/wahy_operations/static/src/dashboard/dashboard.xml:0
+#: model:ir.actions.client,name:wahy_operations.action_dashboard
+msgid "Academy Dashboard"
+msgstr "لوحة متابعة الأكاديمية"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_health__database_ready
+msgid "Academy Database Available"
+msgstr "قاعدة بيانات الأكاديمية متاحة"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_calendar
+msgid "Academy Schedule"
+msgstr "جدول الأكاديمية"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Activate the customer and their Odoo Contact before enrolling them."
+msgstr "فعّل العميل وجهة الاتصال في أودو قبل تسجيله كطالب."
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_broadcast__active
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__active
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__active
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subject__active
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_subscription__state__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: wahy_operations
+#. odoo-javascript
+#: code:addons/wahy_operations/static/src/dashboard/dashboard.js:0
+msgid "Active Customers"
+msgstr "العملاء النشطون"
+
+#. module: wahy_operations
+#. odoo-javascript
+#: code:addons/wahy_operations/static/src/dashboard/dashboard.js:0
+msgid "Active Subscriptions"
+msgstr "الاشتراكات النشطة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__ad_message_only
+msgid "Ad Message Only"
+msgstr "رسالة الإعلان فقط"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "Add weekly slots to an active subscription before generating lessons."
+msgstr "أضف مواعيد أسبوعية لاشتراك نشط قبل إنشاء الحصص."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid ""
+"An active family with a valid email and permission to contact is required."
+msgstr "الإرسال يحتاج إلى أسرة نشطة وبريد صالح وإذن بالتواصل."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Approve"
+msgstr "اعتماد"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__state__approved
+msgid "Approved"
+msgstr "معتمد"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Approved and replaced progress reports cannot be edited."
+msgstr "تقارير التقدم المعتمدة أو المستبدلة مقفلة أمام التعديل."
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__language__ar
+#: model:wahy.subject,name:wahy_operations.subject_arabic
+msgid "Arabic"
+msgstr "العربية"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_family_search
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "Assign the Wahy Teacher role to the linked login first."
+msgstr "أضف صلاحية المدرس للحساب قبل ربطه."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_followup_search
+msgid "Assigned to Me"
+msgstr "المكلّف بها أنا"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__assignee_id
+msgid "Assignee"
+msgstr "المكلّف"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_attendance
+#: model:ir.ui.menu,name:wahy_operations.menu_attendance
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_attendance_graph
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_attendance_pivot
+msgid "Attendance Analysis"
+msgstr "تحليل الحضور"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid ""
+"Attendance can only be recorded on a booked or scheduled session that has "
+"begun."
+msgstr "سجّل الحضور بعد بداية الحصة المحجوزة أو المجدولة."
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__state__attended
+msgid "Attended"
+msgstr "حضر"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_broadcast__stage
+msgid "Audience Sales Stage"
+msgstr "مرحلة المبيعات للجمهور"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_teacher__availability_ids
+msgid "Availability"
+msgstr "التوافر"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__birth_date
+msgid "Birth Date"
+msgstr "تاريخ الميلاد"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_conversation__body
+msgid "Body"
+msgstr "نص الرسالة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__state__booked
+msgid "Booked"
+msgstr "محجوزة"
+
+#. module: wahy_operations
+#. odoo-javascript
+#: code:addons/wahy_operations/static/src/dashboard/dashboard.js:0
+msgid "Booked Trials"
+msgstr "الحصص التجريبية المحجوزة"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_broadcast
+#: model:ir.ui.menu,name:wahy_operations.menu_broadcast
+msgid "Broadcast Drafts"
+msgstr "مسودات الإرسال لشريحة"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_correction_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_followup__state__cancelled
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__state__cancelled
+msgid "Cancelled"
+msgstr "ملغاة"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Change this student's name on their Odoo Contact."
+msgstr "عدّل اسم الطالب من جهة اتصاله في أودو."
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__changed_by
+msgid "Changed By"
+msgstr "عدّل الموعد"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_conversation__channel
+msgid "Channel"
+msgstr "القناة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__child_ids
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__child_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__child_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__child_id
+msgid "Child"
+msgstr "الطالب"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Choose a closure reason for the selected sales stage."
+msgstr "اختر سبب الإغلاق المناسب لمرحلة المبيعات."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Choose an active Odoo Contact with a name."
+msgstr "اختار جهة اتصال نشطة في أودو وليها اسم."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Choose an active paying customer for self-enrollment."
+msgstr "اختار عميل نشط عشان تسجّله كطالب على حسابه."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Clear the closure reason when reopening the family."
+msgstr "امسح سبب الإغلاق عند إعادة فتح ملف الأسرة."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_health_form
+msgid "Close"
+msgstr "إغلاق"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__closure_reason
+msgid "Closure Reason"
+msgstr "سبب الإغلاق"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__competitor
+msgid "Competitor"
+msgstr "اختار منافسًا"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__contact_opt_out
+msgid "Contact Opt Out"
+msgstr "رفض التواصل"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_conversation
+#: model:ir.ui.menu,name:wahy_operations.menu_conversations
+msgid "Conversations"
+msgstr "المحادثات"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Correct Progress Report"
+msgstr "تصحيح تقرير التقدم"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Correct Report"
+msgstr "تصحيح التقرير"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__correction_reason
+msgid "Correction Reason"
+msgstr "سبب التصحيح"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__country_id
+msgid "Country"
+msgstr "الدولة"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_correction_form
+msgid "Create Draft Revision"
+msgstr "إنشاء مسودة مصححة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__current
+msgid "Current"
+msgstr "النسخة الحالية"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_conversation__family_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__family_id
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_followup__scope__family
+msgid "Customer"
+msgstr "العميل"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__is_self_paying
+msgid "Customer Is the Student"
+msgstr "العميل هو الطالب"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_family
+#: model:ir.ui.menu,name:wahy_operations.menu_families
+msgid "Customers"
+msgstr "العملاء"
+
+#. module: wahy_operations
+#: model:ir.ui.menu,name:wahy_operations.menu_dashboard
+msgid "Dashboard"
+msgstr "الداشبورد"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__delivery_state
+msgid "Delivery State"
+msgstr "حالة الإرسال"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__description
+msgid "Description"
+msgstr "الوصف"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_conversation__direction
+msgid "Direction"
+msgstr "الاتجاه"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_broadcast__stage__disqualified
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__disqualified
+msgid "Disqualified"
+msgstr "غير مؤهل"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_followup__state__done
+msgid "Done"
+msgstr "تمت"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Draft Audience"
+msgstr "جمهور المسودة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_broadcast__body
+msgid "Draft Message"
+msgstr "نص المسودة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__due_date
+msgid "Due Date"
+msgstr "تاريخ الاستحقاق"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__duration_minutes
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__duration_minutes
+msgid "Duration Minutes"
+msgstr "المدة بالدقائق"
+
+#. module: wahy_operations
+#: model:ir.ui.menu,name:wahy_operations.menu_education
+#: model:ir.ui.menu,name:wahy_operations.menu_teacher_workspace
+msgid "Education"
+msgstr "التعليم"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__email
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_contact_suppression__kind__email
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__end_date
+msgid "End Date"
+msgstr "تاريخ النهاية"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_availability__end_hour
+msgid "End Hour"
+msgstr "ساعة النهاية"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__ends_at
+msgid "Ends At"
+msgstr "وقت النهاية"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__language__en
+msgid "English"
+msgstr "الإنجليزية"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_family_form
+msgid "Enroll Customer as Student"
+msgstr "تسجيل العميل كطالب"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid ""
+"Enroll the customer from the customer profile to create their own student "
+"record."
+msgstr "سجّل العميل كطالب من ملف العميل."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "Enter a customer name or select an Odoo Contact."
+msgstr "اكتب اسم العميل أو اختار جهة اتصال موجودة في أودو."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Enter a reason to correct the current approved report."
+msgstr "اكتب سبب تصحيح النسخة المعتمدة الحالية."
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__delivery_state__failed
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__legacy_delivery_state__failed
+msgid "Failed"
+msgstr "فشل الإرسال"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__changed_by__family
+msgid "Family"
+msgstr "الأسرة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_teacher__gender__female
+msgid "Female"
+msgstr "أنثى"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_followup
+#: model:ir.ui.menu,name:wahy_operations.menu_followups
+msgid "Follow-up Tasks"
+msgstr "مهام المتابعة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_availability__weekday__4
+msgid "Friday"
+msgstr "الجمعة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_teacher__gender
+msgid "Gender"
+msgstr "النوع"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_subscription_form
+msgid "Generate Next 14 Days"
+msgstr "إنشاء حصص الـ١٤ يومًا القادمة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__state__held
+msgid "Held"
+msgstr "انعقدت"
+
+#. module: wahy_operations
+#: model:ir.ui.menu,name:wahy_operations.menu_imports
+msgid "Import Customers"
+msgstr "استيراد العملاء"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_conversation__direction__in
+msgid "Incoming"
+msgstr "واردة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_conversation__channel__instagram
+msgid "Instagram"
+msgstr "إنستجرام"
+
+#. module: wahy_operations
+#: model:wahy.subject,name:wahy_operations.subject_islamic
+msgid "Islamic Studies"
+msgstr "الدراسات الإسلامية"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__join_url
+msgid "Join Url"
+msgstr "رابط الحضور"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_contact_suppression__kind
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__language
+msgid "Language"
+msgstr "اللغة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_availability__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_conversation__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription_slot__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_teacher__legacy_ref
+msgid "Legacy Reference"
+msgstr "مرجع النظام القديم"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__kind__lesson
+msgid "Lesson"
+msgstr "الحصة"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_lesson
+#: model:ir.ui.menu,name:wahy_operations.menu_lessons
+msgid "Lessons"
+msgstr "الحصص"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__lessons_per_week
+msgid "Lessons Per Week"
+msgstr "عدد الحصص أسبوعيًا"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_broadcast__stage__lost
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__lost
+msgid "Lost"
+msgstr "فرصة ضائعة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_teacher__gender__male
+msgid "Male"
+msgstr "ذكر"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "Mark Attended"
+msgstr "تسجيل الحضور"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "Mark Student Absent"
+msgstr "تسجيل غياب الطالب"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__marketing_opt_out
+msgid "Marketing Opt Out"
+msgstr "رفض الرسائل التسويقية"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__memorized_from
+msgid "Memorized From"
+msgstr "الحفظ من"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__memorized_to
+msgid "Memorized To"
+msgstr "الحفظ إلى"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_conversation__channel__messenger
+msgid "Messenger"
+msgstr "ماسنجر"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_availability__weekday__0
+msgid "Monday"
+msgstr "الاثنين"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__month
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_search
+msgid "Month"
+msgstr "الشهر"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_teacher_monthly
+#: model:ir.ui.menu,name:wahy_operations.menu_teacher_monthly
+msgid "Monthly Teacher Activity"
+msgstr "كشف المدرس الشهري"
+
+#. module: wahy_operations
+#: model:ir.actions.server,name:wahy_operations.action_my_account
+#: model:ir.ui.menu,name:wahy_operations.menu_preferences
+msgid "My Account"
+msgstr "حسابي"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_my_progress
+#: model:ir.ui.menu,name:wahy_operations.menu_my_progress
+msgid "My Progress Reports"
+msgstr "تقارير التقدم الخاصة بي"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_my_sessions
+#: model:ir.ui.menu,name:wahy_operations.menu_my_sessions
+msgid "My Sessions"
+msgstr "حصصي"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_my_subscriptions
+#: model:ir.ui.menu,name:wahy_operations.menu_my_subscriptions
+msgid "My Students"
+msgstr "طلابي"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_broadcast__name
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__name
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_conversation__name
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__name
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__name
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__name
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__name
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subject__name
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_broadcast__stage__new_conversation
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__new_conversation
+msgid "New Conversation"
+msgstr "محادثة جديدة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__next_month_plan
+msgid "Next Month Plan"
+msgstr "خطة الشهر القادم"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__no_response
+msgid "No Response"
+msgstr "لا يوجد رد"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__state__no_show
+msgid "No Show"
+msgstr "لم يحضر"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__delivery_state__not_sent
+msgid "Not Sent"
+msgstr "لم يُرسل"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__not_serious
+msgid "Not Serious"
+msgstr "غير جاد"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__not_a_customer
+msgid "Not a Customer"
+msgstr "ليس من العملاء"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__notes
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__notes
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__notes
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_conversation__occurred_at
+msgid "Occurred At"
+msgstr "وقت المحادثة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__partner_id
+msgid "Odoo Contact"
+msgstr "جهة اتصال أودو"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_health__odoo_release
+msgid "Odoo Release"
+msgstr "إصدار أودو"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_broadcast__stage__offer_sent
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__offer_sent
+msgid "Offer Sent"
+msgstr "تم إرسال العرض"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Only academy staff can review or deliver progress reports."
+msgstr "مراجعة تقارير التقدم وإرسالها متاحان لموظفي الأكاديمية المخوّلين."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Only the current approved report can be sent."
+msgstr "الإرسال متاح للنسخة الحالية المعتمدة فقط."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Only the current draft can be approved."
+msgstr "الاعتماد متاح للمسودة الحالية فقط."
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_followup__state__open
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_followup_search
+msgid "Open"
+msgstr "مفتوحة"
+
+#. module: wahy_operations
+#. odoo-javascript
+#: code:addons/wahy_operations/static/src/dashboard/dashboard.js:0
+msgid "Open Follow-up Tasks"
+msgstr "مهام المتابعة المفتوحة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_conversation__channel__other
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__other
+msgid "Other"
+msgstr "أخرى"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__out_of_market
+msgid "Out of Market"
+msgstr "خارج السوق"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_conversation__direction__out
+msgid "Outgoing"
+msgstr "صادرة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__owner_id
+msgid "Owner"
+msgstr "المسؤول"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__owns_partner
+msgid "Owns Partner"
+msgstr "جهة الاتصال منشأة من وحي"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__pause_return_date
+msgid "Pause Return Date"
+msgstr "تاريخ العودة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_subscription__state__paused
+msgid "Paused"
+msgstr "موقوف مؤقتًا"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__customer_partner_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__customer_partner_id
+msgid "Paying Contact"
+msgstr "جهة الاتصال المسؤولة عن الدفع"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__family_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__family_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__family_id
+msgid "Paying Customer"
+msgstr "العميل المسؤول عن الدفع"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__phone
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_contact_suppression__kind__phone
+msgid "Phone"
+msgstr "الهاتف"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_pipeline_analysis
+#: model:ir.ui.menu,name:wahy_operations.menu_pipeline_analysis
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_family_graph
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_family_pivot
+msgid "Pipeline Analysis"
+msgstr "تحليل مراحل المبيعات"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_subscription_form
+msgid "Prepare This Month's Progress Report"
+msgstr "إعداد تقرير التقدم لهذا الشهر"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_broadcast_form
+msgid "Preview Audience"
+msgstr "عرض الجمهور"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_broadcast__stage__legacy_enrolled
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__legacy_enrolled
+msgid "Previously Enrolled (Imported)"
+msgstr "كان مشتركًا في النظام القديم"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__price
+msgid "Price"
+msgstr "السعر"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Progress Report"
+msgstr "تقرير التقدم"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "Progress Report %(month)s"
+msgstr "تقرير التقدم لشهر %(month)s"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_progress
+#: model:ir.ui.menu,name:wahy_operations.menu_progress
+msgid "Progress Reports"
+msgstr "تقارير التقدم"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_broadcast__stage__qualified
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__qualified
+msgid "Qualified"
+msgstr "مؤهل"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Queue Family Email"
+msgstr "إرسال التقرير بالبريد للأسرة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__delivery_state__queued
+msgid "Queued"
+msgstr "في انتظار الإرسال"
+
+#. module: wahy_operations
+#: model:wahy.subject,name:wahy_operations.subject_circle
+msgid "Quran Circle"
+msgstr "حلقة القرآن"
+
+#. module: wahy_operations
+#: model:wahy.subject,name:wahy_operations.subject_memorization
+msgid "Quran Memorization"
+msgstr "حفظ القرآن"
+
+#. module: wahy_operations
+#: model:wahy.subject,name:wahy_operations.subject_recitation
+msgid "Quran Recitation"
+msgstr "تلاوة القرآن"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__rating
+msgid "Rating"
+msgstr "التقييم"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress_correction__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_broadcast__recipient_count
+msgid "Recipient Count"
+msgstr "عدد المستلمين"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__due_at
+msgid "Reminder Time"
+msgstr "وقت التذكير"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__replacement_id
+msgid "Replacement"
+msgstr "الحصة البديلة"
+
+#. module: wahy_operations
+#: model:ir.ui.menu,name:wahy_operations.menu_reports
+msgid "Reports"
+msgstr "التقارير"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__state__rescheduled
+msgid "Rescheduled"
+msgstr "أعيدت الجدولة"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_pipeline
+#: model:ir.ui.menu,name:wahy_operations.menu_pipeline
+msgid "Sales Pipeline"
+msgstr "مراحل المبيعات"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_family_search
+msgid "Sales Stage"
+msgstr "مرحلة المبيعات"
+
+#. module: wahy_operations
+#: model:ir.ui.menu,name:wahy_operations.menu_sales
+msgid "Sales and Customers"
+msgstr "المبيعات والعملاء"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_availability__weekday__5
+msgid "Saturday"
+msgstr "السبت"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__schedule
+msgid "Schedule"
+msgstr "المواعيد"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__state__scheduled
+msgid "Scheduled"
+msgstr "مجدولة"
+
+#. module: wahy_operations
+#. odoo-javascript
+#: code:addons/wahy_operations/static/src/dashboard/dashboard.js:0
+msgid "Scheduled Lessons"
+msgstr "الحصص المجدولة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__scope
+msgid "Scope"
+msgstr "النطاق"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Send this approved report to the family email?"
+msgstr "إرسال التقرير المعتمد إلى بريد الأسرة؟"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__delivery_state__sent
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__legacy_delivery_state__sent
+msgid "Sent"
+msgstr "تم الإرسال"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__session_ids
+msgid "Session"
+msgstr "الحصة"
+
+#. module: wahy_operations
+#: model:ir.ui.menu,name:wahy_operations.menu_settings
+msgid "Settings"
+msgstr "الإعدادات"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__slot_ids
+msgid "Slot"
+msgstr "الموعد"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__stage
+msgid "Stage"
+msgstr "المرحلة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__start_date
+msgid "Start Date"
+msgstr "تاريخ البداية"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_availability__start_hour
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription_slot__start_hour
+msgid "Start Hour"
+msgstr "ساعة البداية"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__starts_at
+msgid "Starts At"
+msgstr "وقت البداية"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__state
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__state
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__state
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_subscription_search
+msgid "Status"
+msgstr "الحالة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__stop_reason
+msgid "Stop Reason"
+msgstr "سبب الإيقاف"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_subscription__state__stopped
+msgid "Stopped"
+msgstr "موقوف"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__state__student_absent
+msgid "Student Absent"
+msgstr "غياب الطالب"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__student_partner_id
+msgid "Student Contact"
+msgstr "جهة اتصال الطالب"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_child
+#: model:ir.ui.menu,name:wahy_operations.menu_students
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_family_form
+msgid "Students"
+msgstr "الطلاب"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__subject_id
+msgid "Subject"
+msgstr "المادة"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_subject
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_teacher__subject_ids
+#: model:ir.ui.menu,name:wahy_operations.menu_subjects
+msgid "Subjects"
+msgstr "المواد"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_broadcast__stage__subscribed_unpaid
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__subscribed_unpaid
+msgid "Subscribed, Awaiting Payment"
+msgstr "مشترك وفي انتظار الدفع"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__subscription_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__subscription_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription_slot__subscription_id
+msgid "Subscription"
+msgstr "الاشتراك"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "Subscription Lessons"
+msgstr "حصص الاشتراك"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_subscription
+#: model:ir.ui.menu,name:wahy_operations.menu_subscriptions
+msgid "Subscriptions"
+msgstr "الاشتراكات"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_availability__weekday__6
+msgid "Sunday"
+msgstr "الأحد"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__supersedes_id
+msgid "Supersedes"
+msgstr "يحل محل"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__support_points
+msgid "Support Points"
+msgstr "نقاط تحتاج دعمًا"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__surah_completed
+msgid "Surah Completed"
+msgstr "تمت السورة"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_health
+#: model:ir.ui.menu,name:wahy_operations.menu_health
+msgid "System Health"
+msgstr "صحة النظام"
+
+#. module: wahy_operations
+#: model:wahy.subject,name:wahy_operations.subject_tajweed
+msgid "Tajweed"
+msgstr "التجويد"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_availability__teacher_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__teacher_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__teacher_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__teacher_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__teacher_id
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_followup__scope__teacher
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__changed_by__teacher
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_search
+msgid "Teacher"
+msgstr "المدرس"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__state__teacher_absent
+msgid "Teacher Absent"
+msgstr "غياب المدرس"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__teacher_user_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__teacher_user_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__teacher_user_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_teacher__user_id
+msgid "Teacher Login"
+msgstr "حساب دخول المدرس"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__teacher_notes
+msgid "Teacher Notes"
+msgstr "ملاحظات المدرس"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid ""
+"Teacher access and the paying contact are derived from the linked records."
+msgstr ""
+"صلاحية المدرس وجهة الاتصال المسؤولة عن الدفع بتتحدد من السجلات المرتبطة."
+
+#. module: wahy_operations
+#: model:ir.ui.menu,name:wahy_operations.menu_teachers
+msgid "Teachers"
+msgstr "المدرسون"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "The Odoo Contact cannot be replaced on an existing customer."
+msgstr "جهة اتصال أودو المرتبطة بعميل موجود ثابته."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid "The customer contact ownership is maintained by Wahy."
+msgstr "وحي هو اللي بيحدد مين يدير جهة اتصال العميل."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "The number of weekly slots must match the subscription frequency."
+msgstr "عدد المواعيد الأسبوعية لازم يطابق عدد حصص الاشتراك."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+msgid ""
+"The paying customer cannot change after self-enrollment or recorded "
+"activity."
+msgstr ""
+"العميل المسؤول عن الدفع بيبقى ثابت بعد التسجيل الذاتي أو تسجيل نشاط للطالب."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "The slot on %(date)s is ambiguous or skipped in %(timezone)s."
+msgstr "توقيت الحصة يوم %(date)s متكرر أو غير متاح في المنطقة %(timezone)s."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_session_student_overlap
+msgid "The student already has a lesson or trial at this time."
+msgstr "لدى الطالب حصة أو تجربة في هذا الوقت بالفعل."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_session_teacher_overlap
+msgid "The teacher already has a lesson or trial at this time."
+msgstr "لدى المدرس حصة أو تجربة في هذا الوقت بالفعل."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_family_unique_partner
+msgid "This Odoo Contact already has a Wahy customer profile."
+msgstr "جهة الاتصال دي ليها ملف عميل في وحي بالفعل."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_child_single_self_student
+msgid "This customer is already enrolled as a student."
+msgstr "العميل ده متسجل كطالب بالفعل."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "This report has already been queued or sent."
+msgstr "تمت جدولة هذا التقرير أو إرساله بالفعل."
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_availability__weekday__3
+msgid "Thursday"
+msgstr "الخميس"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__timezone
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__timezone
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_teacher__timezone
+msgid "Timezone"
+msgstr "المنطقة الزمنية"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__trial_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_trial_email__trial_id
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__kind__trial
+msgid "Trial"
+msgstr "حصة تجريبية"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_broadcast__stage__trial_attended
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__trial_attended
+msgid "Trial Attended"
+msgstr "حضر التجربة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_broadcast__stage__trial_booked
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__trial_booked
+msgid "Trial Booked"
+msgstr "تم حجز تجربة"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/reminders.py:0
+msgid "Trial Reminder (%(hours)s h): %(trial)s"
+msgstr "تذكير بالتجربة قبل %(hours)s ساعة: %(trial)s"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_trial
+#: model:ir.ui.menu,name:wahy_operations.menu_trials
+msgid "Trials"
+msgstr "الحصص التجريبية"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_availability__weekday__1
+msgid "Tuesday"
+msgstr "الثلاثاء"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__unsupported_request
+msgid "Unsupported Request"
+msgstr "طلب غير متاح"
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_progress_month_start
+#: model:ir.model.fields,help:wahy_operations.field_wahy_progress__month
+msgid "Use the first day of the reporting month."
+msgstr "اختر أول يوم من شهر التقرير."
+
+#. module: wahy_operations
+#: model:ir.ui.menu,name:wahy_operations.menu_users
+msgid "Users"
+msgstr "المستخدمون"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__version
+msgid "Version"
+msgstr "رقم النسخة"
+
+#. module: wahy_operations
+#: model:ir.module.module,shortdesc:base.module_wahy_operations
+msgid "Wahy Academy Operations"
+msgstr "تشغيل أكاديمية وحي"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/contact.py:0
+#: model:ir.model,name:wahy_operations.model_wahy_family
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_native_contact_wahy_customer
+msgid "Wahy Customer"
+msgstr "عميل وحي"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_availability__weekday__2
+msgid "Wednesday"
+msgstr "الأربعاء"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_availability__weekday
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription_slot__weekday
+msgid "Weekday"
+msgstr "اليوم"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_teacher_operations
+msgid "Weekly Availability"
+msgstr "التوافر الأسبوعي"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_subscription_form
+msgid "Weekly Slots"
+msgstr "المواعيد الأسبوعية"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_conversation__channel__whatsapp
+msgid "WhatsApp"
+msgstr "واتساب"

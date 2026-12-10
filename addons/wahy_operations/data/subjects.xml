@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="subject_recitation" model="wahy.subject"><field name="name">Quran Recitation</field></record>
+    <record id="subject_tajweed" model="wahy.subject"><field name="name">Tajweed</field></record>
+    <record id="subject_memorization" model="wahy.subject"><field name="name">Quran Memorization</field></record>
+    <record id="subject_circle" model="wahy.subject"><field name="name">Quran Circle</field></record>
+    <record id="subject_islamic" model="wahy.subject"><field name="name">Islamic Studies</field></record>
+    <record id="subject_arabic" model="wahy.subject"><field name="name">Arabic</field></record>
+</odoo>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_my_account" model="ir.actions.server">
+        <field name="name">My Account</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_get()
+action["res_id"] = env.uid</field>
+    </record>
+
+    <record id="view_health_form" model="ir.ui.view">
+        <field name="name">wahy.health.health.form</field>
+        <field name="model">wahy.health</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <group>
+                    <field name="odoo_release"/>
+                    <field name="database_ready"/>
+                </group>
+                <footer><button string="Close" special="cancel" class="btn-secondary"/></footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_health" model="ir.actions.act_window">
+        <field name="name">System Health</field>
+        <field name="res_model">wahy.health</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_settings" name="Settings" parent="wahy_core.menu_wahy_root" action="action_my_account" sequence="50" groups="wahy_core.group_wahy_staff,base.group_system"/>
+
+    <menuitem id="menu_preferences" name="My Account" parent="menu_settings" action="action_my_account" sequence="10" groups="wahy_core.group_wahy_staff,base.group_system"/>
+
+    <menuitem id="menu_subjects" name="Subjects" parent="menu_settings" action="action_subject" sequence="20" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management"/>
+
+    <menuitem id="menu_users" name="Users" parent="menu_settings" action="base.action_res_users" sequence="30" groups="base.group_system"/>
+
+    <menuitem id="menu_health" name="System Health" parent="menu_settings" action="action_health" sequence="40" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management"/>
+
+    <menuitem id="menu_imports" name="Import Customers" parent="menu_settings" action="action_family" sequence="50" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management"/>
+</odoo>

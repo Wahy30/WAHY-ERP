@@ -1,0 +1,274 @@
+from unittest.mock import patch
+
+from psycopg2.errors import ExclusionViolation
+
+from odoo import fields
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged("post_install", "-at_install")
+class TestWahyOperations(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.family = cls.env["wahy.family"].create({"name": "Synthetic family", "phone": "+15550101000"})
+        cls.child = cls.env["wahy.child"].create({"name": "Synthetic student", "family_id": cls.family.id})
+        cls.teacher = cls.env["wahy.teacher"].create({"name": "Synthetic teacher"})
+        cls.subscription = cls.env["wahy.subscription"].create({
+            "name": "Synthetic subscription",
+            "child_id": cls.child.id,
+            "teacher_id": cls.teacher.id,
+            "start_date": "2026-01-01",
+        })
+        cls.session = cls.env["wahy.session"]
+        cls.lesson_values = {
+            "name": "Synthetic lesson",
+            "kind": "lesson",
+            "subscription_id": cls.subscription.id,
+            "child_id": cls.child.id,
+            "teacher_id": cls.teacher.id,
+            "starts_at": "2026-01-05 09:00:00",
+        }
+        cls.trial_values = {
+            "name": "Synthetic trial",
+            "kind": "trial",
+            "child_id": cls.child.id,
+            "teacher_id": cls.teacher.id,
+            "starts_at": "2026-01-05 09:30:00",
+            "state": "booked",
+        }
+
+    def test_schedule_blocks_teacher_and_student_conflicts(self):
+        self.session.create(self.lesson_values)
+        self.session.create(self.trial_values)
+        other_child = self.child.copy({"name": "Other synthetic student"})
+        other_teacher = self.teacher.copy({"name": "Other synthetic teacher"})
+        for override in ({"child_id": other_child.id}, {"teacher_id": other_teacher.id}):
+            with self.subTest(override=override):
+                with self.assertRaises(ExclusionViolation), self.env.cr.savepoint():
+                    self.session.create({
+                        **self.trial_values,
+                        **override,
+                        "starts_at": "2026-01-05 09:15:00",
+                    }).flush_recordset()
+
+    def test_recurring_schedule_is_timezone_aware_and_repeatable(self):
+        self.subscription.write({
+            "lessons_per_week": 1,
+            "slot_ids": [(0, 0, {"weekday": "0", "start_hour": 9.0})],
+        })
+        with patch.object(fields.Date, "context_today", return_value=fields.Date.to_date("2026-01-05")):
+            self.subscription.action_generate_lessons()
+            self.subscription.action_generate_lessons()
+        starts = sorted(fields.Datetime.to_string(start) for start in self.subscription.session_ids.mapped("starts_at"))
+        self.assertEqual(starts, ["2026-01-05 07:00:00", "2026-01-12 07:00:00"])
+
+    def test_sales_can_book_trials_but_cannot_access_lessons(self):
+        lesson = self.session.create(self.lesson_values)
+        sales_user = self._user_for_role("sales")
+        sales_sessions = self.session.with_user(sales_user)
+        trial = sales_sessions.create(self.trial_values)
+        self.assertEqual(sales_sessions.search([("id", "in", (lesson.id, trial.id))]), trial)
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            lesson.with_user(sales_user).write({"notes": "Restricted"})
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            sales_sessions.create({**self.lesson_values, "starts_at": "2026-01-05 10:30:00"})
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            trial.write({"kind": "lesson", "state": "scheduled", "subscription_id": self.subscription.id})
+        self.assertFalse(sales_user.has_group("base.group_system"))
+
+    def test_teacher_and_public_cannot_read_family_records(self):
+        for user in (self.env.ref("base.public_user"), self._user_for_role("teacher")):
+            with self.assertRaises(AccessError), self.env.cr.savepoint():
+                self.family.with_user(user).read(["phone"])
+
+    def test_family_stage_and_broadcast_consent(self):
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            self.family.write({"stage": "lost", "closure_reason": "abusive_spam"})
+        self.family.write({"stage": "lost", "closure_reason": "schedule"})
+        draft = self.env["wahy.broadcast"].create({
+            "name": "Synthetic draft",
+            "stage": "lost",
+            "body": "Synthetic message",
+        })
+        self.assertIn(self.family, self.family.search(draft.action_preview_audience()["domain"]))
+        self.family.marketing_opt_out = True
+        self.assertNotIn(self.family, self.family.search(draft.action_preview_audience()["domain"]))
+
+    def _user_for_role(self, role):
+        group = self.env.ref("wahy_core.group_wahy_" + role)
+        return self.env["res.users"].with_context(no_reset_password=True).create({
+            "name": "Synthetic operations " + role,
+            "login": "wahy-operations-test-" + role,
+            "group_ids": [(6, 0, [group.id])],
+        })
+
+    def test_teacher_workspace_is_scoped_and_approval_is_separate(self):
+        teacher_user = self._user_for_role("teacher")
+        self.teacher.user_id = teacher_user
+        lesson = self.session.create(self.lesson_values)
+        other_teacher = self.teacher.copy({"name": "Other teacher"})
+        other_session = self.session.create({
+            **self.trial_values, "teacher_id": other_teacher.id,
+        })
+        scoped = self.session.with_user(teacher_user)
+        self.assertEqual(scoped.search([("teacher_user_id", "=", teacher_user.id)]), lesson)
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            other_session.with_user(teacher_user).action_mark_held()
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            lesson.with_user(teacher_user).write({"state": "held"})
+        with patch.object(fields.Datetime, "now", return_value=fields.Datetime.to_datetime("2026-01-05 09:05:00")):
+            lesson.with_user(teacher_user).action_mark_held()
+        self.assertEqual(lesson.state, "held")
+        action = self.subscription.with_user(teacher_user).action_open_monthly_progress()
+        report = self.env["wahy.progress"].browse(action["res_id"])
+        report.with_user(teacher_user).write({"teacher_notes": "Synthetic notes"})
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            report.with_user(teacher_user).action_approve()
+        report.action_approve()
+        self.assertEqual(report.state, "approved")
+        self.subscription.teacher_id = other_teacher
+        self.assertEqual(report.teacher_id, self.teacher)
+
+    def test_progress_delivery_tracks_native_queue_and_corrections(self):
+        self.env.company.email = "academy@example.test"
+        self.family.email = "parent@example.test"
+        report = self.env["wahy.progress"].create({
+            "name": "Synthetic report", "subscription_id": self.subscription.id, "month": "2026-01-01",
+            "teacher_notes": "Private teacher note", "support_points": "<script>sample</script>",
+        })
+        with self.assertRaises(UserError):
+            report.action_queue_email()
+        report.action_approve()
+        self.family.contact_opt_out = True
+        with self.assertRaises(UserError):
+            report.action_queue_email()
+        self.family.contact_opt_out = False
+        report.action_queue_email()
+        self.assertEqual(report.delivery_state, "queued")
+        with self.assertRaises(UserError):
+            report.action_queue_email()
+        mail = report.delivery_mail_id
+        self.assertEqual(mail.email_to, self.family.email)
+        self.assertNotIn("Private teacher note", mail.body_html)
+        self.assertIn("&lt;script&gt;", mail.body_html)
+        mail.state = "sent"
+        self.assertEqual(report.delivery_state, "sent")
+        revision = report._create_correction("Synthetic correction")
+        self.assertFalse(report.current)
+        self.assertEqual(revision.version, 2)
+        self.assertEqual(revision.delivery_state, "not_sent")
+
+    def test_trial_reminders_are_deduplicated_and_expire_on_reschedule(self):
+        self.family.owner_id = self.env.ref("base.user_admin")
+        trial = self.session.create(self.trial_values)
+        now = fields.Datetime.to_datetime("2026-01-04 09:30:00")
+        with patch.object(fields.Datetime, "now", return_value=now):
+            self.session._cron_trial_reminders()
+            self.session._cron_trial_reminders()
+            reminders = self.env["wahy.followup"].search([("trial_id", "=", trial.id)])
+            self.assertEqual(len(reminders), 1)
+            self.assertEqual(reminders.assignee_id, self.family.owner_id)
+            trial.starts_at = "2026-01-05 10:00:00"
+            self.session._cron_trial_reminders()
+            self.assertEqual(reminders.state, "cancelled")
+
+    def test_trial_email_respects_quiet_hours_and_cancels_on_opt_out(self):
+        self.env.company.email = "academy@example.test"
+        self.family.write({"email": "parent@example.test", "language": "en", "timezone": "Africa/Cairo"})
+        trial = self.session.create({**self.trial_values, "starts_at": "2026-01-05 06:30:00"})
+        ledger = self.env["wahy.trial.email"]
+        with patch.dict("os.environ", WAHY_TRIAL_EMAIL_ENABLED="1"):
+            with patch.object(fields.Datetime, "now", return_value=fields.Datetime.to_datetime("2026-01-05 05:35:00")):
+                self.session._cron_trial_email()
+            self.assertFalse(ledger.search([("trial_id", "=", trial.id)]))
+            with patch.object(fields.Datetime, "now", return_value=fields.Datetime.to_datetime("2026-01-05 05:59:00")):
+                self.session._cron_trial_email()
+            self.assertFalse(ledger.search([("trial_id", "=", trial.id)]))
+            with patch.object(fields.Datetime, "now", return_value=fields.Datetime.to_datetime("2026-01-05 06:01:00")):
+                self.session._cron_trial_email()
+                self.session._cron_trial_email()
+                entries = ledger.search([("trial_id", "=", trial.id)])
+                self.assertEqual(len(entries), 1)
+                self.assertEqual(entries.mail_id.state, "outgoing")
+                self.family.contact_opt_out = True
+                self.assertEqual(entries.mail_id.state, "cancel")
+
+    def test_imported_contact_suppression_blocks_equivalent_address(self):
+        import base64
+        import hashlib
+        import hmac
+
+        actual = b"synthetic migration test key only" + b"!"
+        self.env["ir.config_parameter"].set_str(
+            "wahy_operations.legacy_suppression_pepper_sha256", hashlib.sha256(actual).hexdigest(),
+        )
+        self.env["wahy.contact.suppression"].create({
+            "kind": "email", "identity_hash": hmac.digest(actual, b"v1|email|parent@gmail.com", "sha256").hex(),
+        })
+        suppressions = self.env["wahy.contact.suppression"]
+        with patch.dict("os.environ", WAHY_LEGACY_SUPPRESSION_PEPPER=base64.b64encode(actual).decode()):
+            self.assertTrue(suppressions._is_blocked("email", "p.ar.ent+new@googlemail.com"))
+            self.assertFalse(suppressions._is_blocked("email", "other@example.test"))
+        with patch.dict("os.environ", WAHY_LEGACY_SUPPRESSION_PEPPER=""):
+            self.assertTrue(suppressions._is_blocked("email", "other@example.test"))
+
+    def test_customer_can_study_and_sponsor_students_with_one_contact(self):
+        sales_user = self._user_for_role("sales")
+        customer = self.env["wahy.family"].with_user(sales_user).create({
+            "name": "Synthetic adult", "email": "adult@example.test",
+        })
+        first = customer.action_enroll_self()["res_id"]
+        self.assertEqual(customer.action_enroll_self()["res_id"], first)
+        student = self.env["wahy.child"].browse(first).with_user(sales_user)
+        self.assertEqual(student.student_partner_id, customer.partner_id)
+        dependent = self.env["wahy.child"].with_user(sales_user).create({
+            "name": "Synthetic dependent", "family_id": customer.id,
+        })
+        self.assertFalse(dependent.student_partner_id)
+        subscription = self.subscription.copy({
+            "name": "Self-funded subscription", "child_id": student.id,
+        })
+        self.assertEqual(subscription.customer_partner_id, customer.partner_id)
+        customer.write({"name": "Renamed adult", "phone": "+12025550123"})
+        self.assertEqual(student.name, "Renamed adult")
+        self.assertEqual(customer.partner_id.phone, "+12025550123")
+        self.assertEqual(dependent.name, "Synthetic dependent")
+        customer.partner_id.sudo().write({"email": "updated@example.test"})
+        self.assertEqual(customer.email, "updated@example.test")
+
+    def test_existing_contact_reused_without_replacing_native_permissions(self):
+        contact = self.env["res.partner"].create({"name": "Existing native contact", "email": "native@example.test"})
+        sales_user = self._user_for_role("sales")
+        action = contact.with_user(sales_user).action_open_wahy_customer()
+        self.assertEqual(action["context"]["default_partner_id"], contact.id)
+        customer = self.env["wahy.family"].with_user(sales_user).with_context(**action["context"]).create({
+            "name": "Untrusted name", "email": "discard@example.test",
+        })
+        self.assertEqual(customer.partner_id, contact)
+        self.assertEqual(customer.email, "native@example.test")
+        self.assertEqual(contact.with_user(sales_user).action_open_wahy_customer()["res_id"], customer.id)
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            customer.write({"email": "disallowed@example.test"})
+        with self.assertRaises(AccessError), self.env.cr.savepoint():
+            customer.write({"owns_partner": True})
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            customer.write({"partner_id": self.family.partner_id.id})
+
+    def test_existing_student_activity_keeps_paying_customer(self):
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            self.child.write({"family_id": self.family.copy({"name": "Alternative payer"}).id})
+
+    def test_native_contact_email_change_cancels_queued_progress_email(self):
+        self.env.company.email = "academy@example.test"
+        self.family.email = "old-payer@example.test"
+        report = self.env["wahy.progress"].create({
+            "name": "Synthetic report", "subscription_id": self.subscription.id, "month": "2026-01-01",
+        })
+        report.action_approve()
+        report.action_queue_email()
+        self.assertEqual(report.delivery_state, "queued")
+        self.family.partner_id.write({"email": "new-payer@example.test"})
+        self.assertEqual(self.family.email, "new-payer@example.test")
+        self.assertEqual(report.delivery_mail_id.state, "cancel")

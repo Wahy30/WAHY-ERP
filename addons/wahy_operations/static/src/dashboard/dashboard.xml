@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="wahy_operations.Dashboard">
+        <main class="p-4 overflow-auto h-100">
+            <h1 class="h3 mb-4">Academy Dashboard</h1>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4 col-xl-3" t-foreach="this.metrics" t-as="metric" t-key="metric.menu">
+                    <button class="btn btn-light border w-100 text-start p-3" type="button" t-on-click="() => this.open(metric)">
+                        <span class="d-block" t-out="metric.label"/>
+                        <strong class="d-block fs-2" t-out="metric.count"/>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </t>
+</templates>

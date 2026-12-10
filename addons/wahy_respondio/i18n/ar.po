@@ -1,0 +1,84 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* wahy_respondio
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: wahy_respondio
+#: model:ir.model.fields.selection,name:wahy_respondio.selection__wahy_conversation__provider_state__sent
+msgid "Accepted by Respond.io"
+msgstr "قبلها Respond.io"
+
+#. module: wahy_respondio
+#: model:ir.model.fields.selection,name:wahy_respondio.selection__wahy_conversation__provider_state__blocked
+msgid "Blocked"
+msgstr "توقّف الإرسال"
+
+#. module: wahy_respondio
+#: model:ir.model.fields.selection,name:wahy_respondio.selection__wahy_conversation__provider_state__unknown
+msgid "Delivery Unconfirmed"
+msgstr "الإرسال غير مؤكد"
+
+#. module: wahy_respondio
+#: model:ir.model.fields,field_description:wahy_respondio.field_wahy_conversation__provider
+#: model:ir.model.fields,field_description:wahy_respondio.field_wahy_conversation__provider_id
+msgid "Provider"
+msgstr "مزود الرسائل"
+
+#. module: wahy_respondio
+#: model:ir.model.fields,field_description:wahy_respondio.field_wahy_conversation__provider_error
+msgid "Provider Error"
+msgstr "سبب تعذّر الإرسال"
+
+#. module: wahy_respondio
+#: model:ir.model.fields,field_description:wahy_respondio.field_wahy_conversation__provider_state
+msgid "Provider State"
+msgstr "حالة الإرسال"
+
+#. module: wahy_respondio
+#: model_terms:ir.ui.view,arch_db:wahy_respondio.view_conversation_respondio_form
+msgid "Queue WhatsApp Message"
+msgstr "إرسال رسالة واتساب"
+
+#. module: wahy_respondio
+#: model_terms:ir.ui.view,arch_db:wahy_respondio.view_conversation_respondio_form
+msgid "Queue this message to send to the family's WhatsApp number?"
+msgstr "إرسال الرسالة إلى رقم واتساب الأسرة؟"
+
+#. module: wahy_respondio
+#: model:ir.model.fields.selection,name:wahy_respondio.selection__wahy_conversation__provider_state__queued
+msgid "Queued"
+msgstr "في انتظار الإرسال"
+
+#. module: wahy_respondio
+#: model:ir.model.fields.selection,name:wahy_respondio.selection__wahy_conversation__provider_state__failed
+msgid "Rejected"
+msgstr "مرفوضة"
+
+#. module: wahy_respondio
+#: model:ir.model.fields.selection,name:wahy_respondio.selection__wahy_conversation__provider__respondio
+msgid "Respond.io"
+msgstr "Respond.io"
+
+#. module: wahy_respondio
+#. odoo-python
+#: code:addons/wahy_respondio/models/conversation.py:0
+msgid "Respond.io Conversation"
+msgstr "محادثة Respond.io"
+
+#. module: wahy_respondio
+#: model:ir.model.fields.selection,name:wahy_respondio.selection__wahy_conversation__provider_state__sending
+msgid "Sending"
+msgstr "جارٍ الإرسال"
+
+#. module: wahy_respondio
+#. odoo-python
+#: code:addons/wahy_respondio/models/conversation.py:0
+msgid "[Non-text message]"
+msgstr "[رسالة غير نصية]"

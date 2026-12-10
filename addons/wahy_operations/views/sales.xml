@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_family_list" model="ir.ui.view">
+        <field name="name">wahy.family.family.list</field>
+        <field name="model">wahy.family</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="stage"/>
+                <field name="owner_id"/>
+                <field name="phone"/>
+                <field name="country_id"/>
+                <field name="marketing_opt_out"/>
+                <field name="contact_opt_out"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_family_form" model="ir.ui.view">
+        <field name="name">wahy.family.family.form</field>
+        <field name="model">wahy.family</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_enroll_self" type="object" string="Enroll Customer as Student"
+                            invisible="not id or not active"
+                            groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="partner_id" required="0" readonly="id" options="{'no_create': True}"/>
+                        <field name="name"/>
+                        <field name="active"/>
+                        <field name="legacy_ref"/>
+                        <field name="stage"/>
+                        <field name="closure_reason"/>
+                        <field name="owner_id"/>
+                        <field name="email"/>
+                        <field name="phone"/>
+                        <field name="country_id"/>
+                        <field name="language"/>
+                        <field name="timezone"/>
+                        <field name="marketing_opt_out"/>
+                        <field name="contact_opt_out"/>
+                        <field name="notes"/>
+                    </group>
+                    <notebook>
+                        <page string="Students">
+                            <field name="child_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="is_self_paying" optional="hide"/>
+                                    <field name="birth_date"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_family_search" model="ir.ui.view">
+        <field name="name">wahy.family.family.search</field>
+        <field name="model">wahy.family</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="owner_id"/>
+                <field name="legacy_ref"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_stage" string="Sales Stage" context="{'group_by': 'stage'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_pipeline_kanban" model="ir.ui.view">
+        <field name="name">wahy.family.pipeline.kanban</field>
+        <field name="model">wahy.family</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage" records_draggable="false" group_create="false" group_delete="false" group_edit="false">
+                <templates>
+                    <t t-name="card">
+                        <strong><field name="name"/></strong>
+                        <field name="owner_id"/>
+                        <field name="country_id"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_child_list" model="ir.ui.view">
+        <field name="name">wahy.child.child.list</field>
+        <field name="model">wahy.child</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="family_id"/>
+                <field name="birth_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_child_form" model="ir.ui.view">
+        <field name="name">wahy.child.child.form</field>
+        <field name="model">wahy.child</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name" readonly="is_self_paying"/>
+                        <field name="active"/>
+                        <field name="family_id" readonly="is_self_paying"/>
+                        <field name="is_self_paying" invisible="not is_self_paying"/>
+                        <field name="student_partner_id" invisible="not is_self_paying"/>
+                        <field name="legacy_ref"/>
+                        <field name="birth_date"/>
+                        <field name="notes"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_child_search" model="ir.ui.view">
+        <field name="name">wahy.child.child.search</field>
+        <field name="model">wahy.child</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="family_id"/>
+                <field name="legacy_ref"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_followup_list" model="ir.ui.view">
+        <field name="name">wahy.followup.followup.list</field>
+        <field name="model">wahy.followup</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="scope"/>
+                <field name="assignee_id"/>
+                <field name="due_date"/>
+                <field name="due_at" optional="hide"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_followup_form" model="ir.ui.view">
+        <field name="name">wahy.followup.followup.form</field>
+        <field name="model">wahy.followup</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="scope"/>
+                        <field name="family_id"/>
+                        <field name="teacher_id"/>
+                        <field name="assignee_id"/>
+                        <field name="due_date"/>
+                        <field name="due_at"/>
+                        <field name="state"/>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_followup_search" model="ir.ui.view">
+        <field name="name">wahy.followup.followup.search</field>
+        <field name="model">wahy.followup</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="family_id"/>
+                <field name="teacher_id"/>
+                <field name="assignee_id"/>
+                <filter name="open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="mine" string="Assigned to Me" domain="[('assignee_id', '=', uid)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_conversation_list" model="ir.ui.view">
+        <field name="name">wahy.conversation.conversation.list</field>
+        <field name="model">wahy.conversation</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="family_id"/>
+                <field name="occurred_at"/>
+                <field name="channel"/>
+                <field name="direction"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_conversation_form" model="ir.ui.view">
+        <field name="name">wahy.conversation.conversation.form</field>
+        <field name="model">wahy.conversation</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="family_id"/>
+                        <field name="occurred_at"/>
+                        <field name="channel"/>
+                        <field name="direction"/>
+                        <field name="body"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_conversation_search" model="ir.ui.view">
+        <field name="name">wahy.conversation.conversation.search</field>
+        <field name="model">wahy.conversation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="family_id"/>
+                <field name="channel"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_family" model="ir.actions.act_window">
+        <field name="name">Customers</field>
+        <field name="res_model">wahy.family</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_family_search"/>
+    </record>
+
+    <record id="action_child" model="ir.actions.act_window">
+        <field name="name">Students</field>
+        <field name="res_model">wahy.child</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_child_search"/>
+    </record>
+
+    <record id="action_pipeline" model="ir.actions.act_window">
+        <field name="name">Sales Pipeline</field>
+        <field name="res_model">wahy.family</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_family_search"/>
+    </record>
+
+    <record id="action_followup" model="ir.actions.act_window">
+        <field name="name">Follow-up Tasks</field>
+        <field name="res_model">wahy.followup</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="search_view_id" ref="view_followup_search"/>
+    </record>
+
+    <record id="action_conversation" model="ir.actions.act_window">
+        <field name="name">Conversations</field>
+        <field name="res_model">wahy.conversation</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_conversation_search"/>
+    </record>
+
+    <menuitem id="menu_sales" name="Sales and Customers" parent="wahy_core.menu_wahy_root" action="action_family" sequence="20" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales,wahy_core.group_wahy_coordination"/>
+
+    <menuitem id="menu_families" name="Customers" parent="menu_sales" action="action_family" sequence="10" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales,wahy_core.group_wahy_coordination"/>
+
+    <menuitem id="menu_students" name="Students" parent="menu_sales" action="action_child" sequence="15" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales,wahy_core.group_wahy_coordination"/>
+
+    <menuitem id="menu_pipeline" name="Sales Pipeline" parent="menu_sales" action="action_pipeline" sequence="20" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
+
+    <menuitem id="menu_conversations" name="Conversations" parent="menu_sales" action="action_conversation" sequence="25" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
+
+    <menuitem id="menu_followups" name="Follow-up Tasks" parent="menu_sales" action="action_followup" sequence="40" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales,wahy_core.group_wahy_coordination"/>
+    <record id="view_broadcast_list" model="ir.ui.view">
+        <field name="name">wahy.broadcast.list</field>
+        <field name="model">wahy.broadcast</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="stage"/>
+                <field name="recipient_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_broadcast_form" model="ir.ui.view">
+        <field name="name">wahy.broadcast.form</field>
+        <field name="model">wahy.broadcast</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_preview_audience" type="object" string="Preview Audience"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="stage"/>
+                        <field name="recipient_count"/>
+                        <field name="body"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_broadcast" model="ir.actions.act_window">
+        <field name="name">Broadcast Drafts</field>
+        <field name="res_model">wahy.broadcast</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_broadcast" name="Broadcast Drafts" parent="menu_sales" action="action_broadcast" sequence="30" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
+</odoo>
