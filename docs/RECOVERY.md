@@ -1,0 +1,5 @@
+# Recovery evidence and operating limits
+
+The CI recovery drill uses only synthetic data. It creates a file-backed attachment on the browser-created teacher, stops the Odoo web process, captures PostgreSQL custom-format dump and a matching filestore tar, verifies SHA-256 checksums, restores into a separate database and filestore, and reads both teacher data and attachment through Odoo ORM. It must produce WAHY_BACKUP_RESTORE_OK. It never uploads database dumps or filestore archives; temporary copies are deleted.
+
+This tests logical recovery of a consistent quiescent snapshot, not a complete disaster-recovery service. The test uses the same disposable PostgreSQL instance and volume, but a distinct database/filestore. Before an approved staging or production rollout, implement separate encrypted offsite backup storage, independent restore host, scheduling/retention, key management, monitoring, and measured RPO/RTO. Test a full restore with the exact image digests and addon commit. Keep credentials outside Git. Do not run scripts/ci_restore_drill.sh on actual academy data.
