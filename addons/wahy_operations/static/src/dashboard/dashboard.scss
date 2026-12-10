@@ -73,7 +73,7 @@
     .o_wahy_loading { margin-top: 10px; }
 
     .o_wahy_alerts, .o_wahy_kpis { display: grid; gap: 10px; }
-    .o_wahy_alerts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+    .o_wahy_alerts { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
     .o_wahy_alerts button {
         display: flex;
         align-items: center;
@@ -87,7 +87,7 @@
         text-align: start;
     }
     .o_wahy_alerts strong { color: #805100; }
-    .o_wahy_kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+    .o_wahy_kpis { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
     .o_wahy_kpi, .o_wahy_panel {
         min-width: 0;
         background: #fff;
@@ -123,7 +123,7 @@
             min-width: 0;
         }
     }
-    .o_wahy_columns { height: 100%; width: min(60%, 44px); display: flex; flex-direction: column; justify-content: flex-end; }
+    .o_wahy_columns { height: 100%; width: 60%; max-width: 44px; display: flex; flex-direction: column; justify-content: flex-end; }
     .o_wahy_column_lesson { background: #117661; }
     .o_wahy_column_trial { background: #d5a248; }
     .o_wahy_legend {
@@ -175,5 +175,6 @@
         .o_wahy_grid { grid-template-columns: minmax(0, 1fr); }
         .o_wahy_chart button { font-size: .78rem; }
         .o_wahy_date_range { flex-basis: 100%; }
+        .o_wahy_alerts, .o_wahy_kpis { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
     }
 }

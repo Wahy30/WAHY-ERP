@@ -10,6 +10,21 @@ from odoo.exceptions import ValidationError
 from .education import _local_week_bounds
 
 
+PIPELINE_LABELS = {
+    "new_conversation": "محادثة جديدة", "qualified": "عميل مناسب", "trial_booked": "تجربة محجوزة",
+    "trial_attended": "حضر التجربة", "offer_sent": "عرض مرسل", "subscribed_unpaid": "مشترك بانتظار الدفع",
+    "legacy_enrolled": "ملتحق سابقًا", "lost": "لم يستمر", "disqualified": "غير مناسب",
+}
+TRIAL_LABELS = {
+    "booked": "محجوزة", "attended": "حضر", "no_show": "لم يحضر",
+    "cancelled": "ملغاة", "rescheduled": "أعيدت جدولتها",
+}
+LESSON_LABELS = {
+    "scheduled": "مجدولة", "held": "انعقدت", "student_absent": "غياب الطالب",
+    "teacher_absent": "غياب المدرس", "cancelled": "ملغاة", "rescheduled": "أعيدت جدولتها",
+}
+
+
 def _item(label, value, model, domain, *, unit="count", **details):
     return {"label": label, "value": value, "model": model, "domain": domain, "unit": unit, **details}
 
@@ -60,8 +75,8 @@ class WahyFamily(models.Model):
                                   _between("create_date", _midnight(start, zone), _midnight(end, zone)),
                                   previous=_between("create_date", _midnight(start - (end - start), zone), _midnight(start, zone))),
         ]
-        pipeline = self._dashboard_bars("wahy.family", [("active", "=", True)], "stage")
-        trials = self._dashboard_bars("wahy.session", periods["selected"] + scope + [("kind", "=", "trial")], "state")
+        pipeline = self._dashboard_bars("wahy.family", [("active", "=", True)], "stage", PIPELINE_LABELS)
+        trials = self._dashboard_bars("wahy.session", periods["selected"] + scope + [("kind", "=", "trial")], "state", TRIAL_LABELS)
         alerts, tasks, paused = self._dashboard_alerts(today, now, scope, education)
         operations = self._dashboard_operations(start, end, today, zone, now, scope, periods, teachers, teacher_id) if education else None
         return {
@@ -80,14 +95,13 @@ class WahyFamily(models.Model):
         comparison = records.search_count(previous) if previous is not None else None
         return _item(label, records.search_count(domain), model, domain, note=note, previous=comparison)
 
-    def _dashboard_bars(self, model, domain, group_field):
+    def _dashboard_bars(self, model, domain, group_field, labels):
         records = self.env[model]
         if not records.has_access("read"):
             return []
-        selection = records._fields[group_field]._description_selection(self.env)
         counts = dict(records._read_group(domain, [group_field], ["__count"]))
         return [_item(label, counts.get(key, 0), model, domain + [(group_field, "=", key)])
-                for key, label in selection]
+                for key, label in labels.items()]
 
     def _dashboard_alerts(self, today, now, scope, education):
         due_tasks = [("state", "=", "open"), ("due_date", "<", fields.Date.to_string(today))]
@@ -150,7 +164,7 @@ class WahyFamily(models.Model):
         calendar = self._dashboard_activity(start, end, zone, scope)
         return {
             "metrics": [item for item in items if item],
-            "attendance": self._dashboard_bars(sessions._name, lesson + periods["selected"], "state"),
+            "attendance": self._dashboard_bars(sessions._name, lesson + periods["selected"], "state", LESSON_LABELS),
             "calendar": calendar,
             "conversion": self._dashboard_conversion(attended + periods["selected"], end, today, zone, scope),
             "capacity": self._dashboard_capacity(teachers.filtered(lambda teacher: not teacher_id or teacher.id == teacher_id), now),
