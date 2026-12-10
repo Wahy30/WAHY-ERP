@@ -71,6 +71,22 @@ jobs:
           assert len(record) == 1 and record.max_weekly_minutes == 240
           print("WAHY_STAGING_PERSISTENCE_OK")
           PY
+      - name: Exercise operational encrypted staging backup
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y age
+          umask 077
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          export WAHY_BACKUP_WORKDIR="$work"
+          age-keygen -o "$work/identity.txt"
+          recipient="$(age-keygen -y "$work/identity.txt")"
+          bash backup.sh "$work/staging.age" "$recipient"
+          mkdir "$work/verify"
+          age --decrypt -i "$work/identity.txt" "$work/staging.age" | tar -C "$work/verify" -xf -
+          (cd "$work/verify" && sha256sum -c SHA256SUMS)
+          docker compose ps --status running --services | grep -Fx odoo
+          echo WAHY_STAGING_OPERATIONAL_BACKUP_OK
       - uses: actions/upload-artifact@v4
         if: always()
         with:
