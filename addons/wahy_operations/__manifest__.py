@@ -1,6 +1,6 @@
 {
     "name": "Wahy Academy Operations",
-    "version": "20.0.3.0.0",
+    "version": "20.0.3.0.1",
     "category": "Education",
     "depends": ["wahy_teachers", "base_import", "contacts"],
     "data": [

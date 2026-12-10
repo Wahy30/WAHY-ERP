@@ -1,9 +1,11 @@
+from collections import defaultdict
 from datetime import datetime, time, timedelta
 
 import pytz
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import SQL
 
 from .sales import CUSTOMER_GROUPS
 
@@ -16,9 +18,32 @@ def _check_derived_links(vals):
         raise AccessError(_("Teacher access and the paying contact are derived from the linked records."))
 
 
+def _mark_scheduling_change(records):
+    if not records:
+        return
+    # A row version makes concurrent validation retry under REPEATABLE READ,
+    # including changes on different sessions for the same teacher or student.
+    records.flush_recordset(["schedule_revision"])
+    records.env.cr.execute(SQL(
+        "UPDATE %s SET schedule_revision = schedule_revision + 1 WHERE id IN %s",
+        SQL.identifier(records._table), tuple(records.ids),
+    ))
+    records.invalidate_recordset(["schedule_revision"], flush=False)
+
+
+def _local_week_bounds(instant, zone):
+    local_date = pytz.UTC.localize(instant).astimezone(zone).date()
+    monday = local_date - timedelta(days=local_date.weekday())
+    return tuple(
+        zone.localize(datetime.combine(day, time.min), is_dst=False).astimezone(pytz.UTC).replace(tzinfo=None)
+        for day in (monday, monday + timedelta(days=7))
+    )
+
+
 class WahyTeacher(models.Model):
     _inherit = "wahy.teacher"
 
+    schedule_revision = fields.Integer(default=0, required=True, readonly=True, copy=False, groups="base.group_system")
     legacy_ref = fields.Char(string="Legacy Reference", copy=False)
     _legacy_ref_unique = models.Constraint("UNIQUE(legacy_ref)", "The legacy reference must be unique.")
 
@@ -43,6 +68,12 @@ class WahyTeacher(models.Model):
     @api.model
     def _get_wahy_timezones(self):
         return self.env["res.partner"]._fields["tz"]._description_selection(self.env)
+
+
+class WahyChild(models.Model):
+    _inherit = "wahy.child"
+
+    schedule_revision = fields.Integer(default=0, required=True, readonly=True, copy=False, groups="base.group_system")
 
 
 class WahySubject(models.Model):
@@ -278,7 +309,7 @@ class WahySession(models.Model):
     duration_minutes = fields.Integer(required=True, default=30, tracking=True)
     state = fields.Selection(SESSION_STATES, required=True, default="scheduled", tracking=True)
     changed_by = fields.Selection([("family", "Family"), ("teacher", "Teacher"), ("academy", "Academy")])
-    replacement_id = fields.Many2one("wahy.session", ondelete="restrict")
+    replacement_id = fields.Many2one("wahy.session", ondelete="restrict", index=True)
     join_url = fields.Char()
     notes = fields.Text()
 
@@ -345,6 +376,9 @@ class WahySession(models.Model):
         _check_derived_links(vals)
         if "kind" in vals and any(session.kind != vals["kind"] for session in self):
             raise ValidationError(_("The session type cannot change after booking."))
+        if "child_id" in vals:
+            self.check_access("write")
+            _mark_scheduling_change(self.sudo().child_id)
         return super().write(vals)
 
     @api.onchange("subscription_id")
@@ -361,9 +395,59 @@ class WahySession(models.Model):
                 raise ValidationError(_("Select the student on the subscription."))
             if session.kind == "lesson" and session.state in ("cancelled", "rescheduled") and not session.changed_by:
                 raise ValidationError(_("Select who changed the lesson."))
-            if session.state == "rescheduled" and (
-                not session.replacement_id or session.replacement_id == session
-                or session.replacement_id.kind != session.kind
-                or session.replacement_id.child_id != session.child_id
-            ):
-                raise ValidationError(_("Link a replacement session of the same type for the same student."))
+
+    @api.constrains("child_id", "state", "kind", "replacement_id")
+    def _check_reschedule_links(self):
+        sessions = self.sudo()
+        incoming = sessions.search([("replacement_id", "in", sessions.ids), ("state", "=", "rescheduled")])
+        sources = (sessions | incoming).filtered(lambda session: session.state == "rescheduled")
+        _mark_scheduling_change(sources.child_id)
+        for source in sources:
+            visited = {source.id}
+            session = source
+            while session.state == "rescheduled":
+                replacement = session.replacement_id
+                if not replacement or replacement.kind != source.kind or replacement.child_id != source.child_id:
+                    raise ValidationError(_("Link a replacement session of the same type for the same student."))
+                if replacement.id in visited:
+                    raise ValidationError(_("A reschedule chain cannot return to a session already in the chain."))
+                visited.add(replacement.id)
+                session = replacement
+
+    @api.constrains("teacher_id", "child_id", "starts_at", "duration_minutes", "state")
+    def _check_future_booking_capacity(self):
+        now = fields.Datetime.now()
+        bookings = self.sudo().filtered(
+            lambda session: session.state in ("scheduled", "booked") and session.starts_at >= now
+        )
+        _mark_scheduling_change(bookings.child_id)
+        _mark_scheduling_change(bookings.teacher_id)
+        if any(not teacher.active for teacher in bookings.teacher_id):
+            raise ValidationError(_("An archived teacher cannot be booked for a future session."))
+        if any(not student.active for student in bookings.child_id):
+            raise ValidationError(_("An archived student cannot be booked for a future session."))
+
+        weeks = defaultdict(set)
+        for booking in bookings.filtered(lambda session: session.teacher_id.max_weekly_minutes):
+            teacher = booking.teacher_id
+            zone = pytz.timezone(teacher.timezone or "Africa/Cairo")
+            end = booking.starts_at + timedelta(minutes=booking.duration_minutes)
+            weeks[teacher].update((
+                _local_week_bounds(booking.starts_at, zone),
+                _local_week_bounds(end - timedelta(microseconds=1), zone),
+            ))
+        for teacher, intervals in weeks.items():
+            for week_start, week_end in intervals:
+                sessions = self.sudo().search([
+                    ("teacher_id", "=", teacher.id), ("state", "not in", ("cancelled", "rescheduled")),
+                    ("starts_at", "<", week_end), ("ends_at", ">", week_start),
+                ])
+                used_seconds = sum(
+                    (min(session.ends_at, week_end) - max(session.starts_at, week_start)).total_seconds()
+                    for session in sessions
+                )
+                if used_seconds > teacher.max_weekly_minutes * 60:
+                    raise ValidationError(_(
+                        "This booking exceeds the teacher's weekly limit (%(limit)s minutes).",
+                        limit=teacher.max_weekly_minutes,
+                    ))

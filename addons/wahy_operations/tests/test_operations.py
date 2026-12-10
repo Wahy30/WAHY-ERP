@@ -53,6 +53,55 @@ class TestWahyOperations(TransactionCase):
                         "starts_at": "2026-01-05 09:15:00",
                     }).flush_recordset()
 
+    def test_future_booking_rejects_archived_people_but_preserves_history(self):
+        now = fields.Datetime.to_datetime("2026-01-05 08:00:00")
+        with patch.object(fields.Datetime, "now", return_value=now):
+            existing = self.session.create(self.trial_values)
+            self.teacher.active = False
+            with self.assertRaisesRegex(ValidationError, "archived teacher"), self.env.cr.savepoint():
+                self.session.create({**self.trial_values, "starts_at": "2026-01-05 11:00:00"})
+            existing.state = "cancelled"
+            history = self.session.create({
+                **self.trial_values, "starts_at": "2026-01-04 11:00:00", "state": "attended",
+            })
+            self.assertEqual(history.state, "attended")
+            self.teacher.active = True
+            self.child.active = False
+            with self.assertRaisesRegex(ValidationError, "archived student"), self.env.cr.savepoint():
+                self.session.create({**self.trial_values, "starts_at": "2026-01-05 11:00:00"})
+
+    def test_teacher_weekly_limit_counts_minutes_in_each_local_week(self):
+        self.teacher.write({"max_weekly_minutes": 45, "timezone": "Africa/Cairo"})
+        now = fields.Datetime.to_datetime("2026-01-03 08:00:00")
+        with patch.object(fields.Datetime, "now", return_value=now):
+            # Sunday 23:45 Cairo spans 15 minutes in each local week.
+            crossing = self.session.create({**self.trial_values, "starts_at": "2026-01-04 21:45:00"})
+            self.session.create({**self.trial_values, "starts_at": "2026-01-04 18:00:00"})
+            monday = self.session.create({**self.trial_values, "starts_at": "2026-01-04 22:15:00"})
+            self.assertTrue(crossing)
+            over_limit = {**self.trial_values, "duration_minutes": 15, "starts_at": "2026-01-05 01:00:00"}
+            with self.assertRaisesRegex(ValidationError, "weekly limit"), self.env.cr.savepoint():
+                self.session.create(over_limit)
+            monday.state = "cancelled"
+            self.session.create(over_limit)
+            self.teacher.max_weekly_minutes = 0
+            self.session.create({**self.trial_values, "starts_at": "2026-01-05 04:00:00"})
+
+    def test_reschedule_chain_cannot_loop_or_change_replacement_student(self):
+        original, replacement, final = self.session.create([
+            {**self.trial_values, "starts_at": f"2026-01-05 {hour}:30:00"}
+            for hour in ("09", "10", "11")
+        ])
+        original.write({"state": "rescheduled", "replacement_id": replacement.id})
+        replacement.write({"state": "rescheduled", "replacement_id": final.id})
+        with self.assertRaisesRegex(ValidationError, "reschedule chain"), self.env.cr.savepoint():
+            final.write({"state": "rescheduled", "replacement_id": original.id})
+        other_student = self.child.copy({"name": "Other replacement student"})
+        with self.assertRaisesRegex(ValidationError, "same type for the same student"), self.env.cr.savepoint():
+            final.child_id = other_student
+        self.assertEqual(replacement.replacement_id, final)
+        self.assertEqual(final.child_id, self.child)
+
     def test_recurring_schedule_is_timezone_aware_and_repeatable(self):
         self.subscription.write({
             "lessons_per_week": 1,

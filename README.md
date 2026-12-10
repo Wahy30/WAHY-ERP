@@ -34,4 +34,4 @@ Open Wahy Academy → Wahy Home. The launcher shows sections available to the si
 
 For a database that already uses the foundation, stop the web service and run the install command above with its database name. For updates after installation use the upgrade command. Odoo's native importer accepts family CSV/XLSX and External IDs. The SQLite migration and communication controls are documented in [Operations setup](docs/OPERATIONS.md).
 
-The operations addon excludes Accounting and financial metrics. Live integrations are opt-in. Broadcasts remain audience previews and drafts. Teacher availability is recorded separately from the teacher/student overlap check.
+The operations addon excludes Accounting and financial metrics. Live integrations are opt-in. Broadcasts remain audience previews and drafts. Teacher availability is recorded separately from the teacher/student overlap check. Future bookings require an active teacher and student, and respect the teacher's weekly limit in their local time zone (Monday to Sunday, with zero meaning unlimited). Cancelled and rescheduled originals do not use that capacity.
