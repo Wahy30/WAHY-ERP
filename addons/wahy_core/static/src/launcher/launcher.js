@@ -6,6 +6,7 @@ const sectionMenus = new Map([
     ["wahy_operations.menu_dashboard", "fa-tachometer"],
     ["wahy_operations.menu_sales", "fa-address-book"],
     ["wahy_operations.menu_education", "fa-graduation-cap"],
+    ["wahy_operations.menu_teacher_workspace", "fa-graduation-cap"],
     ["wahy_operations.menu_reports", "fa-bar-chart"],
     ["wahy_operations.menu_settings", "fa-cog"],
 ]);
@@ -25,6 +26,9 @@ export class WahyLauncher extends Component {
             this.menu.getAll().filter((item) => item.actionID).map((item) => [item.xmlid, item])
         );
         const sections = Array.from(sectionMenus).flatMap(([xmlid, icon]) => {
+            if (xmlid === "wahy_operations.menu_teacher_workspace" && menus.has("wahy_operations.menu_education")) {
+                return [];
+            }
             const entry = menus.get(xmlid);
             return entry ? [{ ...entry, icon }] : [];
         });

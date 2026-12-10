@@ -28,10 +28,10 @@ Open Wahy Academy → Wahy Home. The launcher shows sections available to the si
 
 - **Dashboard** shows live counts for accessible operational records, with links to the filtered lists.
 - **Sales and Families** covers families and students, the non-financial pipeline, trials, follow-up tasks, manual conversation records and broadcast drafts. Draft audiences respect the recorded marketing opt-out.
-- **Education** covers the teacher directory and availability records, subscriptions, recurring lesson generation, attendance, progress reports and monthly teacher activity. Generation covers the next 14 calendar days at the subscription's time zone. Conflicting teacher or student bookings are rejected by PostgreSQL.
+- **Education** covers the teacher directory and availability records, subscriptions, recurring lesson generation, attendance, progress reports and monthly teacher activity. A linked teacher login sees its assigned sessions and students, records attendance, and edits its own report drafts. Generation covers the next 14 calendar days at the subscription's time zone. Conflicting teacher or student bookings are rejected by PostgreSQL.
 - **Reports** offers operational attendance and pipeline analysis with native pivot and graph views.
 - **Settings** includes personal preferences, subject configuration, system health, the native family import entry point and user administration for technical administrators.
 
-For a database that already uses the foundation, stop the web service and run the install command above with its database name. For updates after installation use the upgrade command. Odoo's native importer accepts family CSV/XLSX and External IDs. A legacy database export, relationship mapping and trial import with actual data are separate from this release.
+For a database that already uses the foundation, stop the web service and run the install command above with its database name. For updates after installation use the upgrade command. Odoo's native importer accepts family CSV/XLSX and External IDs. The SQLite migration and communication controls are documented in [Operations setup](docs/OPERATIONS.md).
 
-The pilot covers operational workflows. The accounting section, financial metrics, Respond.io synchronization or delivery, automated reminders, teacher self-service and the legacy progress delivery flow are outside this release. Teacher availability is recorded separately from the teacher/student overlap check.
+The operations addon excludes Accounting and financial metrics. Live integrations are opt-in. Broadcasts remain audience previews and drafts. Teacher availability is recorded separately from the teacher/student overlap check.

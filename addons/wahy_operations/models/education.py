@@ -3,11 +3,27 @@ from datetime import datetime, time, timedelta
 import pytz
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class WahyTeacher(models.Model):
     _inherit = "wahy.teacher"
+
+    legacy_ref = fields.Char(string="Legacy Reference", copy=False)
+    _legacy_ref_unique = models.Constraint("UNIQUE(legacy_ref)", "The legacy reference must be unique.")
+
+    user_id = fields.Many2one(
+        "res.users", string="Teacher Login", ondelete="set null",
+        domain="[('share', '=', False)]", copy=False,
+        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management",
+    )
+    _unique_login = models.Constraint("UNIQUE(user_id)", "A login can only be linked to one teacher.")
+
+    @api.constrains("user_id")
+    def _check_teacher_login(self):
+        for teacher in self:
+            if teacher.user_id and not teacher.user_id.has_group("wahy_core.group_wahy_teacher"):
+                raise ValidationError(_("Assign the Wahy Teacher role to the linked login first."))
 
     gender = fields.Selection([("male", "Male"), ("female", "Female")], tracking=True)
     timezone = fields.Selection(selection="_get_wahy_timezones", default="Africa/Cairo")
@@ -32,6 +48,9 @@ class WahyAvailability(models.Model):
     _name = "wahy.availability"
     _description = "Wahy Teacher Availability"
     _order = "weekday, start_hour"
+
+    legacy_ref = fields.Char(string="Legacy Reference", copy=False)
+    _legacy_ref_unique = models.Constraint("UNIQUE(legacy_ref)", "The legacy reference must be unique.")
 
     teacher_id = fields.Many2one("wahy.teacher", required=True, ondelete="cascade", index=True)
     weekday = fields.Selection(
@@ -59,6 +78,7 @@ class WahySubscription(models.Model):
     child_id = fields.Many2one("wahy.child", required=True, ondelete="restrict", index=True, tracking=True)
     family_id = fields.Many2one(related="child_id.family_id", store=True, index=True)
     teacher_id = fields.Many2one("wahy.teacher", required=True, ondelete="restrict", index=True, tracking=True)
+    teacher_user_id = fields.Many2one(related="teacher_id.user_id", store=True, index=True, groups=False)
     subject_id = fields.Many2one("wahy.subject", ondelete="restrict")
     start_date = fields.Date(required=True, tracking=True)
     end_date = fields.Date(tracking=True)
@@ -91,7 +111,15 @@ class WahySubscription(models.Model):
     )
 
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if "default_teacher_user_id" in self.env.context or any("teacher_user_id" in vals for vals in vals_list):
+            raise AccessError(_("Teacher access is derived from the linked teacher."))
+        return super().create(vals_list)
+
     def write(self, vals):
+        if "teacher_user_id" in vals:
+            raise AccessError(_("Teacher access is derived from the linked teacher."))
         if "child_id" in vals:
             changed = self.filtered(lambda subscription: subscription.child_id.id != vals["child_id"])
             if changed.session_ids or self.env["wahy.progress"].search_count(
@@ -99,6 +127,35 @@ class WahySubscription(models.Model):
             ):
                 raise ValidationError(_("The student cannot change after lessons or progress reports are recorded."))
         return super().write(vals)
+
+    def action_open_monthly_progress(self):
+        self.ensure_one()
+        self.check_access("read")
+        if not self.env.su and not self._wahy_staff_can_edit():
+            if not self.env.user.has_group("wahy_core.group_wahy_teacher") or self.teacher_id.sudo().user_id.id != self.env.uid:
+                raise AccessError(_("You can prepare reports only for your own subscriptions."))
+        if self.state == "stopped":
+            raise UserError(_("The subscription has stopped. Open its existing progress reports instead."))
+        month = fields.Date.context_today(self.with_context(tz=self.timezone)).replace(day=1)
+        reports = self.env["wahy.progress"]
+        existing = reports.sudo().search([
+            ("subscription_id", "=", self.id), ("month", "=", month), ("current", "=", True),
+        ], limit=1)
+        if existing:
+            report = existing.with_env(self.env)
+            report.check_access("read")
+        else:
+            report = reports.sudo().with_context({}).create({
+                "name": _("Progress Report %(month)s", month=month.strftime("%Y-%m")),
+                "subscription_id": self.id,
+                "month": month,
+            }).with_env(self.env)
+        return report._open_form()
+
+    def _wahy_staff_can_edit(self):
+        return self.env.user.has_groups(
+            "base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"
+        )
 
     def action_generate_lessons(self):
         self.ensure_one()
@@ -113,7 +170,7 @@ class WahySubscription(models.Model):
         first_day = max(today, self.start_date)
         final_day = today + timedelta(days=13)
         if self.end_date:
-            final_day = min(final_day, self.end_date)
+            final_day = min(final_day, self.end_date - timedelta(days=1))
         existing_starts = set(self.session_ids.mapped("starts_at"))
         session_values = []
         for offset in range((final_day - first_day).days + 1):
@@ -161,6 +218,9 @@ class WahySubscriptionSlot(models.Model):
     _description = "Wahy Weekly Subscription Slot"
     _order = "weekday, start_hour"
 
+    legacy_ref = fields.Char(string="Legacy Reference", copy=False)
+    _legacy_ref_unique = models.Constraint("UNIQUE(legacy_ref)", "The legacy reference must be unique.")
+
     subscription_id = fields.Many2one("wahy.subscription", required=True, ondelete="cascade", index=True)
     weekday = fields.Selection(selection="_get_weekdays", required=True)
     start_hour = fields.Float(required=True, digits=(5, 3))
@@ -198,6 +258,7 @@ class WahySession(models.Model):
     child_id = fields.Many2one("wahy.child", required=True, ondelete="restrict", index=True)
     family_id = fields.Many2one(related="child_id.family_id", store=True, index=True)
     teacher_id = fields.Many2one("wahy.teacher", required=True, ondelete="restrict", index=True)
+    teacher_user_id = fields.Many2one(related="teacher_id.user_id", store=True, index=True, groups=False)
     starts_at = fields.Datetime(required=True, index=True, tracking=True)
     ends_at = fields.Datetime(compute="_compute_ends_at", store=True, precompute=True)
     duration_minutes = fields.Integer(required=True, default=30, tracking=True)
@@ -241,7 +302,33 @@ class WahySession(models.Model):
         for session in self:
             session.ends_at = session.starts_at and session.starts_at + timedelta(minutes=session.duration_minutes)
 
+    def action_mark_held(self):
+        return self._mark_own_attendance("held", "attended")
+
+    def action_mark_student_absent(self):
+        return self._mark_own_attendance("student_absent", "no_show")
+
+    def _mark_own_attendance(self, lesson_state, trial_state):
+        self.ensure_one()
+        self.check_access("read")
+        if not self.teacher_id.sudo().user_id or self.teacher_id.sudo().user_id.id != self.env.uid:
+            raise AccessError(_("You can record attendance only for your own sessions."))
+        if self.state not in ("scheduled", "booked") or self.starts_at > fields.Datetime.now():
+            raise UserError(_("Attendance can only be recorded on a booked or scheduled session that has begun."))
+        self.sudo().with_context({}, mail_create_nosubscribe=True).write({
+            "state": lesson_state if self.kind == "lesson" else trial_state,
+        })
+        return True
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if "default_teacher_user_id" in self.env.context or any("teacher_user_id" in vals for vals in vals_list):
+            raise AccessError(_("Teacher access is derived from the linked teacher."))
+        return super().create(vals_list)
+
     def write(self, vals):
+        if "teacher_user_id" in vals:
+            raise AccessError(_("Teacher access is derived from the linked teacher."))
         if "kind" in vals and any(session.kind != vals["kind"] for session in self):
             raise ValidationError(_("The session type cannot change after booking."))
         return super().write(vals)
@@ -266,28 +353,3 @@ class WahySession(models.Model):
                 or session.replacement_id.child_id != session.child_id
             ):
                 raise ValidationError(_("Link a replacement session of the same type for the same student."))
-
-
-class WahyProgress(models.Model):
-    _name = "wahy.progress"
-    _description = "Wahy Progress Report"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
-    _order = "month desc, id desc"
-
-    name = fields.Char(required=True)
-    subscription_id = fields.Many2one("wahy.subscription", required=True, ondelete="restrict", index=True)
-    child_id = fields.Many2one(related="subscription_id.child_id", store=True, index=True)
-    teacher_id = fields.Many2one(related="subscription_id.teacher_id", store=True, index=True)
-    month = fields.Date(required=True, help="Use the first day of the reporting month.")
-    rating = fields.Integer(required=True, default=3)
-    memorized_from = fields.Char()
-    memorized_to = fields.Char()
-    surah_completed = fields.Boolean()
-    teacher_notes = fields.Text()
-    support_points = fields.Text()
-    next_month_plan = fields.Text()
-    state = fields.Selection([("draft", "Draft"), ("approved", "Approved")], required=True, default="draft", tracking=True)
-
-    _valid_rating = models.Constraint("CHECK(rating BETWEEN 1 AND 5)", "A rating must be between one and five.")
-    _month_start = models.Constraint("CHECK(EXTRACT(DAY FROM month) = 1)", "Use the first day of the reporting month.")
-    _unique_month = models.Constraint("UNIQUE(subscription_id, month)", "A report already exists for this subscription and month.")

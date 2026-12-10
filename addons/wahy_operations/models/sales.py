@@ -9,6 +9,7 @@ PIPELINE_STAGES = [
     ("trial_attended", "Trial Attended"),
     ("offer_sent", "Offer Sent"),
     ("subscribed_unpaid", "Subscribed, Awaiting Payment"),
+    ("legacy_enrolled", "Previously Enrolled (Imported)"),
     ("lost", "Lost"),
     ("disqualified", "Disqualified"),
 ]
@@ -37,15 +38,44 @@ class WahyFamily(models.Model):
     email = fields.Char()
     phone = fields.Char()
     country_id = fields.Many2one("res.country")
+    timezone = fields.Selection(selection="_get_contact_timezones")
+
+    @api.model
+    def _get_contact_timezones(self):
+        return self.env["res.partner"]._fields["tz"]._description_selection(self.env)
     language = fields.Selection([("ar", "Arabic"), ("en", "English")])
     owner_id = fields.Many2one("res.users", domain=[("share", "=", False)], tracking=True)
     stage = fields.Selection(PIPELINE_STAGES, default="new_conversation", required=True, tracking=True)
     closure_reason = fields.Selection(CLOSURE_REASONS["lost"] + CLOSURE_REASONS["disqualified"], tracking=True)
     marketing_opt_out = fields.Boolean(tracking=True)
+    contact_opt_out = fields.Boolean(tracking=True)
     child_ids = fields.One2many("wahy.child", "family_id")
     notes = fields.Text()
 
     _legacy_ref_unique = models.Constraint("UNIQUE(legacy_ref)", "The legacy family reference must be unique.")
+
+    def write(self, vals):
+        delivery_fields = {"active", "email", "contact_opt_out"}
+        if not delivery_fields.intersection(vals):
+            return super().write(vals)
+        families = self.sudo()
+        old_addresses = {family.id: family.email for family in families}
+        result = super().write(vals)
+        changed = families.filtered(lambda family: (
+            not family.active or family.contact_opt_out or family.email != old_addresses[family.id]
+        ))
+        mails = self.env["wahy.progress"].sudo().search([
+            ("subscription_id.family_id", "in", changed.ids),
+            ("delivery_mail_id.state", "=", "outgoing"),
+        ]).delivery_mail_id
+        mails.write({"state": "cancel"})
+        self.env["wahy.trial.email"]._cancel_pending([("trial_id.family_id", "in", changed.ids)])
+        return result
+
+    def _contact_is_blocked(self, kind, value):
+        self.ensure_one()
+        return (not self.active or self.contact_opt_out
+                or self.env["wahy.contact.suppression"]._is_blocked(kind, value))
 
     @api.constrains("stage", "closure_reason")
     def _check_closure_reason(self):
@@ -78,6 +108,9 @@ class WahyFollowup(models.Model):
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "due_date, id"
 
+    legacy_ref = fields.Char(string="Legacy Reference", copy=False)
+    _legacy_ref_unique = models.Constraint("UNIQUE(legacy_ref)", "The legacy reference must be unique.")
+
     name = fields.Char(required=True, tracking=True)
     scope = fields.Selection(
         [("family", "Family"), ("teacher", "Teacher"), ("system", "Academy")],
@@ -109,6 +142,9 @@ class WahyConversation(models.Model):
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "occurred_at desc, id desc"
 
+    legacy_ref = fields.Char(string="Legacy Reference", copy=False)
+    _legacy_ref_unique = models.Constraint("UNIQUE(legacy_ref)", "The legacy reference must be unique.")
+
     name = fields.Char(required=True)
     family_id = fields.Many2one("wahy.family", required=True, ondelete="restrict", index=True)
     occurred_at = fields.Datetime(required=True, default=fields.Datetime.now)
@@ -134,7 +170,7 @@ class WahyBroadcast(models.Model):
 
     def _recipient_domain(self):
         self.ensure_one()
-        return [("stage", "=", self.stage), ("phone", "!=", False), ("marketing_opt_out", "=", False)]
+        return [("stage", "=", self.stage), ("phone", "!=", False), ("marketing_opt_out", "=", False), ("contact_opt_out", "=", False)]
 
     @api.depends("stage")
     def _compute_recipient_count(self):

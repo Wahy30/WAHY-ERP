@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_trial_reminders" model="ir.cron">
+        <field name="name">Wahy: Prepare Trial Follow-ups</field>
+        <field name="model_id" ref="model_wahy_session"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_trial_reminders()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_trial_email" model="ir.cron">
+        <field name="name">Wahy: Queue Trial Reminder Emails</field>
+        <field name="model_id" ref="model_wahy_session"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_trial_email()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+    </record>
+</odoo>

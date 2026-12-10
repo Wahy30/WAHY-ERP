@@ -42,6 +42,7 @@
         <field name="inherit_id" ref="wahy_teachers.view_wahy_teacher_form"/>
         <field name="arch" type="xml">
             <field name="active" position="after">
+                <field name="user_id"/>
                 <field name="gender"/>
                 <field name="subject_ids" widget="many2many_tags"/>
                 <field name="timezone"/>
@@ -81,7 +82,8 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_generate_lessons" type="object" string="Generate Next 14 Days" invisible="state != 'active' or not slot_ids"/>
+                    <button name="action_generate_lessons" groups="!wahy_core.group_wahy_teacher,base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination" type="object" string="Generate Next 14 Days" invisible="state != 'active' or not slot_ids"/>
+                    <button name="action_open_monthly_progress" type="object" string="Prepare This Month's Progress Report" invisible="state == 'stopped'"/>
                 </header>
                 <sheet>
                     <group>
@@ -149,6 +151,10 @@
         <field name="model">wahy.session</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="action_mark_held" type="object" string="Mark Attended" groups="wahy_core.group_wahy_teacher" invisible="state not in ('scheduled', 'booked')"/>
+                    <button name="action_mark_student_absent" type="object" string="Mark Student Absent" groups="wahy_core.group_wahy_teacher" invisible="state not in ('scheduled', 'booked')"/>
+                </header>
                 <sheet>
                     <group>
                         <field name="name"/>
@@ -221,21 +227,31 @@
         <field name="model">wahy.progress</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="action_approve" type="object" string="Approve" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination" invisible="state != 'draft' or not current"/>
+                    <button name="action_queue_email" type="object" string="Queue Family Email" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination" invisible="state != 'approved' or not current or delivery_state in ('queued', 'sent')" confirm="Send this approved report to the family email?"/>
+                    <button name="action_open_correction" type="object" string="Correct Report" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination" invisible="state != 'approved' or not current or delivery_state == 'queued'"/>
+                    <field name="state" widget="statusbar" readonly="1"/>
+                </header>
                 <sheet>
                     <group>
-                        <field name="name"/>
-                        <field name="subscription_id"/>
+                        <field name="name" readonly="state != 'draft' or not current"/>
+                        <field name="subscription_id" readonly="id"/>
                         <field name="child_id"/>
                         <field name="teacher_id"/>
-                        <field name="month"/>
-                        <field name="rating"/>
-                        <field name="memorized_from"/>
-                        <field name="memorized_to"/>
-                        <field name="surah_completed"/>
-                        <field name="teacher_notes"/>
-                        <field name="support_points"/>
-                        <field name="next_month_plan"/>
-                        <field name="state"/>
+                        <field name="month" readonly="state != 'draft' or not current"/>
+                        <field name="rating" readonly="state != 'draft' or not current"/>
+                        <field name="memorized_from" readonly="state != 'draft' or not current"/>
+                        <field name="memorized_to" readonly="state != 'draft' or not current"/>
+                        <field name="surah_completed" readonly="state != 'draft' or not current"/>
+                        <field name="teacher_notes" readonly="state != 'draft' or not current"/>
+                        <field name="support_points" readonly="state != 'draft' or not current"/>
+                        <field name="next_month_plan" readonly="state != 'draft' or not current"/>
+                        <field name="delivery_state"/>
+                        <field name="current" readonly="1"/>
+                        <field name="version" readonly="1"/>
+                        <field name="supersedes_id" readonly="1" invisible="not supersedes_id"/>
+                        <field name="correction_reason" readonly="1" invisible="not correction_reason"/>
                     </group>
                 </sheet>
                 <chatter/>
@@ -306,4 +322,45 @@
     <menuitem id="menu_progress" name="Progress Reports" parent="menu_education" action="action_progress" sequence="40" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
 
     <menuitem id="menu_trials" name="Trials" parent="menu_sales" action="action_trial" sequence="35" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales,wahy_core.group_wahy_coordination"/>
+    <record id="view_progress_correction_form" model="ir.ui.view">
+        <field name="name">wahy.progress.correction.form</field>
+        <field name="model">wahy.progress.correction</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="report_id" readonly="1"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_create_revision" type="object" string="Create Draft Revision" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_my_sessions" model="ir.actions.act_window">
+        <field name="name">My Sessions</field>
+        <field name="res_model">wahy.session</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="domain">[('teacher_user_id', '=', uid)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+    <record id="action_my_subscriptions" model="ir.actions.act_window">
+        <field name="name">My Students</field>
+        <field name="res_model">wahy.subscription</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('teacher_user_id', '=', uid)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+    <record id="action_my_progress" model="ir.actions.act_window">
+        <field name="name">My Progress Reports</field>
+        <field name="res_model">wahy.progress</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('teacher_user_id', '=', uid)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+    <menuitem id="menu_teacher_workspace" name="Education" parent="wahy_core.menu_wahy_root" action="action_my_sessions" sequence="35" groups="wahy_core.group_wahy_teacher"/>
+    <menuitem id="menu_my_sessions" name="My Sessions" parent="menu_teacher_workspace" action="action_my_sessions" sequence="10" groups="wahy_core.group_wahy_teacher"/>
+    <menuitem id="menu_my_subscriptions" name="My Students" parent="menu_teacher_workspace" action="action_my_subscriptions" sequence="20" groups="wahy_core.group_wahy_teacher"/>
+    <menuitem id="menu_my_progress" name="My Progress Reports" parent="menu_teacher_workspace" action="action_my_progress" sequence="30" groups="wahy_core.group_wahy_teacher"/>
 </odoo>

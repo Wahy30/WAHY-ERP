@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_conversation_respondio_form" model="ir.ui.view">
+        <field name="name">wahy.conversation.respondio.form</field>
+        <field name="model">wahy.conversation</field>
+        <field name="inherit_id" ref="wahy_operations.view_conversation_form"/>
+        <field name="arch" type="xml">
+            <sheet position="before">
+                <header>
+                    <button name="action_queue_respondio" type="object" string="Queue WhatsApp Message"
+                            invisible="not id or provider or direction != 'out' or channel != 'whatsapp'"
+                            confirm="Queue this message to send to the family's WhatsApp number?"/>
+                </header>
+            </sheet>
+            <field name="body" position="attributes">
+                <attribute name="readonly">provider</attribute>
+            </field>
+            <field name="family_id" position="attributes">
+                <attribute name="readonly">provider</attribute>
+            </field>
+            <field name="channel" position="attributes">
+                <attribute name="readonly">provider</attribute>
+            </field>
+            <field name="direction" position="attributes">
+                <attribute name="readonly">provider</attribute>
+            </field>
+            <field name="occurred_at" position="attributes">
+                <attribute name="readonly">provider</attribute>
+            </field>
+            <field name="body" position="after">
+                <field name="provider" invisible="not provider"/>
+                <field name="provider_state" invisible="not provider"/>
+                <field name="provider_error" invisible="not provider_error"/>
+                <field name="provider_id" invisible="not provider_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

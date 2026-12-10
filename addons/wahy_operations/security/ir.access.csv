@@ -52,3 +52,13 @@ access_subscription_slot_admin,wahy.subscription.slot admin,wahy.subscription.sl
 access_subscription_slot_owner,wahy.subscription.slot owner,wahy.subscription.slot,wahy_core.group_wahy_owner,crud,
 access_subscription_slot_management,wahy.subscription.slot management,wahy.subscription.slot,wahy_core.group_wahy_management,crud,
 access_subscription_slot_coordination,wahy.subscription.slot coordination,wahy.subscription.slot,wahy_core.group_wahy_coordination,crud,
+access_session_teacher,wahy.session own teacher sessions,wahy.session,wahy_core.group_wahy_teacher,r,"[('teacher_user_id', '=', user.id)]"
+access_subscription_teacher,wahy.subscription own teacher subscriptions,wahy.subscription,wahy_core.group_wahy_teacher,r,"[('teacher_user_id', '=', user.id)]"
+access_progress_teacher_read,wahy.progress own teacher reports,wahy.progress,wahy_core.group_wahy_teacher,r,"[('teacher_user_id', '=', user.id)]"
+access_progress_teacher_update,wahy.progress own active teacher drafts,wahy.progress,wahy_core.group_wahy_teacher,u,"[('teacher_user_id', '=', user.id), ('state', '=', 'draft'), ('current', '=', True)]"
+access_correction_admin,wahy.progress.correction administrator,wahy.progress.correction,base.group_system,cru,
+access_correction_owner,wahy.progress.correction owner,wahy.progress.correction,wahy_core.group_wahy_owner,cru,
+access_correction_management,wahy.progress.correction management,wahy.progress.correction,wahy_core.group_wahy_management,cru,
+access_correction_coordination,wahy.progress.correction coordination,wahy.progress.correction,wahy_core.group_wahy_coordination,cru,
+access_trial_email_admin,wahy.trial.email administrator,wahy.trial.email,base.group_system,r,
+access_contact_suppression_admin,wahy.contact.suppression administrator,wahy.contact.suppression,base.group_system,r,

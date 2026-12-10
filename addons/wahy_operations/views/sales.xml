@@ -11,6 +11,7 @@
                 <field name="phone"/>
                 <field name="country_id"/>
                 <field name="marketing_opt_out"/>
+                <field name="contact_opt_out"/>
             </list>
         </field>
     </record>
@@ -32,7 +33,9 @@
                         <field name="phone"/>
                         <field name="country_id"/>
                         <field name="language"/>
+                        <field name="timezone"/>
                         <field name="marketing_opt_out"/>
+                        <field name="contact_opt_out"/>
                         <field name="notes"/>
                     </group>
                     <notebook>
@@ -135,6 +138,7 @@
                 <field name="scope"/>
                 <field name="assignee_id"/>
                 <field name="due_date"/>
+                <field name="due_at" optional="hide"/>
                 <field name="state"/>
             </list>
         </field>
@@ -153,6 +157,7 @@
                         <field name="teacher_id"/>
                         <field name="assignee_id"/>
                         <field name="due_date"/>
+                        <field name="due_at"/>
                         <field name="state"/>
                         <field name="description"/>
                     </group>

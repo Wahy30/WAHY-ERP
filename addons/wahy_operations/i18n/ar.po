@@ -26,6 +26,11 @@ msgid "60 minutes"
 msgstr "٦٠ دقيقة"
 
 #. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_teacher_unique_login
+msgid "A login can only be linked to one teacher."
+msgstr "حساب الدخول يرتبط بمدرس واحد فقط."
+
+#. module: wahy_operations
 #: model:ir.model.constraint,message:wahy_operations.constraint_wahy_subscription_pause_requires_date
 msgid "A paused subscription needs a return date."
 msgstr "حدد تاريخ العودة للاشتراك الموقوف مؤقتًا."
@@ -36,7 +41,7 @@ msgid "A rating must be between one and five."
 msgstr "التقييم لازم يكون من واحد إلى خمسة."
 
 #. module: wahy_operations
-#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_progress_unique_month
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_progress_current_month
 msgid "A report already exists for this subscription and month."
 msgstr "يوجد بالفعل تقرير لهذا الاشتراك في هذا الشهر."
 
@@ -106,9 +111,27 @@ msgid "Add weekly slots to an active subscription before generating lessons."
 msgstr "أضف مواعيد أسبوعية لاشتراك نشط قبل إنشاء الحصص."
 
 #. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid ""
+"An active family with a valid email and permission to contact is required."
+msgstr "الإرسال يحتاج إلى أسرة نشطة وبريد صالح وإذن بالتواصل."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Approve"
+msgstr "اعتماد"
+
+#. module: wahy_operations
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__state__approved
 msgid "Approved"
 msgstr "معتمد"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Approved and replaced progress reports cannot be edited."
+msgstr "تقارير التقدم المعتمدة أو المستبدلة مقفلة أمام التعديل."
 
 #. module: wahy_operations
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__language__ar
@@ -120,6 +143,12 @@ msgstr "العربية"
 #: model_terms:ir.ui.view,arch_db:wahy_operations.view_family_search
 msgid "Archived"
 msgstr "مؤرشف"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "Assign the Wahy Teacher role to the linked login first."
+msgstr "أضف صلاحية المدرس للحساب قبل ربطه."
 
 #. module: wahy_operations
 #: model_terms:ir.ui.view,arch_db:wahy_operations.view_followup_search
@@ -138,6 +167,14 @@ msgstr "المكلّف"
 #: model_terms:ir.ui.view,arch_db:wahy_operations.view_attendance_pivot
 msgid "Attendance Analysis"
 msgstr "تحليل الحضور"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid ""
+"Attendance can only be recorded on a booked or scheduled session that has "
+"begun."
+msgstr "سجّل الحضور بعد بداية الحصة المحجوزة أو المجدولة."
 
 #. module: wahy_operations
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__state__attended
@@ -180,6 +217,11 @@ msgstr "الحصص التجريبية المحجوزة"
 #: model:ir.ui.menu,name:wahy_operations.menu_broadcast
 msgid "Broadcast Drafts"
 msgstr "مسودات الإرسال لشريحة"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_correction_form
+msgid "Cancel"
+msgstr "إلغاء"
 
 #. module: wahy_operations
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_followup__state__cancelled
@@ -233,10 +275,31 @@ msgid "Competitor"
 msgstr "اختار منافسًا"
 
 #. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__contact_opt_out
+msgid "Contact Opt Out"
+msgstr "رفض التواصل"
+
+#. module: wahy_operations
 #: model:ir.actions.act_window,name:wahy_operations.action_conversation
 #: model:ir.ui.menu,name:wahy_operations.menu_conversations
 msgid "Conversations"
 msgstr "المحادثات"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Correct Progress Report"
+msgstr "تصحيح تقرير التقدم"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Correct Report"
+msgstr "تصحيح التقرير"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__correction_reason
+msgid "Correction Reason"
+msgstr "سبب التصحيح"
 
 #. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__country_id
@@ -244,9 +307,24 @@ msgid "Country"
 msgstr "الدولة"
 
 #. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_correction_form
+msgid "Create Draft Revision"
+msgstr "إنشاء مسودة مصححة"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__current
+msgid "Current"
+msgstr "النسخة الحالية"
+
+#. module: wahy_operations
 #: model:ir.ui.menu,name:wahy_operations.menu_dashboard
 msgid "Dashboard"
 msgstr "الداشبورد"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__delivery_state
+msgid "Delivery State"
+msgstr "حالة الإرسال"
 
 #. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__description
@@ -298,11 +376,13 @@ msgstr "المدة بالدقائق"
 
 #. module: wahy_operations
 #: model:ir.ui.menu,name:wahy_operations.menu_education
+#: model:ir.ui.menu,name:wahy_operations.menu_teacher_workspace
 msgid "Education"
 msgstr "التعليم"
 
 #. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__email
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_contact_suppression__kind__email
 msgid "Email"
 msgstr "البريد الإلكتروني"
 
@@ -325,6 +405,18 @@ msgstr "وقت النهاية"
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__language__en
 msgid "English"
 msgstr "الإنجليزية"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Enter a reason to correct the current approved report."
+msgstr "اكتب سبب تصحيح النسخة المعتمدة الحالية."
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__delivery_state__failed
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__legacy_delivery_state__failed
+msgid "Failed"
+msgstr "فشل الإرسال"
 
 #. module: wahy_operations
 #: model:ir.actions.act_window,name:wahy_operations.action_family
@@ -400,6 +492,7 @@ msgid "Join Url"
 msgstr "رابط الحضور"
 
 #. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_contact_suppression__kind
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__kind
 msgid "Kind"
 msgstr "النوع"
@@ -410,10 +503,16 @@ msgid "Language"
 msgstr "اللغة"
 
 #. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_availability__legacy_ref
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_conversation__legacy_ref
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__legacy_ref
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__legacy_ref
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription_slot__legacy_ref
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_teacher__legacy_ref
 msgid "Legacy Reference"
 msgstr "مرجع النظام القديم"
 
@@ -443,6 +542,16 @@ msgstr "فرصة ضائعة"
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_teacher__gender__male
 msgid "Male"
 msgstr "ذكر"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "Mark Attended"
+msgstr "تسجيل الحضور"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "Mark Student Absent"
+msgstr "تسجيل غياب الطالب"
 
 #. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__marketing_opt_out
@@ -488,6 +597,24 @@ msgid "My Account"
 msgstr "حسابي"
 
 #. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_my_progress
+#: model:ir.ui.menu,name:wahy_operations.menu_my_progress
+msgid "My Progress Reports"
+msgstr "تقارير التقدم الخاصة بي"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_my_sessions
+#: model:ir.ui.menu,name:wahy_operations.menu_my_sessions
+msgid "My Sessions"
+msgstr "حصصي"
+
+#. module: wahy_operations
+#: model:ir.actions.act_window,name:wahy_operations.action_my_subscriptions
+#: model:ir.ui.menu,name:wahy_operations.menu_my_subscriptions
+msgid "My Students"
+msgstr "طلابي"
+
+#. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_broadcast__name
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_child__name
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_conversation__name
@@ -522,6 +649,11 @@ msgid "No Show"
 msgstr "لم يحضر"
 
 #. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__delivery_state__not_sent
+msgid "Not Sent"
+msgstr "لم يُرسل"
+
+#. module: wahy_operations
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__not_serious
 msgid "Not Serious"
 msgstr "غير جاد"
@@ -553,6 +685,24 @@ msgstr "إصدار أودو"
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__offer_sent
 msgid "Offer Sent"
 msgstr "تم إرسال العرض"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Only academy staff can review or deliver progress reports."
+msgstr "مراجعة تقارير التقدم وإرسالها متاحان لموظفي الأكاديمية المخوّلين."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Only the current approved report can be sent."
+msgstr "الإرسال متاح للنسخة الحالية المعتمدة فقط."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Only the current draft can be approved."
+msgstr "الاعتماد متاح للمسودة الحالية فقط."
 
 #. module: wahy_operations
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_followup__state__open
@@ -599,6 +749,7 @@ msgstr "موقوف مؤقتًا"
 
 #. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__phone
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_contact_suppression__kind__phone
 msgid "Phone"
 msgstr "الهاتف"
 
@@ -611,14 +762,37 @@ msgid "Pipeline Analysis"
 msgstr "تحليل مراحل المبيعات"
 
 #. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_subscription_form
+msgid "Prepare This Month's Progress Report"
+msgstr "إعداد تقرير التقدم لهذا الشهر"
+
+#. module: wahy_operations
 #: model_terms:ir.ui.view,arch_db:wahy_operations.view_broadcast_form
 msgid "Preview Audience"
 msgstr "عرض الجمهور"
 
 #. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_broadcast__stage__legacy_enrolled
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__legacy_enrolled
+msgid "Previously Enrolled (Imported)"
+msgstr "كان مشتركًا في النظام القديم"
+
+#. module: wahy_operations
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__closure_reason__price
 msgid "Price"
 msgstr "السعر"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Progress Report"
+msgstr "تقرير التقدم"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "Progress Report %(month)s"
+msgstr "تقرير التقدم لشهر %(month)s"
 
 #. module: wahy_operations
 #: model:ir.actions.act_window,name:wahy_operations.action_progress
@@ -631,6 +805,16 @@ msgstr "تقارير التقدم"
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__qualified
 msgid "Qualified"
 msgstr "مؤهل"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Queue Family Email"
+msgstr "إرسال التقرير بالبريد للأسرة"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__delivery_state__queued
+msgid "Queued"
+msgstr "في انتظار الإرسال"
 
 #. module: wahy_operations
 #: model:wahy.subject,name:wahy_operations.subject_circle
@@ -653,9 +837,19 @@ msgid "Rating"
 msgstr "التقييم"
 
 #. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress_correction__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_broadcast__recipient_count
 msgid "Recipient Count"
 msgstr "عدد المستلمين"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__due_at
+msgid "Reminder Time"
+msgstr "وقت التذكير"
 
 #. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__replacement_id
@@ -713,6 +907,17 @@ msgstr "الحصص المجدولة"
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__scope
 msgid "Scope"
 msgstr "النطاق"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Send this approved report to the family email?"
+msgstr "إرسال التقرير المعتمد إلى بريد الأسرة؟"
+
+#. module: wahy_operations
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__delivery_state__sent
+#: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_progress__legacy_delivery_state__sent
+msgid "Sent"
+msgstr "تم الإرسال"
 
 #. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__session_ids
@@ -828,6 +1033,11 @@ msgid "Sunday"
 msgstr "الأحد"
 
 #. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__supersedes_id
+msgid "Supersedes"
+msgstr "يحل محل"
+
+#. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__support_points
 msgid "Support Points"
 msgstr "نقاط تحتاج دعمًا"
@@ -866,6 +1076,14 @@ msgid "Teacher Absent"
 msgstr "غياب المدرس"
 
 #. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__teacher_user_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__teacher_user_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__teacher_user_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_teacher__user_id
+msgid "Teacher Login"
+msgstr "حساب دخول المدرس"
+
+#. module: wahy_operations
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__teacher_notes
 msgid "Teacher Notes"
 msgstr "ملاحظات المدرس"
@@ -898,17 +1116,26 @@ msgid "The teacher already has a lesson or trial at this time."
 msgstr "لدى المدرس حصة أو تجربة في هذا الوقت بالفعل."
 
 #. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "This report has already been queued or sent."
+msgstr "تمت جدولة هذا التقرير أو إرساله بالفعل."
+
+#. module: wahy_operations
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_availability__weekday__3
 msgid "Thursday"
 msgstr "الخميس"
 
 #. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_family__timezone
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_subscription__timezone
 #: model:ir.model.fields,field_description:wahy_operations.field_wahy_teacher__timezone
 msgid "Timezone"
 msgstr "المنطقة الزمنية"
 
 #. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_followup__trial_id
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_trial_email__trial_id
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_session__kind__trial
 msgid "Trial"
 msgstr "حصة تجريبية"
@@ -924,6 +1151,12 @@ msgstr "حضر التجربة"
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_family__stage__trial_booked
 msgid "Trial Booked"
 msgstr "تم حجز تجربة"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/reminders.py:0
+msgid "Trial Reminder (%(hours)s h): %(trial)s"
+msgstr "تذكير بالتجربة قبل %(hours)s ساعة: %(trial)s"
 
 #. module: wahy_operations
 #: model:ir.actions.act_window,name:wahy_operations.action_trial
@@ -951,6 +1184,11 @@ msgstr "اختر أول يوم من شهر التقرير."
 #: model:ir.ui.menu,name:wahy_operations.menu_users
 msgid "Users"
 msgstr "المستخدمون"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress__version
+msgid "Version"
+msgstr "رقم النسخة"
 
 #. module: wahy_operations
 #: model:ir.module.module,shortdesc:base.module_wahy_operations
