@@ -30,7 +30,7 @@ require(len(p) >= 32 and len(set(p)) >= 12, "DB password must be independently g
 require(p == s["odoo"]["environment"]["PASSWORD"], "Database credentials mismatch")
 proxy = s["proxy"]["environment"]
 require(proxy["STAGING_HOST"] == "staging.wahyacademy.online", "Unexpected staging hostname")
-require(bool(re.fullmatch(r"\\$2[aby]\\$[0-9]{2}\\$[./A-Za-z0-9]{53}", proxy["STAGING_GATE_HASH"])), "Missing valid bcrypt gateway hash")
+require(bool(re.fullmatch(r"\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}", proxy["STAGING_GATE_HASH"])), "Missing valid bcrypt gateway hash")
 conf = configparser.ConfigParser(interpolation=None)
 require(bool(conf.read("private/odoo.conf")), "Missing Odoo config")
 o = conf["options"]

@@ -100,6 +100,40 @@ jobs:
               docker image inspect --format '{{json .RepoDigests}}' "$img"
             done
           } | tee browser-artifacts/tested-images.txt
+      - name: Verify release preflight accepts valid and rejects invalid settings
+        run: |
+          set -euo pipefail
+          umask 077
+          # Exact image digests from the running, tested stack.
+          for svc in db odoo proxy; do
+            id="$(docker compose ps -q "$svc")"
+            img="$(docker inspect --format '{{.Image}}' "$id")"
+            docker image inspect --format '{{index .RepoDigests 0}}' "$img" > "private/$svc.digest"
+          done
+          printf '%s\n' "STAGING_HOST=staging.wahyacademy.online" "STAGING_GATE_USER=$STAGING_GATE_USER" \
+            "POSTGRES_PASSWORD=$POSTGRES_PASSWORD" "ODOO_IMAGE=$(cat private/odoo.digest)" \
+            "POSTGRES_IMAGE=$(cat private/db.digest)" "CADDY_IMAGE=$(cat private/proxy.digest)" > .env
+          printf "STAGING_GATE_HASH='%s'\n" "$STAGING_GATE_HASH" >> .env
+          chmod 700 private
+          chmod 600 .env
+          (
+            unset COMPOSE_PROJECT_NAME STAGING_HOST STAGING_GATE_USER STAGING_GATE_HASH POSTGRES_PASSWORD
+            bash preflight.sh
+            if ODOO_IMAGE=odoo:20.0-20261203 bash preflight.sh; then
+              echo "Preflight incorrectly accepted unpinned image" >&2
+              exit 1
+            fi
+            if STAGING_HOST=example.invalid bash preflight.sh; then
+              echo "Preflight incorrectly accepted invalid hostname" >&2
+              exit 1
+            fi
+            if STAGING_GATE_HASH=invalid bash preflight.sh; then
+              echo "Preflight incorrectly accepted invalid hash" >&2
+              exit 1
+            fi
+          )
+          rm -f .env
+          echo WAHY_STAGING_PREFLIGHT_TEST_OK
       - uses: actions/upload-artifact@v4
         if: always()
         with:
