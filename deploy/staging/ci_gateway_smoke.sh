@@ -12,6 +12,8 @@ for attempt in $(seq 1 90); do
   fi
   if [[ "$attempt" == 90 ]]; then
     echo "Staging TLS/login readiness failed" >&2
+    docker compose ps
+    docker compose logs --tail=70 odoo proxy
     exit 1
   fi
   sleep 2

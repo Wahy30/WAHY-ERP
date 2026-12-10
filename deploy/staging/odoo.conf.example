@@ -1,6 +1,8 @@
 [options]
 addons_path = /mnt/extra-addons
 data_dir = /var/lib/odoo
+http_interface = 0.0.0.0
+http_port = 8069
 admin_passwd = REPLACE_WITH_RANDOM_MASTER_PASSWORD
 list_db = False
 dbfilter = ^wahy_staging$

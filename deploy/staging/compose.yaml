@@ -30,7 +30,7 @@ services:
       - ../../addons:/mnt/extra-addons:ro
       - ./private/odoo.conf:/etc/odoo/odoo.conf:ro
       - staging_filestore:/var/lib/odoo
-    command: ["odoo", "-d", "wahy_staging", "--db-filter=^wahy_staging$", "--no-database-list", "--proxy-mode", "--workers=0", "--max-cron-threads=0"]
+    command: ["odoo", "-d", "wahy_staging", "--db-filter=^wahy_staging$", "--no-database-list", "--proxy-mode", "--http-interface=0.0.0.0", "--workers=0", "--max-cron-threads=0"]
     networks: [backend, frontend]
   proxy:
     image: ${CADDY_IMAGE:-caddy:2}
