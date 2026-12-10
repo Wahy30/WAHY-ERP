@@ -26,7 +26,7 @@ services:
     volumes:
       - ./addons:/mnt/extra-addons:ro
       - odoo_data:/var/lib/odoo
-    command: ["odoo", "-d", "wahy_dev", "--no-database-list"]
+    command: ["odoo", "-d", "${ODOO_DB_NAME:-wahy_dev}", "--no-database-list"]
 volumes:
   pg_data:
   odoo_data:

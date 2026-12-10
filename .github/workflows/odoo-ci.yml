@@ -35,6 +35,45 @@ jobs:
           test "$result" = 3
       - name: Check addon upgrade
         run: docker compose run --rm odoo odoo -d wahy_ci -u wahy_core,wahy_teachers --stop-after-init
+      - name: Prepare disposable browser account
+        shell: bash
+        run: |
+          password="$(openssl rand -hex 32)"
+          echo "::add-mask::$password"
+          export WAHY_BROWSER_PASSWORD="$password"
+          echo "WAHY_BROWSER_PASSWORD=$password" >> "$GITHUB_ENV"
+          docker compose run --rm -T -e WAHY_BROWSER_PASSWORD odoo odoo shell -d wahy_ci <<'PY'
+          import os
+          env.ref("base.user_admin").write({"login": "admin", "password": os.environ["WAHY_BROWSER_PASSWORD"]})
+          env.cr.commit()
+          PY
+          action="$(docker compose exec -T db psql -U odoo -d wahy_ci -Atc "SELECT res_id FROM ir_model_data WHERE module='wahy_teachers' AND name='action_wahy_teacher'")"
+          [[ "$action" =~ ^[0-9]+$ ]]
+          echo "WAHY_TEACHER_ACTION_ID=$action" >> "$GITHUB_ENV"
+      - name: Start native web client
+        env:
+          ODOO_DB_NAME: wahy_ci
+        run: |
+          docker compose up -d odoo
+          for attempt in $(seq 1 90); do
+            if curl -fsS 'http://127.0.0.1:8069/web/login?db=wahy_ci' >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs --tail=100 odoo
+          exit 1
+      - name: Install Chromium browser test runner
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.55.0
+          .venv/bin/python -m playwright install --with-deps chromium
+      - name: Native teacher browser smoke test
+        run: .venv/bin/python scripts/browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-browser-screenshots
+          path: browser-artifacts/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:
