@@ -116,6 +116,8 @@ jobs:
           printf "STAGING_GATE_HASH='%s'\n" "$STAGING_GATE_HASH" >> .env
           chmod 700 private
           chmod 600 .env
+          export STAGING_GATE_HASH_INVALID="${STAGING_GATE_HASH//\$/\$\$}"
+          echo "::add-mask::$STAGING_GATE_HASH_INVALID"
           (
             unset COMPOSE_PROJECT_NAME STAGING_HOST STAGING_GATE_USER STAGING_GATE_HASH POSTGRES_PASSWORD
             bash preflight.sh
@@ -129,6 +131,10 @@ jobs:
             fi
             if STAGING_GATE_HASH=invalid bash preflight.sh; then
               echo "Preflight incorrectly accepted invalid hash" >&2
+              exit 1
+            fi
+            if STAGING_GATE_HASH="${STAGING_GATE_HASH_INVALID}" bash preflight.sh; then
+              echo "Preflight incorrectly accepted doubled literal hash" >&2
               exit 1
             fi
           )

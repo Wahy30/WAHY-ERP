@@ -30,7 +30,10 @@ require(len(p) >= 32 and len(set(p)) >= 12, "DB password must be independently g
 require(p == s["odoo"]["environment"]["PASSWORD"], "Database credentials mismatch")
 proxy = s["proxy"]["environment"]
 require(proxy["STAGING_HOST"] == "staging.wahyacademy.online", "Unexpected staging hostname")
-require(bool(re.fullmatch(r"\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}", proxy["STAGING_GATE_HASH"])), "Missing valid bcrypt gateway hash")
+# Compose config serializes literal dollar signs as doubled dollars, in JSON as well as YAML.
+# Undo exactly one serialization layer; malformed input stays malformed.
+gateway_hash = proxy["STAGING_GATE_HASH"].replace("$", "$")
+require(bool(re.fullmatch(r"\$2[aby]\$(0[4-9]|[12][0-9]|3[01])\$[./A-Za-z0-9]{53}", gateway_hash)), "Missing valid bcrypt gateway hash")
 conf = configparser.ConfigParser(interpolation=None)
 require(bool(conf.read("private/odoo.conf")), "Missing Odoo config")
 o = conf["options"]
