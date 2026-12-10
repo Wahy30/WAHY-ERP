@@ -87,6 +87,19 @@ jobs:
           (cd "$work/verify" && sha256sum -c SHA256SUMS)
           docker compose ps --status running --services | grep -Fx odoo
           echo WAHY_STAGING_OPERATIONAL_BACKUP_OK
+      - name: Record exact images used in acceptance test
+        run: |
+          set -euo pipefail
+          mkdir -p browser-artifacts
+          {
+            echo "commit=$GITHUB_SHA"
+            for svc in db odoo proxy; do
+              id="$(docker compose ps -q "$svc")"
+              img="$(docker inspect --format '{{.Image}}' "$id")"
+              printf '%s ' "$svc"
+              docker image inspect --format '{{json .RepoDigests}}' "$img"
+            done
+          } | tee browser-artifacts/tested-images.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
