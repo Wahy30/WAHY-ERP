@@ -35,6 +35,12 @@ jobs:
           test "$result" = 3
       - name: Check addon upgrade
         run: docker compose run --rm odoo odoo -d wahy_ci -u wahy_core,wahy_teachers --stop-after-init
+      - name: Install and test academy operations
+        run: |
+          docker compose run --rm odoo odoo -d wahy_operations_ci -i wahy_operations --without-demo --test-enable --test-tags /wahy_operations,/wahy_teachers --stop-after-init
+          docker compose run --rm odoo odoo -d wahy_operations_ci -u wahy_core,wahy_teachers,wahy_operations --stop-after-init
+          result="$(docker compose exec -T db psql -U odoo -d wahy_operations_ci -Atc "SELECT state FROM ir_module_module WHERE name = 'account'")"
+          test "$result" = uninstalled
       - name: Prepare disposable browser account
         shell: bash
         run: |

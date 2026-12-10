@@ -60,10 +60,14 @@ class TestWahyTeacher(TransactionCase):
                     with self.assertRaises(AccessError), self.env.cr.savepoint():
                         record.unlink()
                 else:
-                    with self.assertRaises(AccessError), self.env.cr.savepoint():
-                        scoped.search([])
-                    with self.assertRaises(AccessError), self.env.cr.savepoint():
-                        scoped.browse(sample.id).read(["name"])
+                    if "wahy.session" in self.env and role in ("sales", "coordination"):
+                        self.assertIn(sample.id, scoped.search([("id", "=", sample.id)]).ids)
+                        self.assertEqual(scoped.browse(sample.id).read(["name"])[0]["name"], sample.name)
+                    else:
+                        with self.assertRaises(AccessError), self.env.cr.savepoint():
+                            scoped.search([])
+                        with self.assertRaises(AccessError), self.env.cr.savepoint():
+                            scoped.browse(sample.id).read(["name"])
                     with self.assertRaises(AccessError), self.env.cr.savepoint():
                         scoped.create({"name": "Unauthorized"})
                     with self.assertRaises(AccessError), self.env.cr.savepoint():

@@ -11,7 +11,7 @@
                 <div class="wahy-launcher-grid">
                     <t t-foreach="this.entries" t-as="entry" t-key="entry.id">
                         <button class="wahy-launcher-tile" type="button" t-on-click="() => this.open(entry)" t-att-data-menu-xmlid="entry.xmlid">
-                            <i class="fa fa-users" aria-hidden="true"/>
+                            <i t-att-class="'fa ' + entry.icon" aria-hidden="true"/>
                             <span t-out="entry.name"/>
                         </button>
                     </t>
