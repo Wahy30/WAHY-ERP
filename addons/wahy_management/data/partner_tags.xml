@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
     <record id="partner_tag_family" model="res.partner.category">
-        <field name="name">Wahy Family</field>
+        <field name="name">Guardian</field>
         <field name="color">10</field>
     </record>
     <record id="partner_tag_student" model="res.partner.category">
-        <field name="name">Wahy Student</field>
+        <field name="name">Student</field>
         <field name="color">4</field>
     </record>
     <record id="partner_tag_teacher" model="res.partner.category">
-        <field name="name">Wahy Teacher</field>
+        <field name="name">Teacher</field>
         <field name="color">2</field>
     </record>
     <record id="partner_tag_staff" model="res.partner.category">
-        <field name="name">Wahy Staff</field>
+        <field name="name">Staff</field>
         <field name="color">7</field>
     </record>
 </odoo>

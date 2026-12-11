@@ -1841,10 +1841,10 @@ msgstr "هذا المعلم له حصص أو سجلات. أرشفه بدلًا �
 
 #. module: wahy_management
 #: model:res.partner.category,name:wahy_management.partner_tag_family
-msgid "Wahy Family"
-msgstr "أسرة وحي"
+msgid "Guardian"
+msgstr "ولي أمر"
 
 #. module: wahy_management
 #: model:res.partner.category,name:wahy_management.partner_tag_staff
-msgid "Wahy Staff"
-msgstr "فريق وحي"
+msgid "Staff"
+msgstr "موظف"
