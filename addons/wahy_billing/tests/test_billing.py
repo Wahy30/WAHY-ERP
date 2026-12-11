@@ -77,6 +77,13 @@ class TestFamilyBilling(AccountTestInvoicingCommon):
         self.assertEqual(invoice.invoice_line_ids.wahy_subscription_id, first | second)
         self.assertEqual(invoice.invoice_line_ids.mapped("quantity"), [1, 1])
         self.assertIn("Synthetic student A", " ".join(invoice.invoice_line_ids.mapped("name")))
+        actor_invoice = invoice.with_user(self.biller)
+        self.assertEqual(actor_invoice.wahy_subscription_count, 2)
+        action = actor_invoice.action_open_wahy_subscriptions()
+        self.assertEqual(set(action["domain"][0][2]), set((first | second).ids))
+        for line in actor_invoice.invoice_line_ids:
+            self.assertTrue(line.wahy_subscription_can_open)
+            self.assertEqual(line.action_open_wahy_subscription()["res_id"], line.wahy_subscription_id.id)
         self.assertEqual(self._draft(second, "2026-12-25"), invoice)
         self.assertEqual(len(invoice.invoice_line_ids), 2)
         self.assertNotEqual(self._draft(first, "2027-01-01"), invoice)
@@ -88,6 +95,37 @@ class TestFamilyBilling(AccountTestInvoicingCommon):
         self.assertEqual(self._draft(second), invoice)
         self.assertEqual(invoice.amount_untaxed, 188)
         self.assertEqual(len(invoice.invoice_line_ids), 2)
+
+    def test_accounting_without_academy_access_cannot_open_subscription(self):
+        subscription = self._subscription("Synthetic private subscription")
+        invoice = self._draft(subscription)
+        accountant = new_test_user(
+            self.env, login="wahy_billing_accounting_only", groups="account.group_account_invoice",
+        )
+        restricted = invoice.with_user(accountant)
+        self.assertEqual(restricted.wahy_subscription_count, 0)
+        line = restricted.invoice_line_ids
+        self.assertFalse(line.wahy_subscription_can_open)
+        with self.assertRaises(AccessError):
+            restricted.action_open_wahy_subscriptions()
+        with self.assertRaises(AccessError):
+            line.action_open_wahy_subscription()
+
+    def test_package_and_product_names_follow_language(self):
+        from odoo.addons.wahy_billing.packages import translate_monthly_packages
+
+        self.env["res.lang"]._activate_lang("ar_001")
+        translate_monthly_packages(self.env(su=True))
+        for package in self.env["wahy.billing.package"].search([]):
+            minutes = package.duration_minutes
+            classes = package.lessons_per_month
+            for lang, name in [
+                ("en_US", f"Monthly Package – {minutes} minutes – {classes} classes"),
+                ("ar_001", f"باقة شهرية – {minutes} دقيقة – {classes} حصة"),
+            ]:
+                localized = package.with_context(lang=lang)
+                self.assertEqual(localized.name, name)
+                self.assertEqual(localized.product_id.name, name)
 
     def test_requires_accounting_permission_and_consistent_package(self):
         subscription = self._subscription("Synthetic wrong schedule", lessons_per_week=2)

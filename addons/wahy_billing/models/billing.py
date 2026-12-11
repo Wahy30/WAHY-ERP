@@ -41,12 +41,14 @@ class Subscription(models.Model):
             raise UserError(self.env._("The package currency must match the billing company's sales-price currency."))
         if self.duration_minutes != str(package.duration_minutes) or self.lessons_per_week != package.lessons_per_week:
             raise UserError(self.env._("A subscription's duration or weekly schedule differs from its selected package."))
+        invoice_language = self.customer_partner_id.lang or self.env.lang
+        package_name = package.with_context(lang=invoice_language).name
         return {
             "product_id": package.product_id.id,
             "quantity": 1,
             "price_unit": package.product_id.with_company(self.env.company).list_price,
             "name": self.env._("%(student)s — %(package)s — %(month)s",
-                               student=self.child_id.name, package=package.name, month=month.strftime("%Y-%m")),
+                               student=self.child_id.name, package=package_name, month=month.strftime("%Y-%m")),
             "wahy_subscription_id": self.id,
             "wahy_billing_month": month,
         }
