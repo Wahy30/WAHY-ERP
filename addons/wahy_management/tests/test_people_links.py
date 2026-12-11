@@ -24,6 +24,11 @@ class TestPeopleLinks(TransactionCase):
         self.assertGreater(family.partner_id.customer_rank, 0)
         student = self.env["wahy.child"].create({"name": "Link Kid", "family_id": family.id})
         self.assertEqual(student.contact_id.parent_id, family.partner_id)
+        other = self.env["wahy.family"].create({"name": "Other Family"})
+        card = student.contact_id
+        student.family_id = other
+        self.assertEqual(student.contact_id, card)
+        self.assertEqual(card.parent_id, other.partner_id)
 
     def test_staff_user_gets_employee_and_link_step_is_repeatable(self):
         plain = self.env["res.users"].create({"name": "No Role", "login": "no_role_link"})
@@ -48,3 +53,13 @@ class TestPeopleLinks(TransactionCase):
         self.assertTrue(employee)
         self.assertEqual(teachers.employee_id, employee)
         self.assertEqual(len(user.employee_ids), 1)
+
+    def test_duplicate_phone_is_rejected_and_history_is_protected(self):
+        from odoo.exceptions import UserError, ValidationError
+        self.env["wahy.family"].create({"name": "Phone One", "phone": "+20 100 555 1234"})
+        with self.assertRaises(ValidationError), self.env.cr.savepoint():
+            self.env["wahy.family"].create({"name": "Phone Two", "phone": "01005551234"})
+        family = self.env["wahy.family"].create({"name": "With Kid"})
+        self.env["wahy.child"].create({"name": "Kid", "family_id": family.id})
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            family.unlink()

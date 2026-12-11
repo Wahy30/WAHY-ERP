@@ -13,6 +13,24 @@ from odoo import api, fields, models
 STAFF_GROUP = "wahy_core.group_wahy_staff"
 
 
+ROLE_GROUPS = ["owner", "management", "accountant", "coordination", "sales", "marketing", "teacher"]
+
+
+def _role_title(env, user=None, role=None):
+    """The academy role's own (translated) name, used as the employee's job title."""
+    for name in ([role] if role else ROLE_GROUPS):
+        group = env.ref("wahy_core.group_wahy_" + name, raise_if_not_found=False)
+        if group and (role or user.has_group(group.get_external_id()[group.id])):
+            return group.with_context(lang=(user.lang if user else None) or env.lang).name
+    return False
+
+
+def _tag(partners, xmlid):
+    tag = partners.env.ref("wahy_management." + xmlid, raise_if_not_found=False)
+    if tag:
+        partners.sudo().filtered(lambda p: tag not in p.category_id).write({"category_id": [(4, tag.id)]})
+
+
 def _digits(value):
     digits = re.sub(r"\D", "", value or "")
     return digits[-9:] if len(digits) >= 7 else ""
@@ -83,15 +101,20 @@ class WahyTeacher(models.Model):
                         "mobile_phone": teacher.phone or False,
                         "user_id": user.id if user else False,
                         "company_id": self.env.company.id,
+                        "job_title": _role_title(self.env, role="teacher"),
                         **({"image_1920": teacher.image_1920} if teacher.image_1920 else {}),
                     })
                 if employee:
                     teacher.employee_id = employee
+            if employee and not employee.job_title:
+                employee.job_title = _role_title(self.env, role="teacher")
             if employee and teacher.user_id and not employee.user_id and not teacher.user_id.employee_ids:
                 employee.user_id = teacher.user_id
             contact = employee.work_contact_id or teacher.user_id.partner_id
             if contact and teacher.partner_id != contact:
                 teacher.partner_id = contact
+            if contact:
+                _tag(contact, "partner_tag_teacher")
 
     def _wahy_sync_people(self, vals):
         for teacher in self.sudo():
@@ -136,6 +159,7 @@ class WahyFamily(models.Model):
         partners = self.sudo().partner_id
         if "customer_rank" in partners._fields:
             partners.filtered(lambda p: not p.customer_rank)._increase_rank("customer_rank")
+        _tag(partners, "partner_tag_family")
 
 
 class WahyChild(models.Model):
@@ -153,6 +177,8 @@ class WahyChild(models.Model):
 
     def write(self, vals):
         result = super().write(vals)
+        if not self.env.context.get("wahy_skip_people_links") and "family_id" in vals:
+            self._wahy_link_people()
         if not self.env.context.get("wahy_skip_people_links") and "name" in vals:
             for student in self.sudo():
                 if student.contact_id and student.contact_id != student.family_id.partner_id:
@@ -167,16 +193,23 @@ class WahyChild(models.Model):
             if student.is_self_paying:
                 if student.contact_id != family_contact:
                     student.contact_id = family_contact
+                _tag(family_contact, "partner_tag_student")
                 continue
             if student.contact_id and student.contact_id.parent_id == family_contact:
+                _tag(student.contact_id, "partner_tag_student")
+                continue
+            if student.contact_id and student.contact_id != family_contact and not student.contact_id.user_ids:
+                # The student's family was changed before any lesson: move its card with it.
+                student.contact_id.parent_id = family_contact
+                _tag(student.contact_id, "partner_tag_student")
                 continue
             existing = _unique(Partner.search([
                 ("parent_id", "=", family_contact.id), ("name", "=ilike", student.name.strip()),
             ], limit=2))
             student.contact_id = existing or Partner.create({
                 "name": student.name, "parent_id": family_contact.id, "type": "other",
-                "comment": False,
             })
+            _tag(student.contact_id, "partner_tag_student")
 
 
 class ResUsers(models.Model):
@@ -206,9 +239,11 @@ class ResUsers(models.Model):
         for user in self.sudo():
             if user.share or not user.active or user._is_superuser() or not user.has_group(STAFF_GROUP):
                 continue
+            _tag(user.partner_id, "partner_tag_staff")
             existing = user.with_context(active_test=False).employee_ids
             if existing:
                 existing.filtered(lambda e: not e.active)[:1].write({"active": True})
+                existing.filtered(lambda e: not e.job_title).write({"job_title": _role_title(self.env, user)})
                 continue
             taken = set(self.env["hr.employee"].sudo().with_context(active_test=False).search(
                 [("user_id", "!=", False)]).ids)
@@ -217,9 +252,11 @@ class ResUsers(models.Model):
             if employee:
                 employee.user_id = user
             else:
+                title = _role_title(self.env, user)
                 self.env["hr.employee"].sudo().create({
                     "name": user.name, "user_id": user.id,
                     "company_id": user.company_id.id or self.env.company.id,
+                    "job_title": title,
                 })
 
 

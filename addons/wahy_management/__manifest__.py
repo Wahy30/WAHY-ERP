@@ -9,6 +9,7 @@
     "data": [
         "security/ir.access.csv",
         "data/config.xml",
+        "data/partner_tags.xml",
         "data/cron.xml",
         "views/adjustment.xml",
         "views/payroll.xml",

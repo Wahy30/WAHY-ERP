@@ -1781,3 +1781,70 @@ msgstr "أكاديمية وحي"
 #: model:ir.model,name:wahy_management.model_wahy_family
 msgid "Wahy Customer"
 msgstr "عميل وحي"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/integrity.py:0
+msgid ""
+"%(label)s %(value)s is already used by %(name)s. Open that record instead of"
+" creating a second one."
+msgstr ""
+"%(label)s %(value)s مستخدم بالفعل في %(name)s. افتح السجل الموجود بدلًا من "
+"إنشاء سجل ثانٍ."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/integrity.py:0
+msgid "The email"
+msgstr "البريد الإلكتروني"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/integrity.py:0
+msgid "The phone"
+msgstr "رقم الهاتف"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/integrity.py:0
+msgid "This family has students. Archive it instead of deleting it."
+msgstr "هذه الأسرة لها طلاب. أرشفها بدلًا من حذفها."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/integrity.py:0
+msgid ""
+"This student has subscriptions or lessons. Archive the student instead of "
+"deleting."
+msgstr "هذا الطالب له اشتراكات أو حصص. أرشفه بدلًا من حذفه."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/integrity.py:0
+msgid "This subscription has invoices. Stop it instead of deleting it."
+msgstr "هذا الاشتراك له فواتير. أوقفه بدلًا من حذفه."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/integrity.py:0
+msgid ""
+"This subscription has recorded lessons. Stop it instead of deleting it."
+msgstr "هذا الاشتراك له حصص مسجلة. أوقفه بدلًا من حذفه."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/integrity.py:0
+msgid ""
+"This teacher has lessons or records. Archive the teacher instead of "
+"deleting."
+msgstr "هذا المعلم له حصص أو سجلات. أرشفه بدلًا من حذفه."
+
+#. module: wahy_management
+#: model:res.partner.category,name:wahy_management.partner_tag_family
+msgid "Wahy Family"
+msgstr "أسرة وحي"
+
+#. module: wahy_management
+#: model:res.partner.category,name:wahy_management.partner_tag_staff
+msgid "Wahy Staff"
+msgstr "فريق وحي"
