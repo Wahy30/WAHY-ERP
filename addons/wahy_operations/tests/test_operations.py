@@ -69,6 +69,21 @@ class TestWahyOperations(TransactionCase):
         with self.assertRaises(ValidationError):
             own_families.dashboard_snapshot("2026-01-12", "2026-01-05")
 
+    def test_lesson_start_preview_handles_different_days_and_dst(self):
+        self.subscription.timezone = "America/New_York"
+        self.teacher.timezone = "Africa/Cairo"
+        coordinator = self._user_for_role("coordination")
+        lesson = self.session.with_user(coordinator).with_context(lang="en_US", tz="Asia/Kathmandu").new({
+            **self.lesson_values,
+            "starts_at": "2027-01-03 22:00:00",
+        })
+        self.assertEqual(lesson.family_start_preview, "Sunday, 3 Jan 2027, 17:00 · America/New_York")
+        self.assertEqual(lesson.teacher_start_preview, "Monday, 4 Jan 2027, 00:00 · Africa/Cairo")
+
+        lesson.starts_at = fields.Datetime.to_datetime("2027-03-21 21:00:00")
+        self.assertEqual(lesson.family_start_preview, "Sunday, 21 Mar 2027, 17:00 · America/New_York")
+        self.assertEqual(lesson.teacher_start_preview, "Sunday, 21 Mar 2027, 23:00 · Africa/Cairo")
+
     def test_schedule_blocks_teacher_and_student_conflicts(self):
         self.session.create(self.lesson_values)
         self.session.create(self.trial_values)

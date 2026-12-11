@@ -5,7 +5,7 @@ import pytz
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tools import SQL
+from odoo.tools import SQL, format_datetime
 
 from .sales import CUSTOMER_GROUPS
 
@@ -305,6 +305,8 @@ class WahySession(models.Model):
     teacher_id = fields.Many2one("wahy.teacher", required=True, ondelete="restrict", index=True)
     teacher_user_id = fields.Many2one(related="teacher_id.user_id", store=True, index=True, groups=False)
     starts_at = fields.Datetime(required=True, index=True, tracking=True)
+    family_start_preview = fields.Char(string="Family time", compute="_compute_start_preview")
+    teacher_start_preview = fields.Char(string="Teacher time", compute="_compute_start_preview")
     ends_at = fields.Datetime(compute="_compute_ends_at", store=True, precompute=True)
     duration_minutes = fields.Integer(required=True, default=30, tracking=True)
     state = fields.Selection(SESSION_STATES, required=True, default="scheduled", tracking=True)
@@ -346,6 +348,19 @@ class WahySession(models.Model):
     def _compute_ends_at(self):
         for session in self:
             session.ends_at = session.starts_at and session.starts_at + timedelta(minutes=session.duration_minutes)
+
+    @api.depends("starts_at", "subscription_id.timezone", "teacher_id.timezone")
+    @api.depends_context("lang")
+    def _compute_start_preview(self):
+        for session in self:
+            for field, timezone in (
+                ("family_start_preview", session.subscription_id.timezone),
+                ("teacher_start_preview", session.teacher_id.timezone),
+            ):
+                session[field] = (
+                    f"{format_datetime(self.env, session.starts_at, tz=timezone, dt_format='EEEE, d MMM y, HH:mm')} · {timezone}"
+                    if session.starts_at and timezone else False
+                )
 
     def action_mark_held(self):
         return self._mark_own_attendance("held", "attended")

@@ -173,6 +173,11 @@
                         <field name="join_url" widget="url"/>
                         <field name="notes"/>
                     </group>
+                    <group string="Start Time Preview" invisible="kind != 'lesson' or not starts_at"
+                           groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination">
+                        <field name="family_start_preview" placeholder="Set the subscription time zone"/>
+                        <field name="teacher_start_preview" placeholder="Set the teacher time zone"/>
+                    </group>
                 </sheet>
                 <chatter/>
             </form>
