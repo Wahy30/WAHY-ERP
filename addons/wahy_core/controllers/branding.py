@@ -28,8 +28,12 @@ class WahyIcons(http.Controller):
     def icon(self, size):
         if size not in (180, 192, 512):
             return request.not_found()
-        with file_open("wahy_core/static/img/wahy-logo.png", "rb") as source:
-            logo = Image.open(source).convert("RGBA")
+        company = request.env.company.sudo()
+        if company.logo and not company.uses_default_logo:
+            logo = Image.open(company.logo.open()).convert("RGBA")
+        else:
+            with file_open("wahy_core/static/img/wahy-logo.png", "rb") as source:
+                logo = Image.open(source).convert("RGBA")
         logo.thumbnail((int(size * .82), int(size * .82)), Image.Resampling.LANCZOS)
         canvas = Image.new("RGBA", (size, size), "#004335")
         canvas.alpha_composite(logo, ((size - logo.width) // 2, (size - logo.height) // 2))

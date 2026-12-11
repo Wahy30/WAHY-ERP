@@ -1,4 +1,5 @@
-import { Component, onWillStart, proxy, useProps } from "@odoo/owl";
+import { Component, onWillStart, proxy, useProps, usePlugin } from "@odoo/owl";
+import { ORM } from "@web/core/orm_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
@@ -16,16 +17,35 @@ const sectionMenus = new Map([
     ["wahy_operations.menu_settings", { icon: "settings", hint: _t("Preferences and rules") }],
 ]);
 
+const FALLBACK_LOGO = "/wahy_core/static/img/wahy-logo.png";
+
 export class WahyLauncher extends Component {
     static template = "wahy_core.Launcher";
     props = useProps();
-    state = proxy({ insights: null });
+    state = proxy({ insights: null, logoUrl: FALLBACK_LOGO });
 
     setup() {
         this.menu = useService("menu");
         this.actionService = useService("action");
         this.userName = user.name;
-        onWillStart(() => this.loadInsights());
+        this.orm = usePlugin(ORM);
+        onWillStart(() => Promise.all([this.loadLogo(), this.loadInsights()]));
+    }
+
+    /** Show the current company's logo from Settings > Companies; Wahy's own logo if none is set. */
+    async loadLogo() {
+        const company = user.activeCompany;
+        if (!company) {
+            return;
+        }
+        try {
+            const [record] = await this.orm.read("res.company", [company.id], ["uses_default_logo", "write_date"]);
+            if (record && !record.uses_default_logo) {
+                this.state.logoUrl = `/web/image/res.company/${company.id}/logo?unique=${encodeURIComponent(record.write_date)}`;
+            }
+        } catch {
+            // Keep the Wahy logo.
+        }
     }
 
     /** Extended by Wahy modules that provide live numbers. */

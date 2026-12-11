@@ -5,7 +5,7 @@
             <header class="wahy-hero">
                 <div class="wahy-hero-pattern" aria-hidden="true"/>
                 <div class="wahy-hero-inner">
-                    <img class="wahy-hero-logo" src="/wahy_core/static/img/wahy-logo.png" alt="Wahy Academy"/>
+                    <img class="wahy-hero-logo" t-att-src="this.state.logoUrl" alt="Wahy Academy"/>
                     <div class="wahy-hero-text">
                         <p class="wahy-hero-eyebrow">Wahy Academy</p>
                         <h1><t t-out="this.greeting"/>, <t t-out="this.userName"/></h1>
