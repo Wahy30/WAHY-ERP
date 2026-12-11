@@ -1,0 +1,98 @@
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import new_test_user, tagged
+
+from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+
+
+@tagged("post_install", "-at_install")
+class TestFamilyBilling(AccountTestInvoicingCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company = cls.env.company
+        cls.company.currency_id = cls.env.ref("base.USD")
+        cls.family = cls.env["wahy.family"].create({"name": "Synthetic billing family"})
+        cls.teacher = cls.env["wahy.teacher"].create({"name": "Synthetic billing teacher"})
+        cls.biller = new_test_user(
+            cls.env, login="wahy_test_biller",
+            groups="wahy_core.group_wahy_owner,account.group_account_invoice",
+        )
+
+    def _subscription(self, name, package_key="30_12", family=None, **changes):
+        family = family or self.family
+        package = self.env.ref("wahy_billing.package_" + package_key)
+        student = self.env["wahy.child"].create({"name": name, "family_id": family.id})
+        package.product_id.write({
+            "taxes_id": [],
+            "property_account_income_id": self.company_data["default_account_revenue"].id,
+        })
+        return self.env["wahy.subscription"].create({
+            "name": name,
+            "child_id": student.id,
+            "teacher_id": self.teacher.id,
+            "start_date": "2026-01-01",
+            "duration_minutes": str(package.duration_minutes),
+            "lessons_per_week": package.lessons_per_week,
+            "billing_package_id": package.id,
+            "billing_company_id": self.company.id,
+            **changes,
+        })
+
+    def _draft(self, subscription, month="2026-12-11"):
+        wizard = self.env["wahy.family.invoice.wizard"].with_user(self.biller).create({
+            "subscription_id": subscription.id,
+            "billing_month": month,
+        })
+        return self.env["account.move"].browse(wizard.action_create_draft()["res_id"])
+
+    def test_seeded_catalog_matches_price_sheet(self):
+        packages = self.env["wahy.billing.package"].search([])
+        expected = {
+            30: [32, 48, 64, 70],
+            45: [48, 72, 84, 105],
+            60: [64, 84, 112, 140],
+        }
+        self.assertEqual(len(packages), 12)
+        for package in packages:
+            self.assertEqual(package.price, expected[package.duration_minutes][package.lessons_per_week - 2])
+            self.assertEqual(package.lessons_per_month, 4 * package.lessons_per_week)
+            self.assertEqual(package.product_id.type, "service")
+            self.assertEqual(package.currency_id.name, "USD")
+
+    def test_consolidation_and_month_deduplication(self):
+        first = self._subscription("Synthetic student A")
+        second = self._subscription("Synthetic student B", "45_16")
+        other = self.env["wahy.family"].create({"name": "Second synthetic family"})
+        self._subscription("Unrelated student", family=other)
+        self._subscription("Future student", start_date="2027-01-01")
+        self._subscription("Paused student", state="paused", pause_return_date="2027-01-01")
+        archived = self._subscription("Archived student")
+        archived.child_id.active = False
+        invoice = self._draft(first)
+        self.assertEqual(invoice.state, "draft")
+        self.assertEqual(invoice.partner_id, self.family.partner_id)
+        self.assertEqual(invoice.currency_id.name, "USD")
+        self.assertEqual(invoice.amount_untaxed, 132)
+        self.assertEqual(invoice.invoice_line_ids.wahy_subscription_id, first | second)
+        self.assertEqual(invoice.invoice_line_ids.mapped("quantity"), [1, 1])
+        self.assertIn("Synthetic student A", " ".join(invoice.invoice_line_ids.mapped("name")))
+        self.assertEqual(self._draft(second, "2026-12-25"), invoice)
+        self.assertEqual(len(invoice.invoice_line_ids), 2)
+        self.assertNotEqual(self._draft(first, "2027-01-01"), invoice)
+
+    def test_late_sibling_added_to_existing_draft(self):
+        first = self._subscription("Synthetic first registration")
+        invoice = self._draft(first)
+        second = self._subscription("Synthetic later registration", "60_20")
+        self.assertEqual(self._draft(second), invoice)
+        self.assertEqual(invoice.amount_untaxed, 188)
+        self.assertEqual(len(invoice.invoice_line_ids), 2)
+
+    def test_requires_accounting_permission_and_consistent_package(self):
+        subscription = self._subscription("Synthetic wrong schedule", lessons_per_week=2)
+        owner = new_test_user(self.env, login="wahy_billing_no_account", groups="wahy_core.group_wahy_owner")
+        with self.assertRaises(AccessError):
+            subscription.with_user(owner).action_open_family_invoice_wizard()
+        with self.assertRaisesRegex(UserError, "differs from its selected package"):
+            self._draft(subscription)

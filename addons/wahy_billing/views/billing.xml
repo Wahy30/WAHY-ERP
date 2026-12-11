@@ -1,0 +1,33 @@
+<odoo>
+    <record id="subscription_form_billing" model="ir.ui.view">
+        <field name="name">wahy.subscription.form.billing</field>
+        <field name="model">wahy.subscription</field>
+        <field name="inherit_id" ref="wahy_operations.view_subscription_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header" position="inside">
+                <button name="action_open_family_invoice_wizard" type="object" string="Prepare Family Invoice"
+                        groups="account.group_account_invoice" invisible="not billing_package_id"/>
+            </xpath>
+            <field name="duration_minutes" position="before">
+                <field name="billing_package_id" options="{'no_create': True}"/>
+                <field name="billing_company_id" invisible="not billing_package_id" required="billing_package_id"/>
+            </field>
+        </field>
+    </record>
+    <record id="family_invoice_wizard_form" model="ir.ui.view">
+        <field name="name">wahy.family.invoice.wizard.form</field>
+        <field name="model">wahy.family.invoice.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Prepare Family Invoice">
+                <group>
+                    <field name="subscription_id"/>
+                    <field name="billing_month"/>
+                </group>
+                <footer>
+                    <button name="action_create_draft" type="object" string="Prepare Draft Invoice" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
