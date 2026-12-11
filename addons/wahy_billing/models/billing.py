@@ -10,6 +10,46 @@ class Subscription(models.Model):
         "res.company", string="Billing company", ondelete="restrict", default=lambda self: self.env.company,
     )
 
+    billing_invoice_line_ids = fields.One2many(
+        "account.move.line", "wahy_subscription_id", string="Billing invoice lines",
+        groups="account.group_account_readonly,account.group_account_invoice",
+    )
+    billing_invoice_count = fields.Integer(compute="_compute_billing_invoice_count")
+
+    def _visible_billing_invoices(self):
+        invoices = self.env["account.move"]
+        lines = self.env["account.move.line"]
+        if not invoices.has_access("read") or not lines.has_access("read"):
+            return {}
+        lines = lines.search([
+            ("wahy_subscription_id", "in", self.ids),
+            ("move_id.move_type", "in", ("out_invoice", "out_refund")),
+        ])
+        visible = lines.move_id._filtered_access("read")
+        return {
+            subscription.id: subscription_lines.move_id & visible
+            for subscription, subscription_lines in lines.grouped("wahy_subscription_id").items()
+        }
+
+    @api.depends("billing_invoice_line_ids.move_id", "billing_invoice_line_ids.move_id.move_type")
+    @api.depends_context("uid", "company")
+    def _compute_billing_invoice_count(self):
+        by_subscription = self._visible_billing_invoices()
+        for subscription in self:
+            subscription.billing_invoice_count = len(by_subscription.get(subscription.id, ()))
+
+    def action_open_billing_invoices(self):
+        self.ensure_one()
+        self.check_access("read")
+        invoices = self._visible_billing_invoices().get(self.id)
+        if not invoices:
+            raise AccessError(self.env._("There are no linked invoices you can open."))
+        action = self.env["ir.actions.actions"]._for_xml_id("account.action_move_out_invoice_type")
+        action["domain"] = [("id", "in", invoices.ids)]
+        if len(invoices) == 1:
+            action.update(views=[(False, "form")], res_id=invoices.id)
+        return action
+
     @api.onchange("billing_package_id")
     def _onchange_billing_package(self):
         if self.billing_package_id:

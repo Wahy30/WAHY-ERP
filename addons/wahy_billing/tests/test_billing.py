@@ -86,7 +86,27 @@ class TestFamilyBilling(AccountTestInvoicingCommon):
             self.assertEqual(line.action_open_wahy_subscription()["res_id"], line.wahy_subscription_id.id)
         self.assertEqual(self._draft(second, "2026-12-25"), invoice)
         self.assertEqual(len(invoice.invoice_line_ids), 2)
-        self.assertNotEqual(self._draft(first, "2027-01-01"), invoice)
+        actor_subscriptions = (first | second).with_user(self.biller)
+        for subscription in actor_subscriptions:
+            self.assertEqual(subscription.billing_invoice_count, 1)
+            self.assertEqual(subscription.action_open_billing_invoices()["res_id"], invoice.id)
+
+        next_invoice = self._draft(first, "2027-01-01")
+        self.assertNotEqual(next_invoice, invoice)
+        for subscription in actor_subscriptions:
+            self.assertEqual(subscription.billing_invoice_count, 2)
+            action = subscription.action_open_billing_invoices()
+            self.assertFalse(action["res_id"])
+            self.assertEqual(action["views"][0][1], "list")
+            self.assertEqual(set(action["domain"][0][2]), set((invoice | next_invoice).ids))
+
+        academy_only = new_test_user(
+            self.env, login="wahy_billing_academy_only", groups="wahy_core.group_wahy_owner",
+        )
+        restricted = first.with_user(academy_only)
+        self.assertEqual(restricted.billing_invoice_count, 0)
+        with self.assertRaises(AccessError):
+            restricted.action_open_billing_invoices()
 
     def test_late_sibling_added_to_existing_draft(self):
         first = self._subscription("Synthetic first registration")
