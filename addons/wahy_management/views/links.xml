@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Teacher -->
+    <record id="view_teacher_form_links" model="ir.ui.view">
+        <field name="name">wahy.teacher.form.links</field>
+        <field name="model">wahy.teacher</field>
+        <field name="inherit_id" ref="wahy_operations.view_teacher_operations"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_subscriptions" type="object" class="oe_stat_button" icon="group">
+                    <field name="active_subscription_count" widget="statinfo" string="Students"/>
+                </button>
+                <button name="action_open_lessons" type="object" class="oe_stat_button" icon="calendar_today">
+                    <field name="upcoming_lesson_count" widget="statinfo" string="Upcoming"/>
+                </button>
+                <button name="action_open_progress" type="object" class="oe_stat_button" icon="book">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="progress_count"/></span>
+                        <span class="o_stat_text">Reports</span>
+                    </div>
+                </button>
+                <button name="action_open_kpi" type="object" class="oe_stat_button" icon="show_chart"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination,wahy_core.group_wahy_accountant">
+                    <div class="o_stat_info"><span class="o_stat_text">KPIs</span></div>
+                </button>
+                <button name="action_open_adjustments" type="object" class="oe_stat_button" icon="balance"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_accountant">
+                    <field name="adjustment_count" widget="statinfo" string="Adjustments"/>
+                </button>
+                <button name="action_open_payroll" type="object" class="oe_stat_button" icon="payments"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_accountant">
+                    <div class="o_stat_info"><span class="o_stat_text">Payroll</span></div>
+                </button>
+            </div>
+            <div name="title" position="before">
+                <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+            </div>
+            <group name="account" position="inside">
+                <field name="partner_id" invisible="not partner_id"/>
+                <field name="phone" widget="phone"/>
+                <field name="email" widget="email"/>
+                <field name="hire_date"/>
+            </group>
+            <group name="main" position="after">
+                <group name="pay" string="Pay"
+                       groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_accountant">
+                    <group>
+                        <field name="pay_basis" widget="radio"/>
+                        <field name="hourly_rate" invisible="pay_basis == 'monthly'"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="month_net_adjustment"/>
+                    </group>
+                    <group groups="hr.group_hr_user">
+                        <label for="employee_id"/>
+                        <div class="o_row">
+                            <field name="employee_id" options="{'no_create': True}"/>
+                            <button name="action_create_employee" type="object" string="Create Employee" class="btn-link"
+                                    invisible="employee_id or not id" icon="add"/>
+                        </div>
+                        <field name="employee_wage" invisible="not employee_id"/>
+                    </group>
+                </group>
+            </group>
+            <notebook name="notebook" position="inside">
+                <page string="About" name="about">
+                    <field name="bio" placeholder="Qualifications, ijazah, teaching style"/>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="view_teacher_kanban" model="ir.ui.view">
+        <field name="name">wahy.teacher.kanban</field>
+        <field name="model">wahy.teacher</field>
+        <field name="arch" type="xml">
+            <kanban class="o_wahy_teacher_kanban" sample="1">
+                <field name="id"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image_128" widget="image" options="{'img_class': 'object-fit-cover rounded-circle'}" alt="Teacher"/>
+                        </aside>
+                        <main class="ms-2">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <field name="subject_ids" widget="many2many_tags"/>
+                            <div class="d-flex gap-3 mt-2 text-muted small">
+                                <span><i class="oi me-1" data-icon="group" title="Students"/><field name="active_subscription_count"/></span>
+                                <span><i class="oi me-1" data-icon="calendar_today" title="Upcoming lessons"/><field name="upcoming_lesson_count"/></span>
+                                <span t-if="record.draft_report_count.raw_value" class="text-warning"><i class="oi me-1" data-icon="edit" title="Reports to finish"/><field name="draft_report_count"/></span>
+                            </div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="wahy_teachers.action_wahy_teacher" model="ir.actions.act_window">
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+    <!-- Subscription -->
+    <record id="view_subscription_form_links" model="ir.ui.view">
+        <field name="name">wahy.subscription.form.links</field>
+        <field name="model">wahy.subscription</field>
+        <field name="inherit_id" ref="wahy_operations.view_subscription_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button name="action_book_makeup" type="object" string="Book Make-up" invisible="credit_balance &lt;= 0 or state != 'active'"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
+                <button name="action_pause" type="object" string="Schedule Pause" invisible="state != 'active'"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
+                <button name="action_stop" type="object" string="Schedule Stop" invisible="state == 'stopped'"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
+            </header>
+            <div name="button_box" position="inside">
+                <button name="action_open_lessons" type="object" class="oe_stat_button" icon="calendar_today">
+                    <field name="lesson_count" widget="statinfo" string="Lessons"/>
+                </button>
+                <button name="action_open_balance_lessons" type="object" class="oe_stat_button" icon="swap_horiz">
+                    <field name="credit_balance" widget="statinfo" string="Balance"/>
+                </button>
+                <button name="action_open_progress" type="object" class="oe_stat_button" icon="book">
+                    <field name="progress_count" widget="statinfo" string="Reports"/>
+                </button>
+                <button name="action_open_scheduled_actions" type="object" class="oe_stat_button" icon="calendar_clock"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination">
+                    <field name="scheduled_action_count" widget="statinfo" string="Planned"/>
+                </button>
+                <button name="action_open_adjustments" type="object" class="oe_stat_button" icon="balance"
+                        invisible="not adjustment_count"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_accountant">
+                    <field name="adjustment_count" widget="statinfo" string="Adjustments"/>
+                </button>
+            </div>
+            <page name="slots" position="after">
+                <page string="Balance and Attendance" name="balance">
+                    <div class="o_wahy_stat_row">
+                        <div class="o_wahy_stat"><span>Held</span><field name="held_count"/></div>
+                        <div class="o_wahy_stat"><span>Student Absences</span><field name="student_absent_count"/></div>
+                        <div class="o_wahy_stat"><span>Cancelled</span><field name="cancelled_count"/></div>
+                        <div class="o_wahy_stat"><span>Added to Balance</span><field name="credited_count"/></div>
+                        <div class="o_wahy_stat"><span>Make-ups Used</span><field name="makeup_count"/></div>
+                        <div class="o_wahy_stat o_wahy_stat_main"><span>Lesson Balance</span><field name="credit_balance"/></div>
+                    </div>
+                    <group>
+                        <group string="This Month">
+                            <field name="month_quota" invisible="not month_quota"/>
+                            <field name="month_used"/>
+                            <field name="month_remaining" invisible="not month_quota"/>
+                            <field name="next_lesson_at"/>
+                        </group>
+                        <group string="This Month's Payment" groups="account.group_account_readonly,account.group_account_invoice">
+                            <field name="current_invoice_id"/>
+                            <field name="current_payment_state" widget="badge" invisible="not current_invoice_id"
+                                   decoration-success="current_payment_state in ('paid', 'in_payment')" decoration-danger="current_payment_state == 'not_paid'"/>
+                        </group>
+                    </group>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="view_subscription_list_links" model="ir.ui.view">
+        <field name="name">wahy.subscription.list.links</field>
+        <field name="model">wahy.subscription</field>
+        <field name="inherit_id" ref="wahy_operations.view_subscription_list"/>
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="credit_balance" optional="show" decoration-danger="credit_balance &gt; 0"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_subscription_kanban" model="ir.ui.view">
+        <field name="name">wahy.subscription.kanban</field>
+        <field name="model">wahy.subscription</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="false" group_create="false" sample="1">
+                <field name="color"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <field name="state" widget="badge"/>
+                        </div>
+                        <div class="text-muted"><i class="oi me-1" data-icon="school" title="Student"/><field name="child_id"/></div>
+                        <div class="text-muted"><i class="oi me-1" data-icon="person" title="Teacher"/><field name="teacher_id"/></div>
+                        <footer class="mt-2 small">
+                            <span><i class="oi me-1" data-icon="schedule" title="Next lesson"/><field name="next_lesson_at"/></span>
+                            <span t-if="record.credit_balance.raw_value &gt; 0" class="ms-auto badge text-bg-warning">
+                                <field name="credit_balance"/> <span>owed</span>
+                            </span>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="wahy_operations.action_subscription" model="ir.actions.act_window">
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_filter_active': 1}</field>
+    </record>
+
+    <!-- Session -->
+    <record id="view_session_form_links" model="ir.ui.view">
+        <field name="name">wahy.session.form.links</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_month_invoice" type="object" class="oe_stat_button" icon="receipt_long"
+                        invisible="not invoice_id" groups="account.group_account_readonly,account.group_account_invoice">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Invoice</span>
+                        <span class="o_stat_value"><field name="invoice_payment_state"/></span>
+                    </div>
+                </button>
+                <button name="action_open_adjustments" type="object" class="oe_stat_button" icon="balance"
+                        invisible="not adjustment_ids"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_accountant">
+                    <div class="o_stat_info"><span class="o_stat_text">Adjustment</span></div>
+                    <field name="adjustment_ids" invisible="1"/>
+                </button>
+                <field name="invoice_id" invisible="1" groups="account.group_account_readonly,account.group_account_invoice"/>
+            </div>
+            <group name="who" position="inside">
+                <field name="is_makeup" invisible="kind != 'lesson'" widget="boolean_toggle"/>
+            </group>
+            <group name="when" position="inside">
+                <field name="teacher_late_minutes" invisible="kind != 'lesson' or state != 'held'"
+                       groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
+            </group>
+            <group name="change" position="after">
+                <group name="balance" string="Student Balance" invisible="kind != 'lesson' or state not in ('cancelled', 'teacher_absent', 'student_absent', 'rescheduled')">
+                    <group>
+                        <field name="credit_state" widget="badge" decoration-success="credit_state == 'credited'" decoration-muted="credit_state in ('not_credited', 'replaced')"/>
+                        <field name="credit_decision" widget="radio"
+                               groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
+                    </group>
+                    <group>
+                        <field name="cancelled_at" invisible="not cancelled_at"/>
+                        <field name="notice_hours" invisible="not cancelled_at or notice_hours &lt;= 0" widget="float_time"/>
+                    </group>
+                </group>
+            </group>
+        </field>
+    </record>
+
+    <record id="view_session_list_links" model="ir.ui.view">
+        <field name="name">wahy.session.list.links</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_list"/>
+        <field name="arch" type="xml">
+            <field name="state" position="after">
+                <field name="credit_state" optional="show" widget="badge" invisible="credit_state == 'none'"
+                       decoration-success="credit_state == 'credited'"/>
+                <field name="is_makeup" optional="hide" widget="boolean_icon"/>
+                <field name="teacher_late_minutes" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_session_search_links" model="ir.ui.view">
+        <field name="name">wahy.session.search.links</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_search"/>
+        <field name="arch" type="xml">
+            <filter name="filter_cancelled" position="after">
+                <filter name="filter_credited" string="Added to Balance" domain="[('credit_state', '=', 'credited')]"/>
+                <filter name="filter_makeup" string="Make-up Lessons" domain="[('is_makeup', '=', True)]"/>
+                <filter name="filter_late" string="Teacher Late" domain="[('teacher_late_minutes', '&gt;', 0)]"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="view_session_calendar_links" model="ir.ui.view">
+        <field name="name">wahy.session.calendar.links</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_calendar"/>
+        <field name="arch" type="xml">
+            <field name="teacher_id" position="attributes">
+                <attribute name="avatar_field">image_128</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Student -->
+    <record id="view_child_form_links" model="ir.ui.view">
+        <field name="name">wahy.child.form.links</field>
+        <field name="model">wahy.child</field>
+        <field name="inherit_id" ref="wahy_operations.view_child_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_subscriptions" type="object" class="oe_stat_button" icon="assignment">
+                    <field name="subscription_count" widget="statinfo" string="Subscriptions"/>
+                </button>
+                <button name="action_open_lessons" type="object" class="oe_stat_button" icon="calendar_today">
+                    <field name="lesson_count" widget="statinfo" string="Lessons"/>
+                </button>
+                <button name="action_open_progress" type="object" class="oe_stat_button" icon="book">
+                    <field name="progress_count" widget="statinfo" string="Reports"/>
+                </button>
+                <button name="action_open_subscriptions" type="object" class="oe_stat_button" icon="swap_horiz">
+                    <field name="credit_balance" widget="statinfo" string="Balance"/>
+                </button>
+            </div>
+            <group name="details" position="inside">
+                <field name="active_teacher_ids" widget="many2many_tags"/>
+                <field name="contact_id" invisible="not contact_id or is_self_paying"/>
+            </group>
+        </field>
+    </record>
+
+    <!-- Customer -->
+    <record id="view_family_form_links" model="ir.ui.view">
+        <field name="name">wahy.family.form.links</field>
+        <field name="model">wahy.family</field>
+        <field name="inherit_id" ref="wahy_operations.view_family_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_students" type="object" class="oe_stat_button" icon="school">
+                    <field name="student_count" widget="statinfo" string="Students"/>
+                </button>
+                <button name="action_open_subscriptions" type="object" class="oe_stat_button" icon="assignment">
+                    <field name="active_subscription_count" widget="statinfo" string="Active Plans"/>
+                </button>
+                <button name="action_open_lessons" type="object" class="oe_stat_button" icon="calendar_today">
+                    <field name="lesson_count" widget="statinfo" string="Lessons"/>
+                </button>
+                <button name="action_open_invoices" type="object" class="oe_stat_button" icon="receipt_long"
+                        groups="account.group_account_readonly,account.group_account_invoice">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="amount_due" widget="monetary"/></span>
+                        <span class="o_stat_text">Due • <field name="invoice_count"/> Invoices</span>
+                    </div>
+                    <field name="company_currency_id" invisible="1"/>
+                </button>
+                <button name="action_open_followups" type="object" class="oe_stat_button" icon="checklist">
+                    <field name="followup_count" widget="statinfo" string="Open Tasks"/>
+                </button>
+                <button name="action_open_conversations" type="object" class="oe_stat_button" icon="chat_bubble"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales">
+                    <field name="conversation_count" widget="statinfo" string="Conversations"/>
+                </button>
+            </div>
+        </field>
+    </record>
+
+    <!-- Progress report -->
+    <record id="view_progress_form_links" model="ir.ui.view">
+        <field name="name">wahy.progress.form.links</field>
+        <field name="model">wahy.progress</field>
+        <field name="inherit_id" ref="wahy_operations.view_progress_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_month_lessons" type="object" class="oe_stat_button" icon="event_available">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="month_held_count"/> / <field name="month_lesson_count"/></span>
+                        <span class="o_stat_text">Attended</span>
+                    </div>
+                </button>
+            </div>
+        </field>
+    </record>
+
+    <!-- Invoice -->
+    <record id="view_move_form_wahy_lessons" model="ir.ui.view">
+        <field name="name">account.move.form.wahy.lessons</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_wahy_lessons" type="object" class="oe_stat_button" icon="calendar_today"
+                        invisible="not wahy_lesson_count">
+                    <field name="wahy_lesson_count" widget="statinfo" string="Lessons"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

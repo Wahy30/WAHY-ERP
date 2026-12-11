@@ -1355,3 +1355,441 @@ msgstr "المواعيد الأسبوعية"
 #: model:ir.model.fields.selection,name:wahy_operations.selection__wahy_conversation__channel__whatsapp
 msgid "WhatsApp"
 msgstr "واتساب"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_followup_form
+msgid "About"
+msgstr "نبذة"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "An archived student cannot be booked for a future session."
+msgstr "لا يمكن حجز حصة قادمة لطالب مؤرشف."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "An archived teacher cannot be booked for a future session."
+msgstr "لا يمكن حجز حصة قادمة لمعلم مؤرشف."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_family_form
+msgid "Anything the team should know about this family"
+msgstr "أي شيء يجب أن يعرفه الفريق عن هذه الأسرة"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_search
+msgid "Attendance Not Recorded"
+msgstr "حضور لم يُسجَّل"
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_availability_valid_hours
+msgid "Availability must start and end within the same day."
+msgstr "يجب أن يبدأ التوافر وينتهي في نفس اليوم."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_search
+msgid "Cancelled or Absent"
+msgstr "ملغاة أو غياب"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "Change Details"
+msgstr "تفاصيل التغيير"
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_session_valid_session
+msgid "Check the session type, status, duration and subscription."
+msgstr "راجع نوع الحصة وحالتها ومدتها والاشتراك."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_subscription_slot_valid_hour
+msgid "Choose a start time within the day."
+msgstr "اختر وقت بداية داخل اليوم."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_family_form
+msgid "Customer or parent name"
+msgstr "اسم العميل أو ولي الأمر"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_search
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Delivery and Revisions"
+msgstr "الإرسال والمراجعات"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_child_form
+msgid "Details"
+msgstr "التفاصيل"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_followup_form
+msgid "Details of what needs to be done"
+msgstr "تفاصيل المطلوب تنفيذه"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__family_start_preview
+msgid "Family time"
+msgstr "توقيت الأسرة"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Goals for next month"
+msgstr "أهداف الشهر القادم"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "How did the student do this month?"
+msgstr "كيف كان أداء الطالب هذا الشهر؟"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_child_form
+msgid "Learning level, goals, anything the teacher should know"
+msgstr "المستوى والأهداف وأي شيء يجب أن يعرفه المعلم"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_family_form
+msgid "Leave empty to create a new contact"
+msgstr "اتركه فارغًا لإنشاء جهة اتصال جديدة"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "Lesson title"
+msgstr "عنوان الحصة"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "Link a replacement session of the same type for the same student."
+msgstr "اربط حصة بديلة من نفس النوع لنفس الطالب."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_teacher_operations
+msgid "Login used by the teacher"
+msgstr "حساب دخول المعلم"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "Meeting link"
+msgstr "رابط الحصة"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Memorization"
+msgstr "الحفظ"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_conversation_form
+msgid "Message text"
+msgstr "نص الرسالة"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_subscription_form
+msgid "Pause or Stop"
+msgstr "الإيقاف"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_teacher_operations
+msgid "Quran, Arabic..."
+msgstr "القرآن، العربية..."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Replaced"
+msgstr "مستبدل"
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_progress_correction__report_id
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Report"
+msgstr "التقرير"
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_followup_scope_target
+msgid "Select a family or teacher matching the task scope."
+msgstr "اختر أسرة أو معلمًا حسب نطاق المهمة."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "Select the student on the subscription."
+msgstr "اختر الطالب المسجل في الاشتراك."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "Select who changed the lesson."
+msgstr "حدّد من عدّل موعد الحصة."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_subscription_valid_frequency
+msgid "Set one to seven lessons per week."
+msgstr "حدّد من حصة إلى سبع حصص أسبوعيًا."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Set the academy's sender email in Odoo before sending reports."
+msgstr "حدّد بريد الأكاديمية المرسِل في أودو قبل إرسال التقارير."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "Set the subscription time zone"
+msgstr "حدّد المنطقة الزمنية للاشتراك"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "Set the teacher time zone"
+msgstr "حدّد المنطقة الزمنية للمعلم"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "Start Time Preview"
+msgstr "معاينة وقت البداية"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Start a new report to use a different subscription."
+msgstr "ابدأ تقريرًا جديدًا لاستخدام اشتراك مختلف."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/sales.py:0
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_subscription_form
+msgid "Student"
+msgstr "الطالب"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_child_form
+msgid "Student's name"
+msgstr "اسم الطالب"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_conversation_form
+msgid "Subject of the conversation"
+msgstr "موضوع المحادثة"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Teacher access is derived from the linked teacher."
+msgstr "صلاحية المعلم تُحدَّد من المعلم المرتبط."
+
+#. module: wahy_operations
+#: model:ir.model.fields,field_description:wahy_operations.field_wahy_session__teacher_start_preview
+msgid "Teacher time"
+msgstr "توقيت المعلم"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "Teacher's Report"
+msgstr "تقرير المعلم"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Teachers can edit only the content of their own draft reports."
+msgstr "يستطيع المعلم تعديل محتوى مسودات تقاريره فقط."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_subscription_form
+msgid "Teaching"
+msgstr "التدريس"
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_subscription_valid_dates
+msgid "The end date precedes the start date."
+msgstr "تاريخ النهاية قبل تاريخ البداية."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "The session type cannot change after booking."
+msgstr "لا يمكن تغيير نوع الحصة بعد الحجز."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid ""
+"The student cannot change after lessons or progress reports are recorded."
+msgstr "لا يمكن تغيير الطالب بعد تسجيل حصص أو تقارير."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_session_unique_subscription_start
+msgid "The subscription already has a lesson starting at this time."
+msgstr "الاشتراك لديه حصة تبدأ في هذا الوقت بالفعل."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid ""
+"The subscription has stopped. Open its existing progress reports instead."
+msgstr "الاشتراك متوقف. افتح تقاريره الموجودة بدلًا من ذلك."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "This booking exceeds the teacher's weekly limit (%(limit)s minutes)."
+msgstr "هذا الحجز يتجاوز الحد الأسبوعي للمعلم (%(limit)s دقيقة)."
+
+#. module: wahy_operations
+#: model:ir.model.constraint,message:wahy_operations.constraint_wahy_subscription_slot_unique_slot
+msgid "This weekly slot already exists."
+msgstr "هذا الموعد الأسبوعي موجود بالفعل."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_search
+msgid "To Approve"
+msgstr "بانتظار الاعتماد"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_search
+msgid "Today"
+msgstr "اليوم"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_search
+msgid "Upcoming"
+msgstr "القادمة"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Use the report workflow to set its status and revision."
+msgstr "استخدم خطوات التقرير لتغيير حالته ونسخته."
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_broadcast
+msgid "Wahy Broadcast Draft"
+msgstr "مسودة رسالة جماعية"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_conversation
+msgid "Wahy Conversation"
+msgstr "محادثة"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_followup
+msgid "Wahy Follow-up Task"
+msgstr "مهمة متابعة"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_session
+msgid "Wahy Lesson or Trial"
+msgstr "حصة أو تجربة"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_progress
+msgid "Wahy Progress Report"
+msgstr "تقرير التقدم"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_progress_correction
+msgid "Wahy Progress Report Correction"
+msgstr "تصحيح تقرير التقدم"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_child
+msgid "Wahy Student"
+msgstr "طالب"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_subject
+msgid "Wahy Subject"
+msgstr "مادة"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_subscription
+msgid "Wahy Subscription"
+msgstr "اشتراك"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_teacher
+msgid "Wahy Teacher"
+msgstr "معلم"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_availability
+msgid "Wahy Teacher Availability"
+msgstr "توافر المعلم"
+
+#. module: wahy_operations
+#: model:ir.model,name:wahy_operations.model_wahy_subscription_slot
+msgid "Wahy Weekly Subscription Slot"
+msgstr "موعد أسبوعي للاشتراك"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/progress.py:0
+msgid "Wait for the pending email before correcting this report."
+msgstr "انتظر إرسال البريد المعلق قبل تصحيح التقرير."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid ""
+"What happened in the lesson, homework, anything the next teacher should know"
+msgstr "ما حدث في الحصة والواجب وأي شيء يجب أن يعرفه المعلم التالي"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "What should the family help with at home?"
+msgstr "بماذا تساعد الأسرة في البيت؟"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "When"
+msgstr "الموعد"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_session_form
+msgid "Who"
+msgstr "الأطراف"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_followup_form
+msgid "Who and When"
+msgstr "المسؤول والموعد"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_subscription_form
+msgid "Why did the student stop?"
+msgstr "لماذا توقف الطالب؟"
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "You can prepare reports only for your own subscriptions."
+msgstr "يمكنك تجهيز التقارير لاشتراكاتك فقط."
+
+#. module: wahy_operations
+#. odoo-python
+#: code:addons/wahy_operations/models/education.py:0
+msgid "You can record attendance only for your own sessions."
+msgstr "يمكنك تسجيل الحضور لحصصك فقط."
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "e.g. Al-Mulk 1"
+msgstr "مثال: الملك 1"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_progress_form
+msgid "e.g. Al-Mulk 30"
+msgstr "مثال: الملك 30"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_followup_form
+msgid "e.g. Call the family about next month's schedule"
+msgstr "مثال: الاتصال بالأسرة بخصوص جدول الشهر القادم"
+
+#. module: wahy_operations
+#: model_terms:ir.ui.view,arch_db:wahy_operations.view_subscription_form
+msgid "e.g. Yusuf • Quran memorization"
+msgstr "مثال: يوسف • حفظ القرآن"

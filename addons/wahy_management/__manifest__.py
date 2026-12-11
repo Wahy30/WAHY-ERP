@@ -1,0 +1,30 @@
+{
+    "name": "Wahy Academy Management",
+    "summary": "Linked student balances, teacher adjustments, payroll, KPIs and scheduled actions",
+    "version": "20.0.1.0.0",
+    "author": "Wahy",
+    "category": "Education",
+    "depends": ["wahy_billing", "hr"],
+    "post_init_hook": "post_init_hook",
+    "data": [
+        "security/ir.access.csv",
+        "data/config.xml",
+        "data/cron.xml",
+        "views/adjustment.xml",
+        "views/payroll.xml",
+        "views/kpi.xml",
+        "views/scheduled_action.xml",
+        "views/links.xml",
+        "views/settings.xml",
+        "wizard/adjustment_batch.xml",
+        "views/menus.xml",
+    ],
+    "assets": {
+        "web.assets_backend": [
+            "wahy_management/static/src/scss/management.scss",
+            "wahy_management/static/src/home/home.js",
+        ],
+    },
+    "license": "Other proprietary",
+    "installable": True,
+}

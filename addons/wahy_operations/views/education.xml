@@ -41,14 +41,16 @@
         <field name="model">wahy.teacher</field>
         <field name="inherit_id" ref="wahy_teachers.view_wahy_teacher_form"/>
         <field name="arch" type="xml">
-            <field name="active" position="after">
-                <field name="user_id"/>
-                <field name="gender"/>
-                <field name="subject_ids" widget="many2many_tags"/>
+            <field name="max_weekly_minutes" position="before">
+                <field name="subject_ids" widget="many2many_tags" options="{'color_field': 'id', 'no_create': True}" placeholder="Quran, Arabic..."/>
+                <field name="gender" widget="radio" options="{'horizontal': true}"/>
                 <field name="timezone"/>
             </field>
-            <sheet position="inside">
-                <group string="Weekly Availability">
+            <field name="active" position="before">
+                <field name="user_id" options="{'no_create': True}" placeholder="Login used by the teacher"/>
+            </field>
+            <notebook name="notebook" position="inside">
+                <page string="Weekly Availability" name="availability">
                     <field name="availability_ids" nolabel="1">
                         <list editable="bottom">
                             <field name="weekday"/>
@@ -56,8 +58,8 @@
                             <field name="end_hour" widget="float_time"/>
                         </list>
                     </field>
-                </group>
-            </sheet>
+                </page>
+            </notebook>
         </field>
     </record>
 
@@ -65,13 +67,16 @@
         <field name="name">wahy.subscription.subscription.list</field>
         <field name="model">wahy.subscription</field>
         <field name="arch" type="xml">
-            <list>
+            <list sample="1" decoration-muted="state == 'stopped'" decoration-warning="state == 'paused'">
                 <field name="name"/>
                 <field name="child_id"/>
                 <field name="teacher_id"/>
+                <field name="subject_id" optional="show"/>
+                <field name="duration_minutes" optional="show"/>
+                <field name="lessons_per_week" optional="show"/>
                 <field name="start_date"/>
-                <field name="end_date"/>
-                <field name="state"/>
+                <field name="end_date" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-warning="state == 'paused'" decoration-muted="state == 'stopped'"/>
             </list>
         </field>
     </record>
@@ -82,35 +87,65 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_generate_lessons" groups="!wahy_core.group_wahy_teacher,base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination" type="object" string="Generate Next 14 Days" invisible="state != 'active' or not slot_ids"/>
+                    <button name="action_generate_lessons" groups="!wahy_core.group_wahy_teacher,base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination" type="object" string="Generate Next 14 Days" class="btn-primary" invisible="state != 'active' or not slot_ids"/>
                     <button name="action_open_monthly_progress" type="object" string="Prepare This Month's Progress Report" invisible="state == 'stopped'"/>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
                 </header>
                 <sheet>
-                    <group>
-                        <field name="name"/>
-                        <field name="legacy_ref"/>
-                        <field name="child_id"/>
-                        <field name="family_id"/>
-                        <field name="customer_partner_id"/>
-                        <field name="teacher_id"/>
-                        <field name="subject_id"/>
-                        <field name="start_date"/>
-                        <field name="end_date"/>
-                        <field name="duration_minutes"/>
-                        <field name="lessons_per_week"/>
-                        <field name="timezone"/>
-                        <field name="state"/>
-                        <field name="pause_return_date"/>
-                        <field name="stop_reason"/>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Paused" bg_color="text-bg-warning" invisible="state != 'paused'"/>
+                    <widget name="web_ribbon" title="Stopped" bg_color="text-bg-danger" invisible="state != 'stopped'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Yusuf • Quran memorization"/></h1>
+                    </div>
+                    <group name="people">
+                        <group name="student" string="Student">
+                            <field name="child_id" options="{'no_create': True}"/>
+                            <field name="family_id"/>
+                            <field name="customer_partner_id"/>
+                        </group>
+                        <group name="teaching" string="Teaching">
+                            <field name="teacher_id" options="{'no_create': True}"/>
+                            <field name="subject_id" options="{'no_create': True}"/>
+                        </group>
                     </group>
-                    <group string="Weekly Slots">
-                        <field name="slot_ids" nolabel="1">
-                            <list editable="bottom">
-                                <field name="weekday"/>
-                                <field name="start_hour" widget="float_time"/>
-                            </list>
-                        </field>
+                    <group name="plan">
+                        <group name="schedule" string="Schedule">
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="timezone"/>
+                        </group>
+                        <group name="lessons" string="Lessons">
+                            <field name="duration_minutes" widget="radio" options="{'horizontal': true}"/>
+                            <field name="lessons_per_week"/>
+                        </group>
                     </group>
+                    <notebook name="notebook">
+                        <page string="Weekly Slots" name="slots">
+                            <field name="slot_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="weekday"/>
+                                    <field name="start_hour" widget="float_time"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Pause or Stop" name="status">
+                            <group>
+                                <group>
+                                    <field name="pause_return_date" required="state == 'paused'"/>
+                                </group>
+                                <group>
+                                    <field name="stop_reason" required="state == 'stopped'" placeholder="Why did the student stop?"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Other" name="other">
+                            <group>
+                                <field name="legacy_ref"/>
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
                 <chatter/>
             </form>
@@ -127,7 +162,14 @@
                 <field name="teacher_id"/>
                 <field name="family_id"/>
                 <field name="legacy_ref"/>
-                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="filter_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="filter_paused" string="Paused" domain="[('state', '=', 'paused')]"/>
+                <filter name="filter_stopped" string="Stopped" domain="[('state', '=', 'stopped')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                    <filter name="group_subject" string="Subject" context="{'group_by': 'subject_id'}"/>
+                </group>
             </search>
         </field>
     </record>
@@ -136,13 +178,14 @@
         <field name="name">wahy.session.session.list</field>
         <field name="model">wahy.session</field>
         <field name="arch" type="xml">
-            <list>
-                <field name="name"/>
+            <list sample="1" decoration-muted="state in ('cancelled', 'rescheduled')" decoration-danger="state in ('teacher_absent', 'no_show')" decoration-warning="state == 'student_absent'">
                 <field name="starts_at"/>
+                <field name="name"/>
                 <field name="child_id"/>
                 <field name="teacher_id"/>
-                <field name="duration_minutes"/>
-                <field name="state"/>
+                <field name="duration_minutes" optional="show"/>
+                <field name="kind" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state in ('scheduled', 'booked')" decoration-success="state in ('held', 'attended')" decoration-warning="state == 'student_absent'" decoration-danger="state in ('teacher_absent', 'no_show')"/>
             </list>
         </field>
     </record>
@@ -153,31 +196,53 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_mark_held" type="object" string="Mark Attended" groups="wahy_core.group_wahy_teacher" invisible="state not in ('scheduled', 'booked')"/>
+                    <button name="action_mark_held" type="object" string="Mark Attended" class="btn-primary" groups="wahy_core.group_wahy_teacher" invisible="state not in ('scheduled', 'booked')"/>
                     <button name="action_mark_student_absent" type="object" string="Mark Student Absent" groups="wahy_core.group_wahy_teacher" invisible="state not in ('scheduled', 'booked')"/>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}" statusbar_visible="scheduled,held" invisible="kind != 'lesson'"/>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}" statusbar_visible="booked,attended" invisible="kind != 'trial'"/>
                 </header>
                 <sheet>
-                    <group>
-                        <field name="name"/>
-                        <field name="kind" readonly="1"/>
-                        <field name="legacy_ref"/>
-                        <field name="subscription_id" invisible="kind == 'trial'"/>
-                        <field name="child_id"/>
-                        <field name="teacher_id"/>
-                        <field name="starts_at"/>
-                        <field name="duration_minutes"/>
-                        <field name="ends_at"/>
-                        <field name="state"/>
-                        <field name="changed_by"/>
-                        <field name="replacement_id"/>
-                        <field name="join_url" widget="url"/>
-                        <field name="notes"/>
+                    <div class="oe_button_box" name="button_box"/>
+                    <div class="oe_title">
+                        <field name="kind" readonly="1" widget="badge"/>
+                        <h1><field name="name" placeholder="Lesson title"/></h1>
+                    </div>
+                    <group name="main">
+                        <group name="when" string="When">
+                            <field name="starts_at"/>
+                            <field name="duration_minutes"/>
+                            <field name="ends_at"/>
+                            <field name="join_url" widget="url" placeholder="Meeting link"/>
+                        </group>
+                        <group name="who" string="Who">
+                            <field name="subscription_id" invisible="kind == 'trial'" required="kind == 'lesson'" options="{'no_create': True}"/>
+                            <field name="child_id" options="{'no_create': True}"/>
+                            <field name="teacher_id" options="{'no_create': True}"/>
+                        </group>
                     </group>
-                    <group string="Start Time Preview" invisible="kind != 'lesson' or not starts_at"
+                    <group name="change" string="Change Details" invisible="state not in ('cancelled', 'rescheduled')">
+                        <group>
+                            <field name="changed_by" required="kind == 'lesson' and state in ('cancelled', 'rescheduled')"/>
+                        </group>
+                        <group>
+                            <field name="replacement_id" required="state == 'rescheduled'" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <group string="Start Time Preview" name="preview" invisible="kind != 'lesson' or not starts_at"
                            groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination">
                         <field name="family_start_preview" placeholder="Set the subscription time zone"/>
                         <field name="teacher_start_preview" placeholder="Set the teacher time zone"/>
                     </group>
+                    <notebook name="notebook">
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="What happened in the lesson, homework, anything the next teacher should know"/>
+                        </page>
+                        <page string="Other" name="other">
+                            <group>
+                                <field name="legacy_ref"/>
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
                 <chatter/>
             </form>
@@ -194,8 +259,17 @@
                 <field name="family_id"/>
                 <field name="teacher_id"/>
                 <field name="subscription_id"/>
-                <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
-                <filter name="group_month" string="Month" context="{'group_by': 'starts_at:month'}"/>
+                <filter name="filter_today" string="Today" domain="[('starts_at', '&gt;=', 'today'), ('starts_at', '&lt;', 'today +1d')]"/>
+                <filter name="filter_upcoming" string="Upcoming" domain="[('starts_at', '&gt;=', 'now'), ('state', 'in', ('scheduled', 'booked'))]"/>
+                <filter name="filter_to_mark" string="Attendance Not Recorded" domain="[('starts_at', '&lt;', 'now'), ('state', 'in', ('scheduled', 'booked'))]"/>
+                <separator/>
+                <filter name="filter_cancelled" string="Cancelled or Absent" domain="[('state', 'in', ('cancelled', 'teacher_absent', 'student_absent', 'no_show'))]"/>
+                <filter name="filter_month" string="Date" date="starts_at"/>
+                <group>
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'starts_at:month'}"/>
+                </group>
             </search>
         </field>
     </record>
@@ -204,9 +278,9 @@
         <field name="name">wahy.session.session.calendar</field>
         <field name="model">wahy.session</field>
         <field name="arch" type="xml">
-            <calendar string="Academy Schedule" date_start="starts_at" date_stop="ends_at" color="teacher_id" quick_create="false">
+            <calendar string="Academy Schedule" date_start="starts_at" date_stop="ends_at" color="teacher_id" quick_create="false" mode="week" event_open_popup="true">
                 <field name="name"/>
-                <field name="teacher_id"/>
+                <field name="teacher_id" filters="1"/>
                 <field name="child_id"/>
                 <field name="state"/>
             </calendar>
@@ -217,13 +291,14 @@
         <field name="name">wahy.progress.progress.list</field>
         <field name="model">wahy.progress</field>
         <field name="arch" type="xml">
-            <list>
+            <list sample="1" decoration-info="state == 'draft'">
+                <field name="month" widget="date" options="{'format': 'MMMM yyyy'}"/>
                 <field name="name"/>
-                <field name="month"/>
                 <field name="child_id"/>
                 <field name="teacher_id"/>
                 <field name="rating"/>
-                <field name="state"/>
+                <field name="delivery_state" optional="show" widget="badge"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'approved'"/>
             </list>
         </field>
     </record>
@@ -234,31 +309,54 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_approve" type="object" string="Approve" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination" invisible="state != 'draft' or not current"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination" invisible="state != 'draft' or not current"/>
                     <button name="action_queue_email" type="object" string="Queue Family Email" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination" invisible="state != 'approved' or not current or delivery_state in ('queued', 'sent')" confirm="Send this approved report to the family email?"/>
                     <button name="action_open_correction" type="object" string="Correct Report" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination" invisible="state != 'approved' or not current or delivery_state == 'queued'"/>
                     <field name="state" widget="statusbar" readonly="1"/>
                 </header>
                 <sheet>
-                    <group>
-                        <field name="name" readonly="state != 'draft' or not current"/>
-                        <field name="subscription_id" readonly="id"/>
-                        <field name="child_id"/>
-                        <field name="teacher_id"/>
-                        <field name="month" readonly="state != 'draft' or not current"/>
-                        <field name="rating" readonly="state != 'draft' or not current"/>
-                        <field name="memorized_from" readonly="state != 'draft' or not current"/>
-                        <field name="memorized_to" readonly="state != 'draft' or not current"/>
-                        <field name="surah_completed" readonly="state != 'draft' or not current"/>
-                        <field name="teacher_notes" readonly="state != 'draft' or not current"/>
-                        <field name="support_points" readonly="state != 'draft' or not current"/>
-                        <field name="next_month_plan" readonly="state != 'draft' or not current"/>
-                        <field name="delivery_state"/>
-                        <field name="current" readonly="1"/>
-                        <field name="version" readonly="1"/>
-                        <field name="supersedes_id" readonly="1" invisible="not supersedes_id"/>
-                        <field name="correction_reason" readonly="1" invisible="not correction_reason"/>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Replaced" bg_color="text-bg-secondary" invisible="current"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="state != 'draft' or not current"/></h1>
+                    </div>
+                    <group name="main">
+                        <group name="report" string="Report">
+                            <field name="subscription_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="child_id"/>
+                            <field name="teacher_id"/>
+                            <field name="month" readonly="state != 'draft' or not current"/>
+                        </group>
+                        <group name="memorization" string="Memorization">
+                            <field name="rating" readonly="state != 'draft' or not current"/>
+                            <field name="memorized_from" readonly="state != 'draft' or not current" placeholder="e.g. Al-Mulk 1"/>
+                            <field name="memorized_to" readonly="state != 'draft' or not current" placeholder="e.g. Al-Mulk 30"/>
+                            <field name="surah_completed" readonly="state != 'draft' or not current" widget="boolean_toggle"/>
+                        </group>
                     </group>
+                    <notebook name="notebook">
+                        <page string="Teacher's Report" name="content">
+                            <group>
+                                <field name="teacher_notes" readonly="state != 'draft' or not current" placeholder="How did the student do this month?"/>
+                                <field name="support_points" readonly="state != 'draft' or not current" placeholder="What should the family help with at home?"/>
+                                <field name="next_month_plan" readonly="state != 'draft' or not current" placeholder="Goals for next month"/>
+                            </group>
+                        </page>
+                        <page string="Delivery and Revisions" name="delivery">
+                            <group>
+                                <group>
+                                    <field name="delivery_state"/>
+                                    <field name="current" readonly="1"/>
+                                    <field name="version" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="supersedes_id" readonly="1" invisible="not supersedes_id"/>
+                                    <field name="correction_reason" readonly="1" invisible="not correction_reason"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
                 <chatter/>
             </form>
@@ -274,6 +372,13 @@
                 <field name="child_id"/>
                 <field name="teacher_id"/>
                 <field name="subscription_id"/>
+                <filter name="filter_draft" string="To Approve" domain="[('state', '=', 'draft'), ('current', '=', True)]"/>
+                <filter name="filter_approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="filter_month" string="Month" date="month"/>
+                <group>
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'month:month'}"/>
+                </group>
             </search>
         </field>
     </record>

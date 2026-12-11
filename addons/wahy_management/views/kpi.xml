@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_kpi_list" model="ir.ui.view">
+        <field name="name">wahy.teacher.kpi.list</field>
+        <field name="model">wahy.teacher.kpi</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" default_order="month desc, score desc"
+                  decoration-success="score &gt;= 90" decoration-warning="score &lt; 75 and score &gt;= 60" decoration-danger="score &lt; 60">
+                <field name="month" widget="date" options="{'format': 'MMMM yyyy'}"/>
+                <field name="teacher_id"/>
+                <field name="score" widget="progressbar"/>
+                <field name="planned" sum="Total"/>
+                <field name="held" sum="Total"/>
+                <field name="student_absent" optional="show" sum="Total"/>
+                <field name="teacher_absent" sum="Total"/>
+                <field name="cancelled_by_teacher" optional="show" sum="Total"/>
+                <field name="late_count" sum="Total"/>
+                <field name="late_minutes" optional="hide" sum="Total"/>
+                <field name="reports_due" optional="show"/>
+                <field name="reports_submitted" optional="show"/>
+                <field name="reports_approved" optional="hide"/>
+                <field name="avg_rating" optional="show"/>
+                <field name="delivery_rate" optional="hide"/>
+                <field name="punctuality_rate" optional="hide"/>
+                <field name="report_rate" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_kpi_graph" model="ir.ui.view">
+        <field name="name">wahy.teacher.kpi.graph</field>
+        <field name="model">wahy.teacher.kpi</field>
+        <field name="arch" type="xml">
+            <graph string="Teacher KPIs" type="bar" order="desc">
+                <field name="teacher_id"/>
+                <field name="score" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_kpi_pivot" model="ir.ui.view">
+        <field name="name">wahy.teacher.kpi.pivot</field>
+        <field name="model">wahy.teacher.kpi</field>
+        <field name="arch" type="xml">
+            <pivot string="Teacher KPIs">
+                <field name="teacher_id" type="row"/>
+                <field name="month" type="col" interval="month"/>
+                <field name="score" type="measure"/>
+                <field name="held" type="measure"/>
+                <field name="late_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_kpi_search" model="ir.ui.view">
+        <field name="name">wahy.teacher.kpi.search</field>
+        <field name="model">wahy.teacher.kpi</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="teacher_id"/>
+                <filter name="filter_month" string="Month" date="month" default_period="month"/>
+                <filter name="filter_attention" string="Needs Attention" domain="[('score', '&lt;', 75)]"/>
+                <group>
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'month:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_kpi" model="ir.actions.act_window">
+        <field name="name">Teacher KPIs</field>
+        <field name="res_model">wahy.teacher.kpi</field>
+        <field name="view_mode">list,graph,pivot</field>
+        <field name="search_view_id" ref="view_kpi_search"/>
+        <field name="context">{'search_default_filter_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No lessons in this period yet</p>
+            <p>The score combines lesson delivery (50%), punctual starts (25%) and monthly reports (25%).</p>
+        </field>
+    </record>
+</odoo>

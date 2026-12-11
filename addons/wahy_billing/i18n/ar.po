@@ -1,0 +1,235 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid "%(student)s — %(package)s — %(month)s"
+msgstr "%(student)s — %(package)s — %(month)s"
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid "A family subscription uses an unavailable package."
+msgstr "أحد اشتراكات الأسرة يستخدم باقة غير متاحة."
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid ""
+"A package invoice for this month was cancelled. Review or reset that invoice"
+" before billing again."
+msgstr ""
+"تم إلغاء فاتورة باقة لهذا الشهر. راجع تلك الفاتورة أو أعدها لمسودة قبل "
+"الفوترة مرة أخرى."
+
+#. module: wahy_billing
+#: model:ir.model.constraint,message:wahy_billing.constraint_wahy_billing_package_unique_product
+msgid "A service product can belong to only one package."
+msgstr "منتج الخدمة يتبع باقة واحدة فقط."
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid "A subscription was already billed with different accounting details."
+msgstr "تمت فوترة اشتراك بالفعل ببيانات محاسبية مختلفة."
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid ""
+"A subscription's duration or weekly schedule differs from its selected "
+"package."
+msgstr "مدة الاشتراك أو جدوله الأسبوعي لا يطابق الباقة المختارة."
+
+#. module: wahy_billing
+#: model:ir.model.constraint,message:wahy_billing.constraint_account_move_line_unique_wahy_month
+msgid "An academy subscription can be billed only once for a given month."
+msgstr "يُفوتر اشتراك الأكاديمية مرة واحدة فقط في الشهر."
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid ""
+"Another invoice is being prepared for this customer. Try again shortly."
+msgstr "يتم تجهيز فاتورة أخرى لهذا العميل الآن. حاول مرة أخرى بعد قليل."
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid "Assign a package and a paying contact for the current billing company."
+msgstr "حدّد الباقة وجهة الدفع لشركة الفوترة الحالية."
+
+#. module: wahy_billing
+#: model:ir.model.fields,field_description:wahy_billing.field_wahy_subscription__billing_invoice_count
+msgid "Billing Invoice Count"
+msgstr "عدد الفواتير"
+
+#. module: wahy_billing
+#: model:ir.model.fields,field_description:wahy_billing.field_wahy_subscription__billing_package_id
+msgid "Billing Package"
+msgstr "الباقة"
+
+#. module: wahy_billing
+#: model:ir.model.fields,field_description:wahy_billing.field_wahy_subscription__billing_company_id
+msgid "Billing company"
+msgstr "شركة الفوترة"
+
+#. module: wahy_billing
+#: model:ir.model.fields,field_description:wahy_billing.field_wahy_subscription__billing_invoice_line_ids
+msgid "Billing invoice lines"
+msgstr "بنود الفواتير"
+
+#. module: wahy_billing
+#: model:ir.model.fields,field_description:wahy_billing.field_wahy_family_invoice_wizard__billing_month
+msgid "Billing month"
+msgstr "شهر الفوترة"
+
+#. module: wahy_billing
+#: model:ir.model.fields,field_description:wahy_billing.field_wahy_billing_package__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid "Family invoice"
+msgstr "فاتورة الأسرة"
+
+#. module: wahy_billing
+#: model_terms:ir.ui.view,arch_db:wahy_billing.subscription_form_billing
+msgid "Invoices"
+msgstr "الفواتير"
+
+#. module: wahy_billing
+#: model:ir.model,name:wahy_billing.model_account_move
+msgid "Journal Entry"
+msgstr "قيد اليومية"
+
+#. module: wahy_billing
+#: model:ir.model,name:wahy_billing.model_account_move_line
+msgid "Journal Item"
+msgstr "بند اليومية"
+
+#. module: wahy_billing
+#: model:ir.model.fields,field_description:wahy_billing.field_wahy_billing_package__lessons_per_month
+msgid "Lessons Per Month"
+msgstr "عدد الحصص في الشهر"
+
+#. module: wahy_billing
+#: model_terms:ir.ui.view,arch_db:wahy_billing.subscription_form_billing
+msgid "Monthly package"
+msgstr "الباقة الشهرية"
+
+#. module: wahy_billing
+#: model_terms:ir.ui.view,arch_db:wahy_billing.family_invoice_wizard_form
+msgid "Prepare Draft Invoice"
+msgstr "تجهيز مسودة الفاتورة"
+
+#. module: wahy_billing
+#: model_terms:ir.ui.view,arch_db:wahy_billing.family_invoice_wizard_form
+#: model_terms:ir.ui.view,arch_db:wahy_billing.subscription_form_billing
+msgid "Prepare Family Invoice"
+msgstr "تجهيز فاتورة الأسرة"
+
+#. module: wahy_billing
+#: model:ir.model,name:wahy_billing.model_wahy_family_invoice_wizard
+msgid "Prepare a Monthly Family Invoice"
+msgstr "تجهيز فاتورة شهرية للأسرة"
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid "Prepare family invoice"
+msgstr "تجهيز فاتورة الأسرة"
+
+#. module: wahy_billing
+#: model:ir.model.fields,field_description:wahy_billing.field_wahy_billing_package__product_id
+msgid "Product"
+msgstr "المنتج"
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/packages.py:0
+msgid "Review the existing package product %(code)s before installation."
+msgstr "راجع منتج الباقة الموجود %(code)s قبل التثبيت."
+
+#. module: wahy_billing
+#: model:ir.model.fields,help:wahy_billing.field_wahy_family_invoice_wizard__billing_month
+msgid "Select any date in the month to bill."
+msgstr "اختر أي تاريخ في الشهر المطلوب فوترته."
+
+#. module: wahy_billing
+#: model:ir.model.constraint,message:wahy_billing.constraint_wahy_billing_package_valid_package
+msgid "The class duration and quantities must be positive."
+msgstr "مدة الحصة والكميات يجب أن تكون أرقامًا موجبة."
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid ""
+"The package currency must match the billing company's sales-price currency."
+msgstr "عملة الباقة يجب أن تطابق عملة أسعار البيع لشركة الفوترة."
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid "There are no linked invoices you can open."
+msgstr "لا توجد فواتير مرتبطة يمكنك فتحها."
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/invoice.py:0
+msgid "There are no linked subscriptions you can open."
+msgstr "لا توجد اشتراكات مرتبطة يمكنك فتحها."
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid "This subscription is not active in the selected billing month."
+msgstr "هذا الاشتراك غير نشط في شهر الفوترة المختار."
+
+#. module: wahy_billing
+#: model:ir.module.module,shortdesc:base.module_wahy_billing
+msgid "Wahy Academy Billing"
+msgstr "فوترة أكاديمية وحي"
+
+#. module: wahy_billing
+#: model:ir.model,name:wahy_billing.model_wahy_billing_package
+msgid "Wahy Monthly Class Package"
+msgstr "باقة حصص شهرية"
+
+#. module: wahy_billing
+#: model:ir.model,name:wahy_billing.model_wahy_subscription
+msgid "Wahy Subscription"
+msgstr "اشتراك"
+
+#. module: wahy_billing
+#: model:ir.model.fields,field_description:wahy_billing.field_account_bank_statement_line__wahy_subscription_count
+#: model:ir.model.fields,field_description:wahy_billing.field_account_move__wahy_subscription_count
+msgid "Wahy Subscription Count"
+msgstr "عدد الاشتراكات"
+
+#. module: wahy_billing
+#: model:ir.model.fields,field_description:wahy_billing.field_account_bank_statement_line__wahy_billing_month
+#: model:ir.model.fields,field_description:wahy_billing.field_account_move__wahy_billing_month
+#: model:ir.model.fields,field_description:wahy_billing.field_account_move_line__wahy_billing_month
+msgid "Wahy billing month"
+msgstr "شهر فوترة وحي"
+
+#. module: wahy_billing
+#: model:ir.model.fields,field_description:wahy_billing.field_account_move_line__wahy_subscription_id
+msgid "Wahy subscription"
+msgstr "اشتراك وحي"
+
+#. module: wahy_billing
+#. odoo-python
+#: code:addons/wahy_billing/models/billing.py:0
+msgid "You need invoicing rights to prepare a family invoice."
+msgstr "تحتاج صلاحية الفوترة لتجهيز فاتورة الأسرة."

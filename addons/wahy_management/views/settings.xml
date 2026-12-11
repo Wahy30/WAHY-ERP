@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.wahy</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Wahy Academy" string="Wahy Academy" name="wahy_management" logo="/wahy_management/static/description/icon.png">
+                    <block title="Teacher Deductions" name="wahy_deductions">
+                        <setting string="Late Start" help="Deduct for each late minute after the grace period.">
+                            <div class="d-flex gap-2 align-items-center">
+                                <field name="wahy_late_rate_per_minute" class="w-25"/><span>per minute after</span>
+                                <field name="wahy_late_grace_minutes" class="w-25"/><span>grace minutes</span>
+                            </div>
+                        </setting>
+                        <setting string="Teacher Absence" help="Deduction prepared when a lesson is marked as teacher absent.">
+                            <field name="wahy_teacher_absence_amount"/>
+                        </setting>
+                        <setting string="Missing Monthly Report" help="Deduction prepared when last month's report is still missing on the deadline day.">
+                            <div class="d-flex gap-2 align-items-center">
+                                <field name="wahy_missed_report_amount" class="w-25"/><span>due by day</span>
+                                <field name="wahy_report_deadline_day" class="w-25"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Student Balance" name="wahy_balance">
+                        <setting string="Family Cancellations" help="Cancellations by the family with at least this notice are added to the student's balance. Zero keeps them out.">
+                            <field name="wahy_family_notice_hours"/> <span>hours notice</span>
+                        </setting>
+                    </block>
+                    <block title="People Links" name="wahy_people" groups="base.group_system">
+                        <setting string="Link Existing People" help="Give every teacher, staff member, family and student its contact and employee record, reusing existing ones matched by login, email or phone.">
+                            <button name="action_wahy_link_people" type="object" string="Link Now" class="btn-link" icon="handshake"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_wahy_settings" model="ir.actions.act_window">
+        <field name="name">Academy Rules</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'wahy_management', 'bin_size': False}</field>
+    </record>
+</odoo>

@@ -12,7 +12,7 @@
                         </p>
                     </div>
                     <button class="o_wahy_refresh" type="button" t-on-click="() => this.load()" t-att-disabled="this.state.loading">
-                        <i class="fa fa-refresh" aria-hidden="true"/> تحديث
+                        <i class="oi" data-icon="autorenew" aria-hidden="true"/> تحديث
                     </button>
                 </header>
                 <div t-if="this.state.error" class="o_wahy_notice" role="alert">

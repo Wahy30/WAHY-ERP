@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_finance" name="Finance" parent="wahy_core.menu_wahy_root" action="action_adjustment" sequence="37"
+              groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_accountant"/>
+    <menuitem id="menu_adjustments" name="Deductions and Additions" parent="menu_finance" action="action_adjustment" sequence="10"
+              groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_accountant"/>
+    <menuitem id="menu_adjustment_batch" name="Apply to Several Teachers" parent="menu_finance" action="action_adjustment_batch" sequence="15"
+              groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_accountant"/>
+    <menuitem id="menu_payroll" name="Monthly Payroll" parent="menu_finance" action="action_payroll" sequence="20"
+              groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_accountant"/>
+    <menuitem id="menu_family_invoices" name="Family Invoices" parent="menu_finance" action="account.action_move_out_invoice_type" sequence="30"
+              groups="account.group_account_invoice"/>
+
+    <menuitem id="menu_performance" name="Performance" parent="wahy_core.menu_wahy_root" action="action_kpi" sequence="38"
+              groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination,wahy_core.group_wahy_accountant"/>
+    <menuitem id="menu_kpi" name="Teacher KPIs" parent="menu_performance" action="action_kpi" sequence="10"
+              groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination,wahy_core.group_wahy_accountant"/>
+
+    <menuitem id="menu_automation" name="Scheduled Actions" parent="wahy_core.menu_wahy_root" action="action_scheduled_action" sequence="39"
+              groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination,wahy_core.group_wahy_sales"/>
+
+    <menuitem id="menu_academy_rules" name="Academy Rules" parent="wahy_operations.menu_settings" action="action_wahy_settings" sequence="15"
+              groups="base.group_system"/>
+</odoo>

@@ -43,3 +43,40 @@ msgstr "شهر الإنشاء"
 #, python-format
 msgid "Weekly limit must not be negative."
 msgstr "يجب ألا يكون الحد الأسبوعي سالبًا."
+
+#. module: wahy_teachers
+#: model_terms:ir.ui.view,arch_db:wahy_teachers.view_wahy_teacher_form
+msgid "Account"
+msgstr "الحساب"
+
+#. module: wahy_teachers
+#: model_terms:ir.actions.act_window,help:wahy_teachers.action_wahy_teacher
+msgid "Add your first teacher"
+msgstr "أضف أول معلم"
+
+#. module: wahy_teachers
+#: model_terms:ir.ui.view,arch_db:wahy_teachers.view_wahy_teacher_form
+msgid "Teacher's full name"
+msgstr "اسم المعلم بالكامل"
+
+#. module: wahy_teachers
+#: model_terms:ir.actions.act_window,help:wahy_teachers.action_wahy_teacher
+msgid ""
+"Teachers carry their schedule, students, reports and monthly pay in one "
+"place."
+msgstr "كل معلم له جدوله وطلابه وتقاريره ومستحقاته الشهرية في مكان واحد."
+
+#. module: wahy_teachers
+#: model_terms:ir.ui.view,arch_db:wahy_teachers.view_wahy_teacher_form
+msgid "Teaching"
+msgstr "التدريس"
+
+#. module: wahy_teachers
+#: model:ir.model,name:wahy_teachers.model_wahy_teacher
+msgid "Wahy Teacher"
+msgstr "معلم"
+
+#. module: wahy_teachers
+#: model:ir.module.module,shortdesc:base.module_wahy_teachers
+msgid "Wahy Teachers"
+msgstr "معلمو وحي"

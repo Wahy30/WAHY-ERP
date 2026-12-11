@@ -25,27 +25,36 @@
                     <button name="action_enroll_self" type="object" string="Enroll Customer as Student"
                             invisible="not id or not active"
                             groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
+                    <field name="stage" widget="statusbar" readonly="1"
+                           statusbar_visible="new_conversation,qualified,trial_booked,trial_attended,offer_sent,subscribed_unpaid"/>
                 </header>
                 <sheet>
-                    <group>
-                        <field name="partner_id" required="0" readonly="id" options="{'no_create': True}"/>
-                        <field name="name"/>
-                        <field name="active"/>
-                        <field name="legacy_ref"/>
-                        <field name="stage"/>
-                        <field name="closure_reason"/>
-                        <field name="owner_id"/>
-                        <field name="email"/>
-                        <field name="phone"/>
-                        <field name="country_id"/>
-                        <field name="language"/>
-                        <field name="timezone"/>
-                        <field name="marketing_opt_out"/>
-                        <field name="contact_opt_out"/>
-                        <field name="notes"/>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Customer or parent name"/></h1>
+                    </div>
+                    <group name="main">
+                        <group name="contact" string="Contact">
+                            <field name="partner_id" required="0" readonly="id" options="{'no_create': True}" placeholder="Leave empty to create a new contact"/>
+                            <field name="phone" widget="phone" placeholder="+20 ..."/>
+                            <field name="email" widget="email"/>
+                            <field name="country_id" options="{'no_create': True}"/>
+                            <field name="timezone"/>
+                            <field name="language" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <group name="sales" string="Sales">
+                            <field name="stage"/>
+                            <field name="owner_id" widget="many2one_avatar_user"/>
+                            <field name="closure_reason" invisible="stage not in ('lost', 'disqualified')" required="stage in ('lost', 'disqualified')"/>
+                            <field name="marketing_opt_out" widget="boolean_toggle"/>
+                            <field name="contact_opt_out" widget="boolean_toggle"/>
+                            <field name="active" invisible="1"/>
+                        </group>
                     </group>
-                    <notebook>
-                        <page string="Students">
+                    <notebook name="notebook">
+                        <page string="Students" name="students">
                             <field name="child_ids">
                                 <list>
                                     <field name="name"/>
@@ -53,6 +62,14 @@
                                     <field name="birth_date"/>
                                 </list>
                             </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Anything the team should know about this family"/>
+                        </page>
+                        <page string="Other" name="other">
+                            <group>
+                                <field name="legacy_ref"/>
+                            </group>
                         </page>
                     </notebook>
                 </sheet>
@@ -111,16 +128,33 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
-                    <group>
-                        <field name="name" readonly="is_self_paying"/>
-                        <field name="active"/>
-                        <field name="family_id" readonly="is_self_paying"/>
-                        <field name="is_self_paying" invisible="not is_self_paying"/>
-                        <field name="student_partner_id" invisible="not is_self_paying"/>
-                        <field name="legacy_ref"/>
-                        <field name="birth_date"/>
-                        <field name="notes"/>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="is_self_paying" placeholder="Student's name"/></h1>
+                    </div>
+                    <group name="main">
+                        <group name="family" string="Family">
+                            <field name="family_id" readonly="is_self_paying" options="{'no_create': True}"/>
+                            <field name="is_self_paying" invisible="not is_self_paying"/>
+                            <field name="student_partner_id" invisible="not is_self_paying"/>
+                        </group>
+                        <group name="details" string="Details">
+                            <field name="birth_date"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
                     </group>
+                    <notebook name="notebook">
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Learning level, goals, anything the teacher should know"/>
+                        </page>
+                        <page string="Other" name="other">
+                            <group>
+                                <field name="legacy_ref"/>
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
@@ -142,13 +176,15 @@
         <field name="name">wahy.followup.followup.list</field>
         <field name="model">wahy.followup</field>
         <field name="arch" type="xml">
-            <list>
+            <list editable="bottom" sample="1" decoration-danger="state == 'open' and due_date and due_date &lt; current_date" decoration-muted="state != 'open'">
                 <field name="name"/>
                 <field name="scope"/>
-                <field name="assignee_id"/>
+                <field name="family_id" invisible="scope != 'family'" required="scope == 'family'" options="{'no_create': True}"/>
+                <field name="teacher_id" invisible="scope != 'teacher'" required="scope == 'teacher'" options="{'no_create': True}"/>
+                <field name="assignee_id" widget="many2one_avatar_user"/>
                 <field name="due_date"/>
                 <field name="due_at" optional="hide"/>
-                <field name="state"/>
+                <field name="state" widget="badge" decoration-info="state == 'open'" decoration-success="state == 'done'"/>
             </list>
         </field>
     </record>
@@ -158,18 +194,27 @@
         <field name="model">wahy.followup</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
                 <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Call the family about next month's schedule"/></h1>
+                    </div>
                     <group>
-                        <field name="name"/>
-                        <field name="scope"/>
-                        <field name="family_id"/>
-                        <field name="teacher_id"/>
-                        <field name="assignee_id"/>
-                        <field name="due_date"/>
-                        <field name="due_at"/>
-                        <field name="state"/>
-                        <field name="description"/>
+                        <group string="About">
+                            <field name="scope" widget="radio" options="{'horizontal': true}"/>
+                            <field name="family_id" invisible="scope != 'family'" required="scope == 'family'" options="{'no_create': True}"/>
+                            <field name="teacher_id" invisible="scope != 'teacher'" required="scope == 'teacher'" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Who and When">
+                            <field name="assignee_id" widget="many2one_avatar_user"/>
+                            <field name="due_date"/>
+                            <field name="due_at"/>
+                        </group>
                     </group>
+                    <field name="description" placeholder="Details of what needs to be done"/>
                 </sheet>
                 <chatter/>
             </form>
@@ -195,12 +240,12 @@
         <field name="name">wahy.conversation.conversation.list</field>
         <field name="model">wahy.conversation</field>
         <field name="arch" type="xml">
-            <list>
-                <field name="name"/>
-                <field name="family_id"/>
+            <list sample="1">
                 <field name="occurred_at"/>
-                <field name="channel"/>
-                <field name="direction"/>
+                <field name="family_id"/>
+                <field name="name"/>
+                <field name="channel" widget="badge"/>
+                <field name="direction" widget="badge" decoration-info="direction == 'in'" decoration-success="direction == 'out'"/>
             </list>
         </field>
     </record>
@@ -211,14 +256,21 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Subject of the conversation"/></h1>
+                    </div>
                     <group>
-                        <field name="name"/>
-                        <field name="family_id"/>
-                        <field name="occurred_at"/>
-                        <field name="channel"/>
-                        <field name="direction"/>
-                        <field name="body"/>
+                        <group>
+                            <field name="family_id" options="{'no_create': True}"/>
+                            <field name="occurred_at"/>
+                        </group>
+                        <group>
+                            <field name="channel" widget="radio" options="{'horizontal': true}"/>
+                            <field name="direction" widget="radio" options="{'horizontal': true}"/>
+                        </group>
                     </group>
+                    <field name="body" placeholder="Message text"/>
                 </sheet>
                 <chatter/>
             </form>

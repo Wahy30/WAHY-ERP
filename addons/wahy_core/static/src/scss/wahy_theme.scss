@@ -1,0 +1,20 @@
+// Gentle Wahy accents for academy screens; core layout stays native Odoo.
+$wahy-gold: #c8a15a;
+$wahy-emerald: #004335;
+
+.o_form_view .oe_button_box .oe_stat_button:hover {
+    box-shadow: inset 0 -2px 0 $wahy-gold;
+}
+.o_form_view .o_form_sheet .oe_title h1 .o_field_widget {
+    font-weight: 600;
+}
+.o_form_view .o_form_sheet .o_inner_group > .o_horizontal_separator,
+.o_form_view .o_form_sheet .o_group .o_horizontal_separator {
+    color: $wahy-emerald;
+    border-bottom: 1px solid rgba($wahy-gold, .45);
+    padding-bottom: .25rem;
+}
+.o_kanban_view .o_wahy_teacher_kanban .o_kanban_record,
+.o_wahy_teacher_kanban .o_kanban_record {
+    border-radius: .75rem;
+}

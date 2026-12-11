@@ -1,6 +1,6 @@
 {
     "name": "Wahy Academy Billing",
-    "version": "20.0.1.3.0",
+    "version": "20.0.1.4.0",
     "author": "Wahy",
     "category": "Education",
     "depends": ["wahy_operations", "account"],

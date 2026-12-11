@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="action_open_wahy_customer" type="object" class="oe_stat_button" icon="fa-graduation-cap"
+                <button name="action_open_wahy_customer" type="object" class="oe_stat_button" icon="school"
                         string="Wahy Customer" invisible="not id or type != 'contact'"
                         groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
             </div>

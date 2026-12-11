@@ -1,0 +1,1783 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_kanban
+msgid "<i class=\"oi me-1\" data-icon=\"calendar_today\" title=\"Upcoming lessons\"/>"
+msgstr "<i class=\"oi me-1\" data-icon=\"calendar_today\" title=\"الحصص القادمة\"/>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_kanban
+msgid "<i class=\"oi me-1\" data-icon=\"edit\" title=\"Reports to finish\"/>"
+msgstr "<i class=\"oi me-1\" data-icon=\"edit\" title=\"تقارير لم تكتمل\"/>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_kanban
+msgid "<i class=\"oi me-1\" data-icon=\"group\" title=\"Students\"/>"
+msgstr "<i class=\"oi me-1\" data-icon=\"group\" title=\"الطلاب\"/>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_kanban
+msgid "<i class=\"oi me-1\" data-icon=\"person\" title=\"Teacher\"/>"
+msgstr "<i class=\"oi me-1\" data-icon=\"person\" title=\"المعلم\"/>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_kanban
+msgid "<i class=\"oi me-1\" data-icon=\"schedule\" title=\"Next lesson\"/>"
+msgstr "<i class=\"oi me-1\" data-icon=\"schedule\" title=\"الحصة القادمة\"/>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_kanban
+msgid "<i class=\"oi me-1\" data-icon=\"school\" title=\"Student\"/>"
+msgstr "<i class=\"oi me-1\" data-icon=\"school\" title=\"الطالب\"/>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_session_form_links
+msgid "<span class=\"o_stat_text\">Adjustment</span>"
+msgstr "<span class=\"o_stat_text\">خصم/إضافة</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_progress_form_links
+msgid "<span class=\"o_stat_text\">Attended</span>"
+msgstr "<span class=\"o_stat_text\">حضر</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_session_form_links
+msgid "<span class=\"o_stat_text\">Invoice</span>"
+msgstr "<span class=\"o_stat_text\">الفاتورة</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_form_links
+msgid "<span class=\"o_stat_text\">KPIs</span>"
+msgstr "<span class=\"o_stat_text\">مؤشرات الأداء</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_form_links
+msgid "<span class=\"o_stat_text\">Payroll</span>"
+msgstr "<span class=\"o_stat_text\">المرتب</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_form_links
+msgid "<span class=\"o_stat_text\">Reports</span>"
+msgstr "<span class=\"o_stat_text\">التقارير</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "<span>Added to Balance</span>"
+msgstr "<span>أُضيفت للرصيد</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "<span>Cancelled</span>"
+msgstr "<span>ملغاة</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "<span>Held</span>"
+msgstr "<span>انعقدت</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "<span>Lesson Balance</span>"
+msgstr "<span>رصيد الحصص</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "<span>Make-ups Used</span>"
+msgstr "<span>حصص تعويضية مستخدمة</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "<span>Student Absences</span>"
+msgstr "<span>غياب الطالب</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "<span>due by day</span>"
+msgstr "<span>آخر موعد يوم</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "<span>grace minutes</span>"
+msgstr "<span>دقائق سماح</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "<span>hours notice</span>"
+msgstr "<span>ساعة إخطار مسبق</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_kanban
+msgid "<span>owed</span>"
+msgstr "<span>مستحقة</span>"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "<span>per minute after</span>"
+msgstr "<span>لكل دقيقة بعد</span>"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/scheduled_action.py:0
+msgid "A completed action cannot be changed."
+msgstr "لا يمكن تعديل إجراء تم تنفيذه."
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_res_config_settings__wahy_family_notice_hours
+msgid ""
+"A family cancellation made at least this many hours ahead is added to the "
+"student's balance. Zero means family cancellations are not added "
+"automatically."
+msgstr ""
+"إلغاء الأسرة قبل الموعد بهذا العدد من الساعات على الأقل يُضاف لرصيد الطالب. "
+"صفر يعني أن إلغاءات الأسرة لا تُضاف تلقائيًا."
+
+#. module: wahy_management
+#: model:ir.model.constraint,message:wahy_management.constraint_wahy_teacher_adjustment_unique_missed_report
+msgid ""
+"A missed-report deduction already exists for this subscription and month."
+msgstr "يوجد خصم تقرير ناقص لهذا الاشتراك وهذا الشهر بالفعل."
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_form_links
+msgid "About"
+msgstr "نبذة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__bio
+msgid "About the Teacher"
+msgstr "نبذة عن المعلم"
+
+#. module: wahy_management
+#: model:ir.actions.act_window,name:wahy_management.action_wahy_settings
+#: model:ir.ui.menu,name:wahy_management.menu_academy_rules
+msgid "Academy Rules"
+msgstr "قواعد الأكاديمية"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_search
+msgid "Action"
+msgstr "الإجراء"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__action_type
+msgid "Action Type"
+msgstr "نوع الإجراء"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_family_form_links
+msgid "Active Plans"
+msgstr "اشتراكات نشطة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__active_subscription_count
+msgid "Active Students"
+msgstr "طلاب نشطون"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Active students"
+msgstr "طلاب نشطون"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_session__credit_decision__credit
+msgid "Add to Balance"
+msgstr "إضافة للرصيد"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__credited_count
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_session__credit_state__credited
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_session_search_links
+msgid "Added to Balance"
+msgstr "أُضيفت للرصيد"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__kind__addition
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment_batch__kind__addition
+msgid "Addition"
+msgstr "إضافة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__additions
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_search
+msgid "Additions"
+msgstr "الإضافات"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_session__adjustment_ids
+msgid "Adjustment"
+msgstr "خصم/إضافة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__adjustment_count
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__adjustment_count
+msgid "Adjustment Count"
+msgstr "عدد الخصومات والإضافات"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_form_links
+msgid "Adjustments"
+msgstr "الخصومات والإضافات"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__to_review_count
+msgid "Adjustments to Review"
+msgstr "بنود للمراجعة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__amount
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment_batch__amount
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_form
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_family__amount_due
+msgid "Amount Due"
+msgstr "المستحق"
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_res_config_settings__wahy_late_rate_per_minute
+msgid ""
+"Amount deducted for each minute a teacher starts late, after the grace "
+"period."
+msgstr "المبلغ المخصوم عن كل دقيقة تأخير في بداية الحصة بعد فترة السماح."
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_batch_form
+msgid "Apply"
+msgstr "تطبيق"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_wahy_teacher_adjustment_batch
+msgid "Apply an Adjustment to Several Teachers"
+msgstr "تطبيق خصم أو إضافة على أكثر من معلم"
+
+#. module: wahy_management
+#: model:ir.actions.act_window,name:wahy_management.action_adjustment_batch
+#: model:ir.ui.menu,name:wahy_management.menu_adjustment_batch
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_batch_form
+msgid "Apply to Several Teachers"
+msgstr "تطبيق على أكثر من معلم"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__assignee_id
+msgid "Assign To"
+msgstr "إسناد إلى"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Attendance to Record"
+msgstr "حضور لم يُسجَّل"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Attendance to record"
+msgstr "حضور لم يُسجَّل"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__automatic
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_form
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_search
+msgid "Automatic"
+msgstr "تلقائي"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__avg_rating
+msgid "Average Student Rating"
+msgstr "متوسط تقييم الطلاب"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_form
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_list
+msgid "Back to Review"
+msgstr "إرجاع للمراجعة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_child_form_links
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "Balance"
+msgstr "الرصيد"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_session__credit_decision
+msgid "Balance Decision"
+msgstr "قرار الرصيد"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/subscription.py:0
+msgid "Balance Movements"
+msgstr "حركة الرصيد"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "Balance and Attendance"
+msgstr "الرصيد والحضور"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__gross_amount
+msgid "Base Pay"
+msgstr "الأجر الأساسي"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_session__billing_month
+msgid "Billing Month"
+msgstr "شهر الفوترة"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__category__bonus
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment_batch__category__bonus
+msgid "Bonus"
+msgstr "مكافأة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "Book Make-up"
+msgstr "حجز حصة تعويضية"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/subscription.py:0
+msgid "Book Make-up Lesson"
+msgstr "حجز حصة تعويضية"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_form
+msgid "Cancel Action"
+msgstr "إلغاء الإجراء"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid ""
+"Cancellations by the family with at least this notice are added to the "
+"student's balance. Zero keeps them out."
+msgstr ""
+"إلغاءات الأسرة بهذا الإخطار المسبق على الأقل تُضاف لرصيد الطالب. صفر يعني "
+"عدم إضافتها."
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_session__cancelled_at
+msgid "Cancelled At"
+msgstr "وقت الإلغاء"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__cancelled_by_teacher
+msgid "Cancelled by Teacher"
+msgstr "ألغاها المعلم"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__category
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment_batch__category
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_search
+msgid "Category"
+msgstr "التصنيف"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_batch_form
+msgid "Choose teachers"
+msgstr "اختر المعلمين"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/scheduled_action.py:0
+msgid "Choose the customer for this action."
+msgstr "اختر العميل لهذا الإجراء."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/scheduled_action.py:0
+msgid "Choose the subscription for this action."
+msgstr "اختر الاشتراك لهذا الإجراء."
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__color
+msgid "Color"
+msgstr "اللون"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__company_id
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_family__company_currency_id
+msgid "Company Currency"
+msgstr "عملة الشركة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_form
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_list
+msgid "Confirm"
+msgstr "تأكيد"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment_batch__confirm_now
+msgid "Confirm Immediately"
+msgstr "تأكيد فورًا"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__state__confirmed
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_search
+msgid "Confirmed"
+msgstr "مؤكد"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_family__conversation_count
+msgid "Conversation Count"
+msgstr "عدد المحادثات"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_form_links
+msgid "Create Employee"
+msgstr "إنشاء موظف"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_scheduled_action__action_type__followup
+msgid "Create Follow-up Task"
+msgstr "إنشاء مهمة متابعة"
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_wahy_teacher_adjustment__automatic
+msgid "Created by Wahy rules, not by hand."
+msgstr "أنشأته قواعد وحي تلقائيًا."
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__currency_id
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__currency_id
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__date
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment_batch__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "Deduct for each late minute after the grace period."
+msgstr "خصم عن كل دقيقة تأخير بعد فترة السماح."
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__kind__deduction
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment_batch__kind__deduction
+msgid "Deduction"
+msgstr "خصم"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_res_config_settings__wahy_late_rate_per_minute
+msgid "Deduction per Late Minute"
+msgstr "الخصم لكل دقيقة تأخير"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_res_config_settings__wahy_missed_report_amount
+msgid "Deduction per Missing Monthly Report"
+msgstr "الخصم عن كل تقرير شهري ناقص"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_res_config_settings__wahy_teacher_absence_amount
+msgid "Deduction per Teacher Absence"
+msgstr "الخصم عن كل غياب للمعلم"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "Deduction prepared when a lesson is marked as teacher absent."
+msgstr "خصم يُجهَّز عند تسجيل الحصة كغياب للمعلم."
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid ""
+"Deduction prepared when last month's report is still missing on the deadline"
+" day."
+msgstr "خصم يُجهَّز لو تقرير الشهر الماضي لم يُكتب حتى آخر موعد."
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__deductions
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_search
+msgid "Deductions"
+msgstr "الخصومات"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+#: model:ir.actions.act_window,name:wahy_management.action_adjustment
+#: model:ir.ui.menu,name:wahy_management.menu_adjustments
+msgid "Deductions and Additions"
+msgstr "الخصومات والإضافات"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Deductions to review"
+msgstr "خصومات للمراجعة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__delivery_rate
+msgid "Delivery %"
+msgstr "نسبة التنفيذ %"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__message
+msgid "Details"
+msgstr "التفاصيل"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_session__credit_decision__no_credit
+msgid "Do Not Add"
+msgstr "لا تُضف"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__done_at
+msgid "Done At"
+msgstr "وقت التنفيذ"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_family_form_links
+msgid "Due •"
+msgstr "مستحق •"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__employee_id
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_wahy_teacher__employee_wage
+msgid "Employee's monthly gross wage."
+msgstr "الأجر الشهري الإجمالي للموظف."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/wizard/adjustment_batch.py:0
+msgid "Enter an amount greater than zero."
+msgstr "أدخل مبلغًا أكبر من صفر."
+
+#. module: wahy_management
+#: model:ir.model.constraint,message:wahy_management.constraint_wahy_teacher_adjustment_positive_amount
+msgid "Enter the amount as a positive number."
+msgstr "أدخل المبلغ كرقم موجب."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/scheduled_action.py:0
+msgid "Enter the reason for stopping the subscription."
+msgstr "اكتب سبب إيقاف الاشتراك."
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__category__extra_lessons
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment_batch__category__extra_lessons
+msgid "Extra Lessons"
+msgstr "حصص إضافية"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_res_config_settings__wahy_family_notice_hours
+msgid "Family Cancellation Notice (Hours)"
+msgstr "مهلة إلغاء الأسرة (بالساعات)"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "Family Cancellations"
+msgstr "إلغاءات الأسرة"
+
+#. module: wahy_management
+#: model:ir.ui.menu,name:wahy_management.menu_family_invoices
+msgid "Family Invoices"
+msgstr "فواتير الأسر"
+
+#. module: wahy_management
+#: model:ir.ui.menu,name:wahy_management.menu_finance
+msgid "Finance"
+msgstr "المالية"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher__pay_basis__monthly
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_payroll__pay_basis__monthly
+msgid "Fixed Monthly Wage"
+msgstr "أجر شهري ثابت"
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_wahy_teacher__pay_basis
+msgid "Fixed monthly pay uses the wage on the linked employee's Payroll tab."
+msgstr "الأجر الشهري الثابت يُؤخذ من تبويب المرتب في ملف الموظف المرتبط."
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_session__credit_decision__auto
+msgid "Follow Academy Rule"
+msgstr "حسب قاعدة الأكاديمية"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/scheduled_action.py:0
+msgid "Follow-up task created"
+msgstr "تم إنشاء مهمة المتابعة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__followup_id
+msgid "Followup"
+msgstr "مهمة المتابعة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_family__followup_count
+msgid "Followup Count"
+msgstr "عدد مهام المتابعة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_form
+msgid "For"
+msgstr "لـ"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_res_config_settings__wahy_late_grace_minutes
+msgid "Grace Minutes"
+msgstr "دقائق السماح"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_payroll_search
+msgid "Has Adjustments to Review"
+msgstr "به بنود للمراجعة"
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_wahy_teacher_payroll__paid_lessons
+msgid "Held lessons plus lessons the student missed."
+msgstr "الحصص المنعقدة بالإضافة للحصص التي غاب عنها الطالب."
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__hourly_rate
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__hourly_rate
+msgid "Hourly Rate"
+msgstr "أجر الساعة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__image_1920
+msgid "Image"
+msgstr "الصورة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_form
+msgid "Internal notes for the payroll review"
+msgstr "ملاحظات داخلية لمراجعة المرتبات"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/session.py:0
+msgid "Invoice"
+msgstr "الفاتورة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_family__invoice_count
+msgid "Invoice Count"
+msgstr "عدد الفواتير"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/invoice.py:0
+msgid "Invoiced Month Lessons"
+msgstr "حصص الشهر المفوتر"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_family_form_links
+msgid "Invoices"
+msgstr "الفواتير"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__hire_date
+msgid "Joined On"
+msgstr "تاريخ الانضمام"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_account_move
+msgid "Journal Entry"
+msgstr "قيد اليومية"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__score
+msgid "KPI Score"
+msgstr "درجة الأداء"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__end_date
+msgid "Last Day"
+msgstr "آخر يوم"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__late_minutes
+msgid "Late Minutes"
+msgstr "دقائق التأخير"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__category__lateness
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment_batch__category__lateness
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "Late Start"
+msgstr "تأخير في البداية"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__late_count
+msgid "Late Starts"
+msgstr "مرات التأخير"
+
+#. module: wahy_management
+#: model:ir.model.constraint,message:wahy_management.constraint_wahy_session_valid_late
+msgid "Late minutes must be between 0 and 600."
+msgstr "دقائق التأخير يجب أن تكون بين 0 و600."
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_wahy_teacher_adjustment__minutes
+msgid "Late minutes or extra minutes behind this adjustment."
+msgstr "دقائق التأخير أو الدقائق الإضافية المرتبطة بهذا البند."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/session.py:0
+msgid "Late start %(minutes)s min • %(lesson)s"
+msgstr "تأخير %(minutes)s دقيقة • %(lesson)s"
+
+#. module: wahy_management
+#: model_terms:ir.actions.act_window,help:wahy_management.action_adjustment
+msgid ""
+"Late starts, teacher absences and missing monthly reports are added here "
+"automatically for review."
+msgstr ""
+"التأخير وغياب المعلم والتقارير الشهرية الناقصة تُضاف هنا تلقائيًا للمراجعة."
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_child__credit_balance
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_family__credit_balance
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__credit_balance
+msgid "Lesson Balance"
+msgstr "رصيد الحصص"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_child__lesson_count
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_family__lesson_count
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__lesson_count
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__lesson_count
+msgid "Lesson Count"
+msgstr "عدد الحصص"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_progress__month_lesson_count
+msgid "Lessons This Month"
+msgstr "حصص هذا الشهر"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Lessons owed to students"
+msgstr "حصص مستحقة للطلاب"
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_wahy_subscription__credit_balance
+msgid ""
+"Lessons owed to the student: credited cancellations minus make-ups used."
+msgstr ""
+"الحصص المستحقة للطالب: الإلغاءات المضافة للرصيد ناقص الحصص التعويضية "
+"المستخدمة."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Lessons today"
+msgstr "حصص اليوم"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_form
+msgid "Linked Records"
+msgstr "سجلات مرتبطة"
+
+#. module: wahy_management
+#: model:ir.module.module,summary:base.module_wahy_management
+msgid ""
+"Linked student balances, teacher adjustments, payroll, KPIs and scheduled "
+"actions"
+msgstr ""
+"رصيد الطلاب وخصومات المعلمين والمرتبات ومؤشرات الأداء والإجراءات المجدولة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_session__is_makeup
+msgid "Make-up Lesson"
+msgstr "حصة تعويضية"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_session_search_links
+msgid "Make-up Lessons"
+msgstr "حصص تعويضية"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/subscription.py:0
+msgid "Make-up • %(name)s"
+msgstr "تعويضية • %(name)s"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__makeup_count
+msgid "Make-ups Used"
+msgstr "حصص تعويضية مستخدمة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__minutes
+msgid "Minutes"
+msgstr "الدقائق"
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_res_config_settings__wahy_late_grace_minutes
+msgid "Minutes of delay allowed before a deduction applies."
+msgstr "دقائق التأخير المسموح بها قبل تطبيق الخصم."
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__category__missed_report
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment_batch__category__missed_report
+msgid "Missed Monthly Report"
+msgstr "تقرير شهري ناقص"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "Missing Monthly Report"
+msgstr "تقرير شهري ناقص"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_session__invoice_id
+msgid "Month Invoice"
+msgstr "فاتورة الشهر"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__month_quota
+msgid "Monthly Lessons"
+msgstr "حصص الباقة الشهرية"
+
+#. module: wahy_management
+#: model:ir.actions.act_window,name:wahy_management.action_payroll
+#: model:ir.ui.menu,name:wahy_management.menu_payroll
+msgid "Monthly Payroll"
+msgstr "كشف المرتبات الشهري"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__employee_wage
+msgid "Monthly Wage"
+msgstr "الأجر الشهري"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/adjustment.py:0
+msgid "Monthly report not written • %(student)s • %(month)s"
+msgstr "تقرير شهري لم يُكتب • %(student)s • %(month)s"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_kpi_search
+msgid "Needs Attention"
+msgstr "يحتاج متابعة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_list
+msgid "Net"
+msgstr "الصافي"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__signed_amount
+msgid "Net Effect"
+msgstr "الأثر الصافي"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__net_amount
+msgid "Net Pay"
+msgstr "صافي المستحق"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__next_lesson_at
+msgid "Next Lesson"
+msgstr "الحصة القادمة"
+
+#. module: wahy_management
+#: model_terms:ir.actions.act_window,help:wahy_management.action_kpi
+msgid "No lessons in this period yet"
+msgstr "لا توجد حصص في هذه الفترة بعد"
+
+#. module: wahy_management
+#: model_terms:ir.actions.act_window,help:wahy_management.action_payroll
+msgid "No paid lessons or adjustments for this period"
+msgstr "لا توجد حصص مدفوعة أو بنود في هذه الفترة"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_session__credit_state__not_credited
+msgid "Not Added"
+msgstr "لم تُضف"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_session__credit_state__none
+msgid "Not Applicable"
+msgstr "لا ينطبق"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_session__notice_hours
+msgid "Notice (Hours)"
+msgstr "مهلة الإلغاء (ساعات)"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_family_form_links
+msgid "Open Tasks"
+msgstr "مهام مفتوحة"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__category__other
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment_batch__category__other
+msgid "Other Addition"
+msgstr "إضافة أخرى"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__category__penalty
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment_batch__category__penalty
+msgid "Other Deduction"
+msgstr "خصم آخر"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__paid_hours
+msgid "Paid Hours"
+msgstr "الساعات المدفوعة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__paid_lessons
+msgid "Paid Lessons"
+msgstr "الحصص المدفوعة"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_scheduled_action__action_type__pause_subscription
+msgid "Pause Subscription"
+msgstr "إيقاف مؤقت للاشتراك"
+
+#. module: wahy_management
+#: model_terms:ir.actions.act_window,help:wahy_management.action_scheduled_action
+msgid ""
+"Pause, resume or stop a subscription, or create a follow-up task, at the "
+"time you choose. Wahy runs it for you."
+msgstr ""
+"أوقف اشتراكًا مؤقتًا أو أعد تفعيله أو أوقفه نهائيًا، أو أنشئ مهمة متابعة، في"
+" الوقت الذي تختاره، ووحي ينفّذه لك."
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_form_links
+msgid "Pay"
+msgstr "الأجر"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__pay_basis
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__pay_basis
+msgid "Pay Basis"
+msgstr "طريقة الحساب"
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_wahy_teacher__hourly_rate
+msgid "Pay per teaching hour, used by the monthly payroll statement."
+msgstr "الأجر عن كل ساعة تدريس، ويُستخدم في كشف المرتب الشهري."
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_session__invoice_payment_state
+msgid "Payment"
+msgstr "الدفع"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_payroll_pivot
+msgid "Payroll"
+msgstr "المرتبات"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__month
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_search
+msgid "Payroll Month"
+msgstr "شهر المرتب"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/people.py:0
+msgid "Payroll Statement"
+msgstr "كشف المرتب"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_scheduled_action__state__pending
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_search
+msgid "Pending"
+msgstr "في الانتظار"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher__pay_basis__hourly
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_payroll__pay_basis__hourly
+msgid "Per Teaching Hour"
+msgstr "بالساعة"
+
+#. module: wahy_management
+#: model:ir.ui.menu,name:wahy_management.menu_performance
+msgid "Performance"
+msgstr "الأداء"
+
+#. module: wahy_management
+#: model_terms:ir.actions.act_window,help:wahy_management.action_scheduled_action
+msgid "Plan an action for later"
+msgstr "جدول إجراءً لوقت لاحق"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "Planned"
+msgstr "مجدولة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__planned
+msgid "Planned Lessons"
+msgstr "الحصص المخططة"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Planned actions"
+msgstr "إجراءات مجدولة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_child__progress_count
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__progress_count
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__progress_count
+msgid "Progress Count"
+msgstr "عدد التقارير"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__punctuality_rate
+msgid "Punctuality %"
+msgstr "الالتزام بالمواعيد %"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_form_links
+msgid "Qualifications, ijazah, teaching style"
+msgstr "المؤهلات والإجازات وأسلوب التدريس"
+
+#. module: wahy_management
+#: model_terms:ir.actions.act_window,help:wahy_management.action_adjustment
+msgid "Record a deduction or a bonus for a teacher"
+msgstr "سجّل خصمًا أو مكافأة لمعلم"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__month_remaining
+msgid "Remaining This Month"
+msgstr "المتبقي هذا الشهر"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_session__credit_state__replaced
+msgid "Replaced by Another Lesson"
+msgstr "استُبدلت بحصة أخرى"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_res_config_settings__wahy_report_deadline_day
+msgid "Report Deadline (Day of Month)"
+msgstr "آخر موعد للتقرير (يوم من الشهر)"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__report_month
+msgid "Report Month"
+msgstr "شهر التقرير"
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_wahy_teacher_adjustment__report_month
+msgid "Reporting month of a missed progress report."
+msgstr "شهر التقرير الناقص."
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__report_rate
+msgid "Reports %"
+msgstr "التقارير %"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__reports_approved
+msgid "Reports Approved"
+msgstr "تقارير معتمدة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__reports_due
+msgid "Reports Due"
+msgstr "تقارير مطلوبة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__reports_submitted
+msgid "Reports Written"
+msgstr "تقارير مكتوبة"
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_res_config_settings__wahy_report_deadline_day
+msgid "Reports for last month are due by this day of the current month."
+msgstr "تقارير الشهر الماضي مطلوبة حتى هذا اليوم من الشهر الحالي."
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__draft_report_count
+msgid "Reports to Finish"
+msgstr "تقارير لم تكتمل"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Reports to approve"
+msgstr "تقارير تنتظر الاعتماد"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Reports to finish"
+msgstr "تقارير لم تكتمل"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/adjustment.py:0
+msgid "Reset a confirmed adjustment to review before changing it."
+msgstr "أرجع البند المؤكد للمراجعة قبل تعديله."
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__result
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_form
+msgid "Result"
+msgstr "النتيجة"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_scheduled_action__action_type__resume_subscription
+msgid "Resume Subscription"
+msgstr "إعادة تفعيل الاشتراك"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__pause_return_date
+msgid "Return Date"
+msgstr "تاريخ العودة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_form
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_list
+msgid "Run Now"
+msgstr "نفّذ الآن"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__run_at
+msgid "Run On"
+msgstr "موعد التنفيذ"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_form
+msgid "Run this action now instead of at its scheduled time?"
+msgstr "تنفيذ هذا الإجراء الآن بدلًا من موعده؟"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_form
+msgid "Schedule Again"
+msgstr "إعادة الجدولة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "Schedule Pause"
+msgstr "جدولة إيقاف مؤقت"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "Schedule Stop"
+msgstr "جدولة إيقاف نهائي"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/subscription.py:0
+msgid "Schedule an Action"
+msgstr "جدولة إجراء"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__scheduled_action_ids
+msgid "Scheduled Action"
+msgstr "إجراء مجدول"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__scheduled_action_count
+msgid "Scheduled Action Count"
+msgstr "عدد الإجراءات المجدولة"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+#: code:addons/wahy_management/models/subscription.py:0
+#: model:ir.actions.act_window,name:wahy_management.action_scheduled_action
+#: model:ir.ui.menu,name:wahy_management.menu_automation
+msgid "Scheduled Actions"
+msgstr "الإجراءات المجدولة"
+
+#. module: wahy_management
+#: model_terms:ir.actions.act_window,help:wahy_management.action_payroll
+msgid ""
+"Set each teacher's hourly rate on the teacher profile to calculate pay."
+msgstr "حدّد أجر الساعة في ملف كل معلم لحساب المستحق."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/scheduled_action.py:0
+msgid "Set the return date for the pause."
+msgstr "حدّد تاريخ العودة من الإيقاف."
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_scheduled_action__action_type__stop_subscription
+msgid "Stop Subscription"
+msgstr "إيقاف الاشتراك نهائيًا"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__child_id
+msgid "Student"
+msgstr "الطالب"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__student_absent_count
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__student_absent
+msgid "Student Absences"
+msgstr "غياب الطالب"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_session__credit_state
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_session_form_links
+msgid "Student Balance"
+msgstr "رصيد الطالب"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_family__student_count
+msgid "Student Count"
+msgstr "عدد الطلاب"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Students with a Lesson Balance"
+msgstr "طلاب لهم رصيد حصص"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_child__subscription_count
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_family__subscription_count
+msgid "Subscription Count"
+msgstr "عدد الاشتراكات"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/scheduled_action.py:0
+msgid "Subscription is active again"
+msgstr "الاشتراك نشط مرة أخرى"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/scheduled_action.py:0
+msgid "Subscription paused until %(date)s"
+msgstr "الاشتراك موقوف مؤقتًا حتى %(date)s"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/scheduled_action.py:0
+msgid "Subscription stopped; %(count)s future lessons cancelled"
+msgstr "تم إيقاف الاشتراك وإلغاء %(count)s حصة قادمة"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__category__absence
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment_batch__category__absence
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "Teacher Absence"
+msgstr "غياب المعلم"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__teacher_absent
+msgid "Teacher Absences"
+msgstr "غياب المعلم"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/people.py:0
+#: code:addons/wahy_management/models/session.py:0
+#: code:addons/wahy_management/models/subscription.py:0
+#: code:addons/wahy_management/wizard/adjustment_batch.py:0
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_pivot
+msgid "Teacher Adjustments"
+msgstr "خصومات وإضافات المعلم"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "Teacher Deductions"
+msgstr "خصومات المعلمين"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/people.py:0
+#: model:ir.actions.act_window,name:wahy_management.action_kpi
+#: model:ir.ui.menu,name:wahy_management.menu_kpi
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_kpi_graph
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_kpi_pivot
+msgid "Teacher KPIs"
+msgstr "مؤشرات أداء المعلمين"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_session_search_links
+msgid "Teacher Late"
+msgstr "تأخر المعلم"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_session__teacher_late_minutes
+msgid "Teacher Late (Minutes)"
+msgstr "تأخر المعلم (دقائق)"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/session.py:0
+msgid "Teacher absence • %(lesson)s"
+msgstr "غياب المعلم • %(lesson)s"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/adjustment.py:0
+msgid "The adjustment type does not match its category."
+msgstr "نوع البند لا يتوافق مع تصنيفه."
+
+#. module: wahy_management
+#: model_terms:ir.actions.act_window,help:wahy_management.action_kpi
+msgid ""
+"The score combines lesson delivery (50%), punctual starts (25%) and monthly "
+"reports (25%)."
+msgstr ""
+"الدرجة تجمع تنفيذ الحصص (50%) والالتزام بالمواعيد (25%) والتقارير الشهرية "
+"(25%)."
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "This Month"
+msgstr "هذا الشهر"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__month_net_adjustment
+msgid "This Month's Adjustments"
+msgstr "بنود هذا الشهر"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__current_invoice_id
+msgid "This Month's Invoice"
+msgstr "فاتورة هذا الشهر"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__current_payment_state
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "This Month's Payment"
+msgstr "دفع هذا الشهر"
+
+#. module: wahy_management
+#: model:ir.model.constraint,message:wahy_management.constraint_wahy_teacher_unique_employee
+msgid "This employee is already linked to a teacher."
+msgstr "هذا الموظف مرتبط بمعلم بالفعل."
+
+#. module: wahy_management
+#: model:ir.model.constraint,message:wahy_management.constraint_wahy_teacher_adjustment_unique_session_rule
+msgid "This lesson already has an automatic adjustment of this type."
+msgstr "هذه الحصة لها بند تلقائي من هذا النوع بالفعل."
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_wahy_session__is_makeup
+msgid "This lesson uses one lesson from the student's balance."
+msgstr "هذه الحصة تُخصم من رصيد الطالب."
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__state__draft
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_search
+msgid "To Review"
+msgstr "للمراجعة"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Today's Lessons"
+msgstr "حصص اليوم"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Today's schedule"
+msgstr "جدول اليوم"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_list
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_kpi_list
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_payroll_list
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/scheduled_action.py:0
+msgid "Unexpected error. Ask the administrator to check the log."
+msgstr "حدث خطأ غير متوقع. اطلب من مسؤول النظام مراجعة السجل."
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Unpaid Invoices"
+msgstr "فواتير غير مدفوعة"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+msgid "Unpaid invoices"
+msgstr "فواتير غير مدفوعة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_form_links
+msgid "Upcoming"
+msgstr "القادمة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__upcoming_lesson_count
+msgid "Upcoming Lessons"
+msgstr "الحصص القادمة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__month_used
+msgid "Used This Month"
+msgstr "المستخدم هذا الشهر"
+
+#. module: wahy_management
+#: model:ir.module.module,shortdesc:base.module_wahy_management
+msgid "Wahy Academy Management"
+msgstr "إدارة أكاديمية وحي"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_wahy_session
+msgid "Wahy Lesson or Trial"
+msgstr "حصة أو تجربة"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_wahy_progress
+msgid "Wahy Progress Report"
+msgstr "تقرير التقدم"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_wahy_scheduled_action
+msgid "Wahy Scheduled Action"
+msgstr "إجراء مجدول"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_wahy_child
+msgid "Wahy Student"
+msgstr "طالب"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_wahy_subscription
+msgid "Wahy Subscription"
+msgstr "اشتراك"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_wahy_teacher
+msgid "Wahy Teacher"
+msgstr "معلم"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_wahy_teacher_adjustment
+msgid "Wahy Teacher Deduction or Addition"
+msgstr "خصم أو إضافة للمعلم"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_wahy_teacher_kpi
+msgid "Wahy Teacher Monthly KPIs"
+msgstr "مؤشرات أداء المعلم الشهرية"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_wahy_teacher_payroll
+msgid "Wahy Teacher Monthly Payroll Statement"
+msgstr "كشف مرتب المعلم الشهري"
+
+#. module: wahy_management
+#: model:ir.actions.server,name:wahy_management.cron_missed_reports_ir_actions_server
+msgid "Wahy: deductions for missing monthly reports"
+msgstr "وحي: خصومات التقارير الشهرية الناقصة"
+
+#. module: wahy_management
+#: model:ir.actions.server,name:wahy_management.cron_scheduled_actions_ir_actions_server
+msgid "Wahy: run scheduled actions"
+msgstr "وحي: تنفيذ الإجراءات المجدولة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_form
+msgid "What should happen?"
+msgstr "ماذا يجب أن يحدث؟"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_form
+msgid "What should the assigned person do?"
+msgstr "ماذا يجب أن يفعل المسؤول؟"
+
+#. module: wahy_management
+#: model:ir.model.fields,help:wahy_management.field_wahy_scheduled_action__message
+msgid "What the follow-up task should say."
+msgstr "نص مهمة المتابعة."
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_form
+msgid "When and What"
+msgstr "متى وماذا"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_form
+msgid "e.g. Late start on Tuesday's lesson"
+msgstr "مثال: تأخير في حصة الثلاثاء"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_batch_form
+msgid "e.g. Ramadan bonus"
+msgstr "مثال: مكافأة رمضان"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/home.py:0
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_family__active_subscription_count
+msgid "Active Subscriptions"
+msgstr "الاشتراكات النشطة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_progress__month_held_count
+msgid "Attended"
+msgstr "حضر"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_batch_form
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_form
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_list
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__cancelled_count
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_scheduled_action__state__cancelled
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_teacher_adjustment__state__cancelled
+msgid "Cancelled"
+msgstr "ملغاة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__partner_id
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/people.py:0
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_family_form_links
+msgid "Conversations"
+msgstr "المحادثات"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__family_id
+msgid "Customer"
+msgstr "العميل"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/scheduled_action.py:0
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_scheduled_action__state__done
+msgid "Done"
+msgstr "تم"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__email
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#. module: wahy_management
+#: model:ir.model.fields.selection,name:wahy_management.selection__wahy_scheduled_action__state__failed
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_search
+msgid "Failed"
+msgstr "فشل"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/people.py:0
+msgid "Follow-up Tasks"
+msgstr "مهام المتابعة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid ""
+"Give every teacher, staff member, family and student its contact and "
+"employee record, reusing existing ones matched by login, email or phone."
+msgstr ""
+"إنشاء جهة اتصال وسجل موظف لكل معلم وموظف وأسرة وطالب ناقصه، مع إعادة استخدام"
+" الموجود بمطابقة حساب الدخول أو البريد أو الهاتف."
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_subscription__held_count
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__held
+msgid "Held"
+msgstr "انعقدت"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__kind
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment_batch__kind
+msgid "Kind"
+msgstr "النوع"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/people.py:0
+#: code:addons/wahy_management/models/progress.py:0
+#: code:addons/wahy_management/models/subscription.py:0
+#: model:ir.model.fields,field_description:wahy_management.field_account_bank_statement_line__wahy_lesson_count
+#: model:ir.model.fields,field_description:wahy_management.field_account_move__wahy_lesson_count
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_child_form_links
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_family_form_links
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_move_form_wahy_lessons
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "Lessons"
+msgstr "الحصص"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "Link Existing People"
+msgstr "ربط الأشخاص الحاليين"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "Link Now"
+msgstr "اربط الآن"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__month
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__month
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_search
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_kpi_search
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_payroll_search
+msgid "Month"
+msgstr "الشهر"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__notes
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "People Links"
+msgstr "ربط الأشخاص"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__phone
+msgid "Phone"
+msgstr "الهاتف"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/people.py:0
+#: code:addons/wahy_management/models/subscription.py:0
+msgid "Progress Reports"
+msgstr "تقارير التقدم"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__reason
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment_batch__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_child_form_links
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_subscription_form_links
+msgid "Reports"
+msgstr "التقارير"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__session_id
+msgid "Session"
+msgstr "الحصة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__state
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_scheduled_action_search
+msgid "Status"
+msgstr "الحالة"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__stop_reason
+msgid "Stop Reason"
+msgstr "سبب الإيقاف"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_child__contact_id
+msgid "Student Contact Card"
+msgstr "جهة اتصال الطالب"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/people.py:0
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_family_form_links
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_form_links
+msgid "Students"
+msgstr "الطلاب"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_child__subscription_ids
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_scheduled_action__subscription_id
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher__subscription_ids
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__subscription_id
+msgid "Subscription"
+msgstr "الاشتراك"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/people.py:0
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_child_form_links
+msgid "Subscriptions"
+msgstr "الاشتراكات"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment__teacher_id
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_kpi__teacher_id
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_payroll__teacher_id
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_form
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_adjustment_search
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_kpi_search
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_payroll_search
+#: model_terms:ir.ui.view,arch_db:wahy_management.view_teacher_kanban
+msgid "Teacher"
+msgstr "المعلم"
+
+#. module: wahy_management
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_child__active_teacher_ids
+#: model:ir.model.fields,field_description:wahy_management.field_wahy_teacher_adjustment_batch__teacher_ids
+msgid "Teachers"
+msgstr "المعلمون"
+
+#. module: wahy_management
+#. odoo-python
+#: code:addons/wahy_management/models/settings.py:0
+msgid ""
+"Teachers, staff, families and students are linked to their contacts and "
+"employees."
+msgstr ""
+"تم ربط المعلمين والموظفين والأسر والطلاب بجهات الاتصال وسجلات الموظفين."
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_res_users
+msgid "User"
+msgstr "المستخدم"
+
+#. module: wahy_management
+#: model_terms:ir.ui.view,arch_db:wahy_management.res_config_settings_view_form
+msgid "Wahy Academy"
+msgstr "أكاديمية وحي"
+
+#. module: wahy_management
+#: model:ir.model,name:wahy_management.model_wahy_family
+msgid "Wahy Customer"
+msgstr "عميل وحي"

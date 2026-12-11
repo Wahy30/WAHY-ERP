@@ -12,6 +12,9 @@ class TestWahyOperations(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Error-message checks are written in English; run them in English
+        # even when the database user works in Arabic.
+        cls.env = cls.env(context=dict(cls.env.context, lang="en_US"))
         cls.family = cls.env["wahy.family"].create({"name": "Synthetic family", "phone": "+15550101000"})
         cls.child = cls.env["wahy.child"].create({"name": "Synthetic student", "family_id": cls.family.id})
         cls.teacher = cls.env["wahy.teacher"].create({"name": "Synthetic teacher"})

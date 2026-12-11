@@ -1,36 +1,216 @@
+$wahy-emerald: #004335;
+$wahy-emerald-deep: #002a21;
+$wahy-gold: #c8a15a;
+$wahy-gold-soft: #e8d5a8;
+$wahy-cream: #fbf7ee;
+
 .wahy-launcher {
-    .wahy-launcher-header {
-        background: #004335;
-        color: #fff;
-        border-bottom: 2px solid #d4ac61;
-        text-align: center;
-        padding: 1.5rem;
-        img { width: 72px; height: 72px; object-fit: contain; }
-        h1 { margin: .5rem 0 0; font-size: 1.5rem; }
+    background: $wahy-cream;
+    color: #1f2a26;
+
+    .wahy-hero {
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(120% 140% at 85% 0%, #0b5d49 0%, $wahy-emerald 45%, $wahy-emerald-deep 100%);
+        color: $wahy-cream;
+        border-bottom: 3px solid $wahy-gold;
+        box-shadow: 0 10px 30px rgba(0, 42, 33, .25);
     }
-    .wahy-launcher-content {
-        max-width: 960px;
+    .wahy-hero-pattern {
+        position: absolute;
+        inset: 0;
+        opacity: .09;
+        background-image:
+            repeating-linear-gradient(45deg, $wahy-gold 0 1px, transparent 1px 22px),
+            repeating-linear-gradient(-45deg, $wahy-gold 0 1px, transparent 1px 22px);
+        pointer-events: none;
+    }
+    .wahy-hero-inner {
+        position: relative;
+        max-width: 1180px;
         margin: 0 auto;
-        padding: 1.5rem;
-        h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+        padding: 2rem 1.5rem 2.25rem;
+        display: flex;
+        align-items: center;
+        gap: 1.75rem;
     }
+    .wahy-hero-logo {
+        width: 112px;
+        height: 112px;
+        object-fit: contain;
+        filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .35));
+        flex: 0 0 auto;
+    }
+    .wahy-hero-eyebrow {
+        margin: 0;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+        font-size: .78rem;
+        color: $wahy-gold-soft;
+    }
+    .wahy-hero-text h1 {
+        margin: .25rem 0 .35rem;
+        font-size: 1.9rem;
+        font-weight: 600;
+        color: #fff;
+    }
+    .wahy-hero-date {
+        margin: 0;
+        color: rgba(251, 247, 238, .85);
+        .wahy-dot { margin: 0 .5rem; color: $wahy-gold; }
+    }
+
+    .wahy-launcher-content {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 1.75rem 1.5rem 3rem;
+    }
+    .wahy-section-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin: 1.75rem 0 .9rem;
+        color: $wahy-emerald;
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        &::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(200, 161, 90, .7), transparent);
+        }
+    }
+
+    .wahy-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 1rem;
+        margin-top: -3.25rem;
+        position: relative;
+    }
+    .wahy-card {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
+        column-gap: .85rem;
+        align-items: center;
+        text-align: start;
+        padding: 1rem 1.1rem;
+        border-radius: 1rem;
+        border: 1px solid rgba(200, 161, 90, .45);
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(0, 42, 33, .08);
+        transition: transform .15s ease, box-shadow .15s ease;
+        &:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(0, 42, 33, .14); }
+        &:focus-visible { outline: 3px solid $wahy-gold; outline-offset: 2px; }
+        .wahy-card-icon {
+            grid-row: span 2;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(0, 67, 53, .08);
+            color: $wahy-emerald;
+            font-size: 1.15rem;
+        }
+        .wahy-card-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; color: $wahy-emerald-deep; }
+        .wahy-card-label { font-size: .82rem; color: #5d6b66; }
+        &.wahy-card-gold .wahy-card-icon { background: rgba(200, 161, 90, .18); color: #8a6420; }
+        &.wahy-card-alert .wahy-card-icon { background: rgba(176, 58, 46, .12); color: #a23a2e; }
+        &.wahy-card-alert .wahy-card-value { color: #a23a2e; }
+    }
+
+    .wahy-today {
+        margin-top: .5rem;
+        .wahy-today-head { display: flex; align-items: center; justify-content: space-between; .wahy-section-title { flex: 1; } }
+    }
+    .wahy-today-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        border: 1px solid rgba(200, 161, 90, .35);
+        border-radius: 1rem;
+        overflow: hidden;
+    }
+    .wahy-today-row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: .7rem 1.1rem;
+        cursor: pointer;
+        border-bottom: 1px solid #f0eadb;
+        &:last-child { border-bottom: 0; }
+        &:hover { background: #fdfaf2; }
+        .wahy-today-time {
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            color: $wahy-emerald;
+            min-width: 3.5rem;
+        }
+        .wahy-today-main { flex: 1; display: flex; flex-direction: column; small { color: #6c7a75; } }
+        .wahy-today-state {
+            font-size: .75rem;
+            padding: .2rem .6rem;
+            border-radius: 999px;
+            background: #eef3f1;
+            color: $wahy-emerald;
+        }
+        &.wahy-state-held .wahy-today-state, &.wahy-state-attended .wahy-today-state { background: #e3f4ec; color: #1d7a4e; }
+        &.wahy-state-cancelled .wahy-today-state, &.wahy-state-teacher_absent .wahy-today-state,
+        &.wahy-state-student_absent .wahy-today-state, &.wahy-state-no_show .wahy-today-state { background: #fbecea; color: #a23a2e; }
+    }
+    .wahy-today-empty {
+        padding: 1rem 1.1rem;
+        background: #fff;
+        border-radius: 1rem;
+        border: 1px dashed rgba(200, 161, 90, .6);
+        color: #6c7a75;
+    }
+
     .wahy-launcher-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(140px, 220px));
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
         gap: 1rem;
     }
     .wahy-launcher-tile {
         display: flex;
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        min-height: 132px;
-        gap: .75rem;
-        border: 1px solid #d4ac61;
-        border-radius: 12px;
+        align-items: flex-start;
+        gap: .55rem;
+        min-height: 140px;
+        padding: 1.15rem 1.2rem;
+        text-align: start;
+        border: 1px solid rgba(200, 161, 90, .45);
+        border-radius: 1rem;
         color: inherit;
-        background: var(--body-bg, transparent);
-        i { font-size: 2rem; color: #a67c32; }
-        &:focus-visible { outline: 3px solid #d4ac61; outline-offset: 3px; }
+        background: linear-gradient(180deg, #fff 0%, #fffdf8 100%);
+        box-shadow: 0 4px 14px rgba(0, 42, 33, .05);
+        transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+        &:hover { transform: translateY(-3px); border-color: $wahy-gold; box-shadow: 0 14px 30px rgba(0, 42, 33, .12); }
+        &:focus-visible { outline: 3px solid $wahy-gold; outline-offset: 3px; }
+        .wahy-tile-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, $wahy-emerald, #0b5d49);
+            color: $wahy-gold-soft;
+            font-size: 1.3rem;
+            box-shadow: inset 0 0 0 1px rgba(200, 161, 90, .6);
+        }
+        .wahy-tile-name { font-weight: 600; font-size: 1rem; color: $wahy-emerald-deep; }
+        .wahy-tile-hint { font-size: .8rem; color: #6c7a75; }
+    }
+}
+
+@media (max-width: 767.98px) {
+    .wahy-launcher {
+        .wahy-hero-inner { flex-direction: column; text-align: center; padding-bottom: 3.5rem; }
+        .wahy-hero-logo { width: 88px; height: 88px; }
+        .wahy-hero-text h1 { font-size: 1.45rem; }
+        .wahy-cards { grid-template-columns: repeat(2, 1fr); }
     }
 }

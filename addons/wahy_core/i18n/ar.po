@@ -46,3 +46,130 @@ msgstr "التنسيق"
 #: model:res.groups,name:wahy_core.group_wahy_teacher
 msgid "Teacher"
 msgstr "المدرس"
+
+#. module: wahy_core
+#: model:res.groups.privilege,name:wahy_core.privilege_wahy_roles
+msgid "Academy role"
+msgstr "الدور في الأكاديمية"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.xml:0
+msgid "Academy sections"
+msgstr "أقسام الأكاديمية"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Actions planned ahead"
+msgstr "إجراءات مجدولة مسبقًا"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Attendance and pipeline"
+msgstr "الحضور ومسار العملاء"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Families, trials and follow-ups"
+msgstr "الأسر والتجارب والمتابعات"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Good afternoon"
+msgstr "نهارك سعيد"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Good evening"
+msgstr "مساء الخير"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Good morning"
+msgstr "صباح الخير"
+
+#. module: wahy_core
+#: model:res.groups.privilege,placeholder:wahy_core.privilege_wahy_roles
+msgid "No"
+msgstr "لا"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.xml:0
+msgid "No available sections."
+msgstr "لا توجد أقسام متاحة."
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.xml:0
+msgid "No lessons today."
+msgstr "لا توجد حصص اليوم."
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Numbers at a glance"
+msgstr "الأرقام في لمحة"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Payroll, deductions and invoices"
+msgstr "المرتبات والخصومات والفواتير"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Preferences and rules"
+msgstr "التفضيلات والقواعد"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.xml:0
+msgid "See all"
+msgstr "عرض الكل"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Teacher KPIs"
+msgstr "مؤشرات أداء المعلمين"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Teachers, plans and lessons"
+msgstr "المعلمون والاشتراكات والحصص"
+
+#. module: wahy_core
+#: model:ir.module.category,name:wahy_core.category_wahy_roles
+msgid "Wahy Academy Roles"
+msgstr "أدوار أكاديمية وحي"
+
+#. module: wahy_core
+#: model:ir.module.module,shortdesc:base.module_wahy_core
+msgid "Wahy Core"
+msgstr "وحي الأساسي"
+
+#. module: wahy_core
+#: model:ir.actions.client,name:wahy_core.action_wahy_launcher
+#: model:ir.ui.menu,name:wahy_core.menu_wahy_launcher
+msgid "Wahy Home"
+msgstr "الرئيسية"
+
+#. module: wahy_core
+#: model:res.groups,name:wahy_core.group_wahy_staff
+msgid "Wahy Staff"
+msgstr "فريق وحي"
+
+#. module: wahy_core
+#. odoo-javascript
+#: code:addons/wahy_core/static/src/launcher/launcher.js:0
+msgid "Your lessons and students"
+msgstr "حصصك وطلابك"

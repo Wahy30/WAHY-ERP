@@ -2,22 +2,66 @@
 <templates xml:space="preserve">
     <t t-name="wahy_core.Launcher">
         <main class="wahy-launcher h-100 overflow-auto">
-            <header class="wahy-launcher-header">
-                <img src="/wahy_core/static/img/wahy-logo.png" alt="Wahy Academy"/>
-                <h1>Wahy ERP</h1>
+            <header class="wahy-hero">
+                <div class="wahy-hero-pattern" aria-hidden="true"/>
+                <div class="wahy-hero-inner">
+                    <img class="wahy-hero-logo" src="/wahy_core/static/img/wahy-logo.png" alt="Wahy Academy"/>
+                    <div class="wahy-hero-text">
+                        <p class="wahy-hero-eyebrow">Wahy Academy</p>
+                        <h1><t t-out="this.greeting"/>, <t t-out="this.userName"/></h1>
+                        <p class="wahy-hero-date">
+                            <span t-out="this.dates.gregorian"/>
+                            <t t-if="this.dates.hijri"><span class="wahy-dot">•</span><span t-out="this.dates.hijri"/></t>
+                        </p>
+                    </div>
+                </div>
             </header>
             <section class="wahy-launcher-content">
-                <h2>Academy sections</h2>
+                <t t-if="this.state.insights">
+                    <t t-call="wahy_core.LauncherInsights"/>
+                </t>
+                <h2 class="wahy-section-title">Academy sections</h2>
                 <div class="wahy-launcher-grid">
                     <t t-foreach="this.entries" t-as="entry" t-key="entry.id">
                         <button class="wahy-launcher-tile" type="button" t-on-click="() => this.open(entry)" t-att-data-menu-xmlid="entry.xmlid">
-                            <i t-att-class="'fa ' + entry.icon" aria-hidden="true"/>
-                            <span t-out="entry.name"/>
+                            <span class="wahy-tile-icon"><i class="oi" t-att-data-icon="entry.icon" aria-hidden="true"/></span>
+                            <span class="wahy-tile-name" t-out="entry.name"/>
+                            <span class="wahy-tile-hint" t-if="entry.hint" t-out="entry.hint"/>
                         </button>
                     </t>
                 </div>
                 <p t-if="!this.entries.length">No available sections.</p>
             </section>
         </main>
+    </t>
+    <t t-name="wahy_core.LauncherInsights">
+        <div class="wahy-cards">
+            <t t-foreach="this.state.insights.cards" t-as="card" t-key="card.key">
+                <button type="button" t-att-class="'wahy-card wahy-card-' + card.tone" t-on-click="() => this.openAction(card.action)">
+                    <span class="wahy-card-icon"><i class="oi" t-att-data-icon="card.icon" aria-hidden="true"/></span>
+                    <span class="wahy-card-value" t-out="card.value"/>
+                    <span class="wahy-card-label" t-out="card.label"/>
+                </button>
+            </t>
+        </div>
+        <div class="wahy-today" t-if="this.state.insights.today">
+            <div class="wahy-today-head">
+                <h2 class="wahy-section-title" t-out="this.state.insights.today_title"/>
+                <button type="button" class="btn btn-link" t-if="this.state.insights.today_action" t-on-click="() => this.openAction(this.state.insights.today_action)">See all</button>
+            </div>
+            <ul class="wahy-today-list" t-if="this.state.insights.today.length">
+                <t t-foreach="this.state.insights.today" t-as="row" t-key="row.id">
+                    <li t-att-class="'wahy-today-row wahy-state-' + row.state" t-on-click="() => this.openAction(row.action)">
+                        <span class="wahy-today-time" t-out="row.time"/>
+                        <span class="wahy-today-main">
+                            <strong t-out="row.student"/>
+                            <small t-out="row.teacher"/>
+                        </span>
+                        <span class="wahy-today-state" t-out="row.state_label"/>
+                    </li>
+                </t>
+            </ul>
+            <p class="wahy-today-empty" t-else="">No lessons today.</p>
+        </div>
     </t>
 </templates>

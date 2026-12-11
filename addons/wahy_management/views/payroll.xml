@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payroll_list" model="ir.ui.view">
+        <field name="name">wahy.teacher.payroll.list</field>
+        <field name="model">wahy.teacher.payroll</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-warning="to_review_count &gt; 0">
+                <field name="month" widget="date" options="{'format': 'MMMM yyyy'}"/>
+                <field name="teacher_id"/>
+                <field name="paid_lessons" sum="Total"/>
+                <field name="paid_hours" sum="Total"/>
+                <field name="pay_basis" optional="show"/>
+                <field name="hourly_rate" optional="show"/>
+                <field name="gross_amount" sum="Total"/>
+                <field name="additions" sum="Total" decoration-success="additions &gt; 0"/>
+                <field name="deductions" sum="Total" decoration-danger="deductions &gt; 0"/>
+                <field name="net_amount" sum="Total" class="fw-bold"/>
+                <field name="to_review_count" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_payroll_pivot" model="ir.ui.view">
+        <field name="name">wahy.teacher.payroll.pivot</field>
+        <field name="model">wahy.teacher.payroll</field>
+        <field name="arch" type="xml">
+            <pivot string="Payroll">
+                <field name="teacher_id" type="row"/>
+                <field name="month" type="col" interval="month"/>
+                <field name="net_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_payroll_search" model="ir.ui.view">
+        <field name="name">wahy.teacher.payroll.search</field>
+        <field name="model">wahy.teacher.payroll</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="teacher_id"/>
+                <filter name="filter_month" string="Month" date="month" default_period="month"/>
+                <filter name="filter_review" string="Has Adjustments to Review" domain="[('to_review_count', '&gt;', 0)]"/>
+                <group>
+                    <filter name="group_month" string="Month" context="{'group_by': 'month:month'}"/>
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_payroll" model="ir.actions.act_window">
+        <field name="name">Monthly Payroll</field>
+        <field name="res_model">wahy.teacher.payroll</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="view_payroll_search"/>
+        <field name="context">{'search_default_filter_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No paid lessons or adjustments for this period</p>
+            <p>Set each teacher's hourly rate on the teacher profile to calculate pay.</p>
+        </field>
+    </record>
+</odoo>

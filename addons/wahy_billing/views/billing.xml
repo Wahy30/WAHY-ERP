@@ -8,17 +8,15 @@
                 <button name="action_open_family_invoice_wizard" type="object" string="Prepare Family Invoice"
                         groups="account.group_account_invoice" invisible="not billing_package_id"/>
             </xpath>
-            <xpath expr="//form/sheet/group[1]" position="before">
-                <div class="oe_button_box" name="button_box">
-                    <button name="action_open_billing_invoices" type="object" class="oe_stat_button"
-                            icon="fa-pencil-square-o" invisible="not billing_invoice_count">
-                        <field name="billing_invoice_count" widget="statinfo" string="Invoices"/>
-                    </button>
-                </div>
-            </xpath>
+            <div name="button_box" position="inside">
+                <button name="action_open_billing_invoices" type="object" class="oe_stat_button"
+                        icon="receipt_long" invisible="not billing_invoice_count">
+                    <field name="billing_invoice_count" widget="statinfo" string="Invoices"/>
+                </button>
+            </div>
             <field name="duration_minutes" position="before">
-                <field name="billing_package_id" options="{'no_create': True}"/>
-                <field name="billing_company_id" invisible="not billing_package_id" required="billing_package_id"/>
+                <field name="billing_package_id" options="{'no_create': True}" placeholder="Monthly package"/>
+                <field name="billing_company_id" invisible="not billing_package_id" required="billing_package_id" groups="base.group_multi_company"/>
             </field>
         </field>
     </record>
@@ -29,7 +27,7 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_open_wahy_subscriptions" type="object" class="oe_stat_button"
-                        icon="fa-calendar" invisible="not wahy_subscription_count">
+                        icon="calendar_today" invisible="not wahy_subscription_count">
                     <field name="wahy_subscription_count" widget="statinfo" string="Subscriptions"/>
                 </button>
             </xpath>

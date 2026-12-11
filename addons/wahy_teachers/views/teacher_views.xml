@@ -4,7 +4,7 @@
         <field name="name">wahy.teacher.list</field>
         <field name="model">wahy.teacher</field>
         <field name="arch" type="xml">
-            <list>
+            <list sample="1">
                 <field name="name"/>
                 <field name="max_weekly_minutes"/>
                 <field name="create_date" optional="hide"/>
@@ -17,11 +17,21 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
-                    <group>
-                        <field name="name"/>
-                        <field name="max_weekly_minutes"/>
-                        <field name="active"/>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title" name="title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Teacher's full name"/></h1>
+                    </div>
+                    <group name="main">
+                        <group name="teaching" string="Teaching">
+                            <field name="max_weekly_minutes"/>
+                        </group>
+                        <group name="account" string="Account">
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
                     </group>
+                    <notebook name="notebook"/>
                 </sheet>
                 <chatter/>
             </form>
@@ -43,6 +53,10 @@
         <field name="res_model">wahy.teacher</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_wahy_teacher_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first teacher</p>
+            <p>Teachers carry their schedule, students, reports and monthly pay in one place.</p>
+        </field>
     </record>
     <menuitem id="menu_wahy_teachers" name="Teachers" parent="wahy_core.menu_wahy_root" action="action_wahy_teacher" sequence="10" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management"/>
 </odoo>
