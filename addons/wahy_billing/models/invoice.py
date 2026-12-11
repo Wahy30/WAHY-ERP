@@ -40,20 +40,6 @@ class AccountMoveLine(models.Model):
     )
 
 
-    wahy_subscription_can_open = fields.Boolean(compute="_compute_wahy_subscription_can_open")
-
-    @api.depends("wahy_subscription_id")
-    @api.depends_context("uid", "company")
-    def _compute_wahy_subscription_can_open(self):
-        for line in self:
-            line.wahy_subscription_can_open = bool(line.wahy_subscription_id._filtered_access("read"))
-
-    def action_open_wahy_subscription(self):
-        self.ensure_one()
-        self.check_access("read")
-        return _subscription_action(self.wahy_subscription_id._filtered_access("read"))
-
-
 def _subscription_action(subscriptions):
     if not subscriptions:
         raise AccessError(subscriptions.env._("There are no linked subscriptions you can open."))

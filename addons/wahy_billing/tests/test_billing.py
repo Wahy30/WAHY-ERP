@@ -81,9 +81,6 @@ class TestFamilyBilling(AccountTestInvoicingCommon):
         self.assertEqual(actor_invoice.wahy_subscription_count, 2)
         action = actor_invoice.action_open_wahy_subscriptions()
         self.assertEqual(set(action["domain"][0][2]), set((first | second).ids))
-        for line in actor_invoice.invoice_line_ids:
-            self.assertTrue(line.wahy_subscription_can_open)
-            self.assertEqual(line.action_open_wahy_subscription()["res_id"], line.wahy_subscription_id.id)
         self.assertEqual(self._draft(second, "2026-12-25"), invoice)
         self.assertEqual(len(invoice.invoice_line_ids), 2)
         actor_subscriptions = (first | second).with_user(self.biller)
@@ -124,12 +121,8 @@ class TestFamilyBilling(AccountTestInvoicingCommon):
         )
         restricted = invoice.with_user(accountant)
         self.assertEqual(restricted.wahy_subscription_count, 0)
-        line = restricted.invoice_line_ids
-        self.assertFalse(line.wahy_subscription_can_open)
         with self.assertRaises(AccessError):
             restricted.action_open_wahy_subscriptions()
-        with self.assertRaises(AccessError):
-            line.action_open_wahy_subscription()
 
     def test_package_and_product_names_follow_language(self):
         from odoo.addons.wahy_billing.packages import translate_monthly_packages

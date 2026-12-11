@@ -33,12 +33,6 @@
                     <field name="wahy_subscription_count" widget="statinfo" string="Subscriptions"/>
                 </button>
             </xpath>
-            <xpath expr="//field[@name='invoice_line_ids']/list" position="inside">
-                <field name="wahy_subscription_can_open" column_invisible="True"/>
-                <button name="action_open_wahy_subscription" type="object" icon="fa-external-link"
-                        string="Open Subscription" title="Open this student's subscription"
-                        column_invisible="not parent.wahy_subscription_count" invisible="not wahy_subscription_can_open"/>
-            </xpath>
         </field>
     </record>
     <record id="family_invoice_wizard_form" model="ir.ui.view">
