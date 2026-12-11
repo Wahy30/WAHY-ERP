@@ -35,10 +35,10 @@ $wahy-cream: #fbf7ee;
         gap: 1.75rem;
     }
     .wahy-hero-logo {
-        width: 112px;
-        height: 112px;
+        width: 136px;
+        height: 136px;
         object-fit: contain;
-        filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .35));
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .18));
         flex: 0 0 auto;
     }
     .wahy-hero-eyebrow {
@@ -209,7 +209,7 @@ $wahy-cream: #fbf7ee;
 @media (max-width: 767.98px) {
     .wahy-launcher {
         .wahy-hero-inner { flex-direction: column; text-align: center; padding-bottom: 3.5rem; }
-        .wahy-hero-logo { width: 88px; height: 88px; }
+        .wahy-hero-logo { width: 124px; height: 124px; }
         .wahy-hero-text h1 { font-size: 1.45rem; }
         .wahy-cards { grid-template-columns: repeat(2, 1fr); }
     }
