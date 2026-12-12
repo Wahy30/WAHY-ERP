@@ -20,7 +20,31 @@ class WahyMeetingEvent(models.Model):
     name = fields.Char(string="Name")
     email = fields.Char(string="Email")
     is_host = fields.Boolean(string="Host")
+    role = fields.Selection([("teacher", "Teacher"), ("student", "Student / Family"), ("other", "Other")],
+                            string="Who", default="other", index=True,
+                            help="Odoo meeting: the teacher is the person signed in with the teacher's Odoo login; "
+                                 "anyone joining by the link counts as the student or family. Zoom: the teacher is "
+                                 "the meeting host, or the person whose Zoom email or name matches the teacher.")
     at = fields.Datetime(string="Time", required=True)
+    outside_lesson = fields.Boolean(string="Outside Lesson Time", compute="_compute_links", store=True,
+                                    help="Joined the room when none of its lessons was due, so no lesson was updated.")
+    channel_id = fields.Many2one("discuss.channel", string="Odoo Meeting Room", index="btree_not_null",
+                                 ondelete="cascade")
+    subscription_id = fields.Many2one("wahy.subscription", string="Subscription", index="btree_not_null",
+                                      compute="_compute_links", store=True)
+    teacher_id = fields.Many2one("wahy.teacher", string="Teacher", index="btree_not_null",
+                                 compute="_compute_links", store=True)
+    child_id = fields.Many2one("wahy.child", string="Student", index="btree_not_null",
+                               compute="_compute_links", store=True)
+
+    @api.depends("session_id", "channel_id")
+    def _compute_links(self):
+        for event in self:
+            subscription = event.session_id.subscription_id or event.channel_id.wahy_subscription_id
+            event.subscription_id = subscription
+            event.teacher_id = event.session_id.teacher_id or subscription.teacher_id
+            event.child_id = event.session_id.child_id or subscription.child_id
+            event.outside_lesson = not event.session_id
 
     @api.model
     def _wahy_record_zoom(self, body):
@@ -46,10 +70,23 @@ class WahyMeetingEvent(models.Model):
             "participant_key": person.get("participant_uuid") or person.get("user_id") or person.get("id"),
             "name": person.get("user_name") or "", "email": (person.get("email") or "").strip().lower(),
             "is_host": bool(host_id and person.get("id") and person.get("id") == host_id),
+            "role": self._wahy_zoom_role(session, person, host_id),
             "at": at,
         })
         if kind == "ended" and session:
             session._wahy_apply_events()
+
+    @api.model
+    def _wahy_zoom_role(self, session, person, host_id):
+        if not person:
+            return "other"
+        teacher = session.teacher_id
+        email = (person.get("email") or "").strip().lower()
+        name = (person.get("user_name") or "").strip().lower()
+        if (host_id and person.get("id") == host_id) or (teacher.email and email == teacher.email.strip().lower()) \
+                or (teacher.name and name == teacher.name.strip().lower()):
+            return "teacher"
+        return "student"
 
     def _wahy_rows(self):
         """Pair each join with the next leave of the same participant."""
@@ -58,7 +95,7 @@ class WahyMeetingEvent(models.Model):
             key = event.participant_key or event.email or event.name
             if event.event_type == "joined":
                 row = {"name": event.name or "", "email": event.email or "", "join": event.at, "leave": None,
-                       "host": event.is_host}
+                       "host": event.is_host, "role": event.role}
                 rows.append(row)
                 open_rows[key] = row
             elif event.event_type == "left" and key in open_rows:
@@ -89,22 +126,30 @@ class DiscussRtcSession(models.Model):
         return found
 
     def _wahy_log(self, kind, when):
-        lessons = self._wahy_lessons()
-        if not lessons:
+        rooms = self.channel_id.sudo().filtered("wahy_subscription_id")
+        if not rooms:
             return
+        lessons = self._wahy_lessons()
         Event = self.env["wahy.meeting.event"].sudo()
         for rtc in self.sudo():
-            lesson = lessons.get(rtc.channel_id.id)
-            if not lesson:
+            room = rtc.channel_id
+            if room not in rooms:
                 continue
+            lesson = lessons.get(room.id, self.env["wahy.session"])
             member = rtc.channel_member_id
             partner, guest = member.partner_id, member.guest_id
-            teacher_partner = lesson.teacher_id.user_id.partner_id
+            teacher = lesson.teacher_id or room.wahy_teacher_id
+            teacher_partner = teacher.sudo().user_id.partner_id
+            is_teacher = bool(teacher_partner and partner == teacher_partner)
             Event.create({
-                "session_id": lesson.id, "provider": "odoo", "meeting_ref": lesson.meeting_ref,
-                "event_type": kind, "participant_key": f"member-{member.id}",
+                "session_id": lesson.id or False, "channel_id": room.id, "provider": "odoo",
+                "meeting_ref": lesson.meeting_ref or f"odoo-{room.id}", "event_type": kind,
+                "participant_key": f"member-{member.id}",
                 "name": partner.name or guest.name or "", "email": (partner.email or "").strip().lower(),
-                "is_host": bool(teacher_partner and partner == teacher_partner), "at": when,
+                "is_host": is_teacher,
+                "role": "teacher" if is_teacher else ("student" if guest or partner in (
+                    room.wahy_family_id.partner_id | room.wahy_child_id.student_partner_id) else "other"),
+                "at": when,
             })
 
     @api.model_create_multi

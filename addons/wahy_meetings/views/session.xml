@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
                 <button name="action_open_meeting_events" type="object" class="oe_stat_button" icon="calendar_today"
-                        invisible="not meeting_event_count">
+                        invisible="not meeting_ref">
                     <field name="meeting_event_count" widget="statinfo" string="Join and Leave"/>
                 </button>
             </div>
@@ -19,14 +19,21 @@
                         icon="add" invisible="meeting_ref or not id"/>
                 <field name="meeting_ref" invisible="not meeting_ref"/>
                 <field name="zoom_room_id" invisible="not zoom_room_id"/>
-                <field name="teacher_join_url" widget="CopyClipboardChar" invisible="not meeting_ref"/>
+                <field name="meeting_channel_id" invisible="not meeting_channel_id"/>
+                <button name="action_open_meeting_room" type="object" string="Open Meeting Room" icon="videocam"
+                        class="btn-link" invisible="not meeting_channel_id"/>
+                <button name="action_open_meeting_room_links" type="object" string="Room and Its Links" icon="link"
+                        class="btn-link" invisible="not meeting_channel_id"/>
+                <field name="teacher_join_url" widget="CopyClipboardChar" invisible="not meeting_ref or meeting_provider == 'odoo'"/>
                 <field name="student_join_url" widget="CopyClipboardChar" invisible="not meeting_ref"/>
             </field>
             <group name="preview" position="after">
                 <group string="Attendance from the Meeting" name="meeting_attendance" invisible="not meeting_ref">
                     <field name="attendance_review" invisible="not attendance_review" decoration-warning="1"/>
                     <field name="attendance_source"/>
+                    <field name="teacher_identification"/>
                     <field name="teacher_joined_at"/>
+                    <field name="student_joined_at"/>
                     <field name="actual_start"/>
                     <field name="actual_end"/>
                     <field name="actual_minutes"/>

@@ -379,4 +379,30 @@
             </xpath>
         </field>
     </record>
+    <record id="view_subscription_form_invoices" model="ir.ui.view">
+        <field name="name">wahy.subscription.form.invoices</field>
+        <field name="model">wahy.subscription</field>
+        <field name="inherit_id" ref="wahy_operations.view_subscription_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_invoices" type="object" class="oe_stat_button" icon="receipt_long"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_accountant,wahy_core.group_wahy_coordination">
+                    <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_child_form_invoices" model="ir.ui.view">
+        <field name="name">wahy.child.form.invoices</field>
+        <field name="model">wahy.child</field>
+        <field name="inherit_id" ref="wahy_operations.view_child_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_invoices" type="object" class="oe_stat_button" icon="receipt_long"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_accountant,wahy_core.group_wahy_coordination">
+                    <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                </button>
+            </div>
+        </field>
+    </record>
 </odoo>

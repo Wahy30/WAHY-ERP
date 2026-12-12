@@ -12,3 +12,4 @@ from . import settings
 from . import home
 from . import people_links
 from . import integrity
+from . import invoice_links

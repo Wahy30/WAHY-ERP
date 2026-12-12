@@ -4,10 +4,16 @@
         <field name="name">wahy.meeting.event.list</field>
         <field name="model">wahy.meeting.event</field>
         <field name="arch" type="xml">
-            <list create="false" edit="false" decoration-success="event_type == 'joined'" decoration-muted="event_type == 'left'">
+            <list create="false" edit="false" decoration-warning="outside_lesson" decoration-bf="role == 'teacher'">
                 <field name="at"/>
-                <field name="event_type" widget="badge"/>
+                <field name="event_type" widget="badge" decoration-success="event_type == 'joined'" decoration-muted="event_type == 'left'"/>
+                <field name="role" widget="badge" decoration-info="role == 'teacher'" decoration-success="role == 'student'"/>
                 <field name="name"/>
+                <field name="teacher_id" optional="show"/>
+                <field name="child_id" optional="show"/>
+                <field name="subscription_id" optional="hide"/>
+                <field name="channel_id" optional="hide"/>
+                <field name="outside_lesson" optional="show"/>
                 <field name="email" optional="hide"/>
                 <field name="is_host" optional="hide"/>
                 <field name="session_id"/>
@@ -26,7 +32,13 @@
                         <group>
                             <field name="session_id"/>
                             <field name="event_type"/>
+                            <field name="role"/>
                             <field name="at"/>
+                            <field name="outside_lesson"/>
+                            <field name="subscription_id"/>
+                            <field name="teacher_id"/>
+                            <field name="child_id"/>
+                            <field name="channel_id"/>
                         </group>
                         <group>
                             <field name="name"/>
@@ -40,6 +52,38 @@
             </form>
         </field>
     </record>
+    <record id="view_meeting_event_search" model="ir.ui.view">
+        <field name="name">wahy.meeting.event.search</field>
+        <field name="model">wahy.meeting.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="teacher_id"/>
+                <field name="child_id"/>
+                <field name="session_id"/>
+                <field name="subscription_id"/>
+                <field name="name"/>
+                <filter name="teacher" string="Teacher" domain="[('role', '=', 'teacher')]"/>
+                <filter name="student" string="Student / Family" domain="[('role', '=', 'student')]"/>
+                <filter name="outside" string="Outside Lesson Time" domain="[('outside_lesson', '=', True)]"/>
+                <filter name="joined" string="Joined" domain="[('event_type', '=', 'joined')]"/>
+                <filter name="today" string="Today" date="at" default_period="today"/>
+                <group>
+                    <filter name="group_lesson" string="Lesson" context="{'group_by': 'session_id'}"/>
+                    <filter name="group_teacher" string="Teacher" context="{'group_by': 'teacher_id'}"/>
+                    <filter name="group_role" string="Who" context="{'group_by': 'role'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_meeting_event" model="ir.actions.act_window">
+        <field name="name">Join and Leave Times</field>
+        <field name="res_model">wahy.meeting.event</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_meeting_event_search"/>
+    </record>
+    <menuitem id="menu_meeting_events" name="Join and Leave Times" parent="wahy_operations.menu_education"
+              action="action_meeting_event" sequence="35"
+              groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
     <record id="view_zoom_room_list" model="ir.ui.view">
         <field name="name">wahy.zoom.room.list</field>
         <field name="model">wahy.zoom.room</field>

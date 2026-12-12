@@ -36,6 +36,10 @@ class WahySession(models.Model):
     actual_end = fields.Datetime(string="Actual End", copy=False)
     actual_minutes = fields.Integer(string="Actual Duration (Minutes)", compute="_compute_actual_minutes", store=True)
     teacher_joined_at = fields.Datetime(string="Teacher Joined", copy=False)
+    student_joined_at = fields.Datetime(string="Student Joined", copy=False)
+    teacher_identification = fields.Char(
+        string="How the Teacher Is Recognized", compute="_compute_teacher_identification",
+        help="Who counts as the teacher when join and leave times are read from the meeting.")
     attendance_review = fields.Char(string="Attendance Needs Review", readonly=True, copy=False)
     zoom_room_id = fields.Many2one("wahy.zoom.room", string="Zoom Room", copy=False, readonly=True)
     teacher_join_url = fields.Char(string="Teacher's Link", compute="_compute_personal_links")
@@ -66,6 +70,32 @@ class WahySession(models.Model):
                 session.student_join_url = url + glue + "uname=" + quote(session.child_id.name or "")
             else:
                 session.teacher_join_url = session.student_join_url = url or False
+
+    @api.depends("meeting_provider", "teacher_id.user_id")
+    def _compute_teacher_identification(self):
+        for session in self:
+            if session.meeting_provider == "odoo":
+                login = session.teacher_id.sudo().user_id
+                session.teacher_identification = (
+                    _("Signed in to Odoo as %s. Anyone opening the student's link counts as the student.", login.name)
+                    if login else _("This teacher has no Odoo login yet, so the system can't tell them apart."))
+            elif session.meeting_provider == "zoom":
+                session.teacher_identification = _(
+                    "The Zoom meeting host, or the person whose Zoom email or name matches the teacher.")
+            elif session.meeting_provider == "meet":
+                session.teacher_identification = _("Google Meet attendance is entered by hand.")
+            else:
+                session.teacher_identification = False
+
+    def action_open_meeting_room(self):
+        self.ensure_one()
+        if self.meeting_channel_id:
+            return self.env["discuss.channel"]._wahy_open_in_discuss(self.meeting_channel_id)
+        return False
+
+    def action_open_meeting_room_links(self):
+        self.ensure_one()
+        return self.meeting_channel_id.action_wahy_open_room()
 
     def _compute_meeting_event_count(self):
         counts = {session.id: count for session, count in self.env["wahy.meeting.event"].sudo()._read_group(
@@ -146,9 +176,12 @@ class WahySession(models.Model):
                 "name": _("Lessons: %s", subscription.display_name or self._wahy_meeting_title()),
                 "channel_type": "channel", "group_public_id": False,
                 "description": _("Lesson meeting room"),
+                "wahy_subscription_id": subscription.id or False,
             })
             if subscription:
                 subscription.meeting_channel_id = channel
+        if subscription and not channel.wahy_subscription_id:
+            channel.wahy_subscription_id = subscription
         partner = self.teacher_id.sudo().user_id.partner_id
         if partner and partner not in channel.channel_member_ids.partner_id:
             channel._add_members(partners=partner)
@@ -263,16 +296,21 @@ class WahySession(models.Model):
         teacher = self.teacher_id
         email = (teacher.email or "").strip().lower()
         name = (teacher.name or "").strip().lower()
-        mine = [row for row in rows if (email and row["email"] == email) or row["name"].strip().lower() == name]
-        hosts = [row for row in rows if row.get("host")]
-        if not mine and len(hosts) == 1 and len(rows) > 1:
-            mine = hosts
+        if any(row.get("role") for row in rows):
+            mine = [row for row in rows if row.get("role") == "teacher"]
+        else:
+            mine = [row for row in rows if (email and row["email"] == email) or row["name"].strip().lower() == name]
+            hosts = [row for row in rows if row.get("host")]
+            if not mine and len(hosts) == 1 and len(rows) > 1:
+                mine = hosts
         vals = {
             "actual_start": min(row["join"] for row in rows),
             "actual_end": max((row["leave"] or row["join"]) for row in rows),
             "attendance_source": source,
         }
-        others = [row for row in rows if row not in mine]
+        others = [row for row in rows if row not in mine and row.get("role") != "other"]
+        if others:
+            vals["student_joined_at"] = min(row["join"] for row in others)
         lesson = self.kind == "lesson"
         open_state = self.state in ("scheduled", "booked")
         review = False

@@ -117,3 +117,31 @@ class TestWahyMeetings(TransactionCase):
         self.assertEqual(lesson.attendance_source, "odoo")
         self.assertEqual(lesson.state, "held")
         self.assertEqual(lesson.teacher_late_minutes, 8)
+        self.assertTrue(lesson.student_joined_at)
+        self.assertEqual(set(lesson.meeting_event_ids.mapped("role")), {"teacher", "student"})
+
+    def test_room_logs_calls_outside_lesson_time_and_links_everything(self):
+        user = self.env["res.users"].create({
+            "name": "Room Teacher", "login": "room.teacher@example.com",
+            "group_ids": [(4, self.env.ref("wahy_core.group_wahy_teacher").id)]})
+        self.teacher.user_id = user
+        lesson = self.lesson.copy({"starts_at": "2030-01-01 09:00:00", "meeting_provider": "odoo"})
+        lesson.action_create_meeting_link()
+        room = lesson.meeting_channel_id
+        self.assertEqual(room.wahy_subscription_id, lesson.subscription_id)
+        guest = self.env["mail.guest"].create({"name": "Parent"})
+        room._add_members(guests=guest)
+        member = room.channel_member_ids.filtered(lambda m: m.guest_id == guest)
+        rtc = self.env["discuss.channel.rtc.session"].sudo().create({"channel_member_id": member.id})
+        rtc.unlink()
+        events = room.wahy_event_ids
+        self.assertEqual(len(events), 2)
+        self.assertTrue(all(events.mapped("outside_lesson")))
+        self.assertEqual(set(events.mapped("role")), {"student"})
+        self.assertEqual(events.teacher_id, self.teacher)
+        self.assertEqual(lesson.state, "scheduled", "a call outside lesson time changes no lesson")
+        self.assertEqual(self.teacher.meeting_event_count, 2)
+        self.assertEqual(lesson.subscription_id.meeting_event_count, 2)
+        self.assertEqual(room.wahy_current_session_id, lesson)
+        self.assertEqual(room.action_wahy_open_room()["res_id"], room.id)
+        self.assertIn("Room Teacher", lesson.teacher_identification)

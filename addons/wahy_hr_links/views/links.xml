@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_teacher" model="ir.ui.view">
+        <field name="name">hr.employee.form.wahy.teacher</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_wahy_teacher" type="object" class="oe_stat_button" icon="school"
+                        string="Teacher Profile" invisible="not wahy_teacher_id"/>
+            </div>
+        </field>
+    </record>
+    <record id="view_teacher_form_hr" model="ir.ui.view">
+        <field name="name">wahy.teacher.form.hr</field>
+        <field name="model">wahy.teacher</field>
+        <field name="inherit_id" ref="wahy_operations.view_teacher_operations"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_leaves" type="object" class="oe_stat_button" icon="calendar_today"
+                        invisible="not employee_id">
+                    <field name="leave_count" widget="statinfo" string="Time Off"/>
+                </button>
+                <button name="action_open_appraisals" type="object" class="oe_stat_button" icon="star"
+                        invisible="not employee_id">
+                    <field name="appraisal_count" widget="statinfo" string="Appraisals"/>
+                </button>
+                <button name="action_open_documents" type="object" class="oe_stat_button" icon="article"
+                        invisible="not employee_id">
+                    <field name="document_count" widget="statinfo" string="Documents"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

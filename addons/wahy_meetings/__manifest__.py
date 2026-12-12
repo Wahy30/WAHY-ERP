@@ -1,7 +1,7 @@
 {
     "name": "Wahy Lesson Meetings",
     "summary": "Zoom or Google Meet link for each lesson, and attendance read from the meeting",
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.2.0",
     "author": "Wahy",
     "license": "LGPL-3",
     "category": "Education",
@@ -10,8 +10,12 @@
         "security/ir.access.csv",
         "data/cron.xml",
         "views/event.xml",
+        "views/room.xml",
         "views/session.xml",
         "views/company.xml",
     ],
+    "assets": {
+        "web.assets_backend": ["wahy_meetings/static/src/lesson_room_action.js"],
+    },
     "installable": True,
 }

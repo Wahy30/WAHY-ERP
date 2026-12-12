@@ -10,8 +10,8 @@ STAGING=$REPO/deploy/staging
 HERE=$STAGING/release
 DB=wahy_staging
 BRANCH=feature/academy-management
-NEW_MODS=om_helpdesk,odoo_zoom_meet_integration,odoo_google_meet_integration,hr_payroll_community,hr_payroll_account_community,wahy_helpdesk,wahy_meetings,wahy_payroll,survey,survey_export_xlsx,schedule_survey,hr_holidays,oh_appraisal,employee_documents_expiry,web_pivot_computed_measure,schedule_activity_to_multiple_users
-UPD_MODS=wahy_management
+NEW_MODS=om_helpdesk,odoo_zoom_meet_integration,odoo_google_meet_integration,hr_payroll_community,hr_payroll_account_community,wahy_helpdesk,wahy_meetings,wahy_payroll,survey,survey_export_xlsx,schedule_survey,hr_holidays,oh_appraisal,employee_documents_expiry,web_pivot_computed_measure,schedule_activity_to_multiple_users,wahy_hr_links
+UPD_MODS=wahy_management,wahy_meetings,wahy_helpdesk,wahy_payroll
 B=/var/backups/wahy-staging-deploy/release-$(date -u +%Y%m%d-%H%M%S)
 SRC=$(mktemp -d /tmp/wahy-src.XXXXXX)
 cd $STAGING

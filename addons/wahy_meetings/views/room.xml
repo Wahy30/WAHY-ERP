@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_lesson_room_form" model="ir.ui.view">
+        <field name="name">discuss.channel.lesson.room</field>
+        <field name="model">discuss.channel</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Lesson Room" create="false" delete="false" edit="false">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_wahy_open_current" type="object" class="oe_stat_button" icon="event_available"
+                                string="Current Lesson" invisible="not wahy_current_session_id"/>
+                        <button name="action_wahy_open_lessons" type="object" class="oe_stat_button" icon="calendar_today">
+                            <field name="wahy_session_count" widget="statinfo" string="Lessons"/>
+                        </button>
+                        <button name="action_wahy_open_events" type="object" class="oe_stat_button" icon="schedule">
+                            <field name="wahy_event_count" widget="statinfo" string="Join and Leave"/>
+                        </button>
+                        <button name="action_wahy_open_subscription" type="object" class="oe_stat_button" icon="assignment"
+                                string="Subscription" invisible="not wahy_subscription_id"/>
+                        <button name="action_wahy_open_student" type="object" class="oe_stat_button" icon="school"
+                                string="Student" invisible="not wahy_child_id"/>
+                        <button name="action_wahy_open_family" type="object" class="oe_stat_button" icon="group"
+                                string="Family" invisible="not wahy_family_id"/>
+                        <button name="action_wahy_open_teacher" type="object" class="oe_stat_button" icon="person"
+                                string="Teacher" invisible="not wahy_teacher_id"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="wahy_subscription_id"/>
+                            <field name="wahy_child_id"/>
+                            <field name="wahy_family_id"/>
+                            <field name="wahy_teacher_id"/>
+                        </group>
+                        <group>
+                            <field name="wahy_current_session_id"/>
+                            <field name="invitation_url" widget="CopyClipboardChar" string="Student's Link"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Join and Leave Times" name="events">
+                            <field name="wahy_event_ids" readonly="1">
+                                <list decoration-warning="outside_lesson" decoration-bf="role == 'teacher'">
+                                    <field name="at"/>
+                                    <field name="event_type" widget="badge"/>
+                                    <field name="role" widget="badge" decoration-info="role == 'teacher'" decoration-success="role == 'student'"/>
+                                    <field name="name"/>
+                                    <field name="session_id"/>
+                                    <field name="outside_lesson"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Lessons" name="lessons">
+                            <field name="wahy_session_ids" readonly="1">
+                                <list>
+                                    <field name="starts_at"/>
+                                    <field name="name"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="teacher_joined_at"/>
+                                    <field name="student_joined_at"/>
+                                    <field name="teacher_late_minutes"/>
+                                    <field name="actual_minutes"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_subscription_form_room" model="ir.ui.view">
+        <field name="name">wahy.subscription.form.room</field>
+        <field name="model">wahy.subscription</field>
+        <field name="inherit_id" ref="wahy_operations.view_subscription_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_meeting_room_links" type="object" class="oe_stat_button" icon="videocam"
+                        string="Meeting Room" invisible="not meeting_channel_id"/>
+                <button name="action_open_meeting_events" type="object" class="oe_stat_button" icon="schedule">
+                    <field name="meeting_event_count" widget="statinfo" string="Join and Leave"/>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_teacher_form_meeting_times" model="ir.ui.view">
+        <field name="name">wahy.teacher.form.meeting.times</field>
+        <field name="model">wahy.teacher</field>
+        <field name="inherit_id" ref="wahy_operations.view_teacher_operations"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_meeting_events" type="object" class="oe_stat_button" icon="schedule">
+                    <field name="meeting_event_count" widget="statinfo" string="Join and Leave"/>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_child_form_meeting_times" model="ir.ui.view">
+        <field name="name">wahy.child.form.meeting.times</field>
+        <field name="model">wahy.child</field>
+        <field name="inherit_id" ref="wahy_operations.view_child_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_meeting_events" type="object" class="oe_stat_button" icon="schedule">
+                    <field name="meeting_event_count" widget="statinfo" string="Join and Leave"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

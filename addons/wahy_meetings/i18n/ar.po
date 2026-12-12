@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20261203\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 00:35+0000\n"
-"PO-Revision-Date: 2026-12-12 00:35+0000\n"
+"POT-Creation-Date: 2026-12-12 13:05+0000\n"
+"PO-Revision-Date: 2026-12-12 13:05+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -129,6 +129,16 @@ msgid "Created on"
 msgstr "أنشئ في"
 
 #. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_lesson_room_form
+msgid "Current Lesson"
+msgstr "الحصة الحالية"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__wahy_current_session_id
+msgid "Current or Next Lesson"
+msgstr "الحصة الحالية أو القادمة"
+
+#. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_res_company__wahy_meeting_default
 msgid "Default Lesson Meeting"
 msgstr "خدمة الحصص الافتراضية"
@@ -139,9 +149,17 @@ msgid "Disconnect Zoom"
 msgstr "فصل زوم"
 
 #. module: wahy_meetings
+#: model:ir.model,name:wahy_meetings.model_discuss_channel
+msgid "Discussion Channel"
+msgstr "غرفة النقاش"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__display_name
 #: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel_rtc_session__display_name
 #: model:ir.model.fields,field_description:wahy_meetings.field_res_company__display_name
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_child__display_name
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__display_name
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_links__display_name
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__display_name
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_subscription__display_name
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_teacher__display_name
@@ -169,6 +187,14 @@ msgstr "نوع الحدث"
 #: code:addons/wahy_meetings/models/session.py:0
 msgid "Every Zoom room is busy at this time. Add a room or move the lesson."
 msgstr "كل غرف زوم مشغولة في هذا الوقت. أضف غرفة أو انقل الحصة."
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/room.py:0
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__wahy_family_id
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_lesson_room_form
+msgid "Family"
+msgstr "الأسرة"
 
 #. module: wahy_meetings
 #: model:ir.model.fields,help:wahy_meetings.field_res_company__wahy_zoom_account_id
@@ -204,6 +230,12 @@ msgstr "جوجل ميت"
 #. module: wahy_meetings
 #. odoo-python
 #: code:addons/wahy_meetings/models/session.py:0
+msgid "Google Meet attendance is entered by hand."
+msgstr "حضور جوجل ميت بيتسجل يدويًا."
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/session.py:0
 msgid "Google could not create the Meet link: %s"
 msgstr "جوجل لم يقدر ينشئ رابط ميت: %s"
 
@@ -213,9 +245,17 @@ msgid "Host"
 msgstr "المضيف"
 
 #. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__teacher_identification
+msgid "How the Teacher Is Recognized"
+msgstr "إزاي السيستم بيعرف المعلم"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__id
 #: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel_rtc_session__id
 #: model:ir.model.fields,field_description:wahy_meetings.field_res_company__id
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_child__id
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__id
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_links__id
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__id
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_subscription__id
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_teacher__id
@@ -224,21 +264,41 @@ msgid "ID"
 msgstr "المعرف"
 
 #. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_child__meeting_event_count
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_links__meeting_event_count
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_subscription__meeting_event_count
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_teacher__meeting_event_count
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_child_form_meeting_times
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_lesson_room_form
 #: model_terms:ir.ui.view,arch_db:wahy_meetings.view_session_form_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_subscription_form_room
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_teacher_form_meeting_times
 msgid "Join and Leave"
 msgstr "الدخول والخروج"
 
 #. module: wahy_meetings
 #. odoo-python
+#: code:addons/wahy_meetings/models/room.py:0
 #: code:addons/wahy_meetings/models/session.py:0
+#: model:ir.actions.act_window,name:wahy_meetings.action_meeting_event
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__wahy_event_ids
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__meeting_event_ids
+#: model:ir.ui.menu,name:wahy_meetings.menu_meeting_events
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_lesson_room_form
 msgid "Join and Leave Times"
 msgstr "أوقات الدخول والخروج"
 
 #. module: wahy_meetings
 #: model:ir.model.fields.selection,name:wahy_meetings.selection__wahy_meeting_event__event_type__joined
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_meeting_event_search
 msgid "Joined"
 msgstr "دخل"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,help:wahy_meetings.field_wahy_meeting_event__outside_lesson
+msgid ""
+"Joined the room when none of its lessons was due, so no lesson was updated."
+msgstr "دخل الغرفة في وقت مفيهوش حصة، فمتسجلش على أي حصة."
 
 #. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__write_uid
@@ -259,8 +319,10 @@ msgstr "خرج"
 
 #. module: wahy_meetings
 #. odoo-python
+#: code:addons/wahy_meetings/models/room.py:0
 #: code:addons/wahy_meetings/models/session.py:0
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__session_id
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_meeting_event_search
 msgid "Lesson"
 msgstr "الحصة"
 
@@ -276,9 +338,30 @@ msgstr "اجتماعات الحصص"
 
 #. module: wahy_meetings
 #. odoo-python
+#: code:addons/wahy_meetings/models/room.py:0
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_lesson_room_form
+msgid "Lesson Room"
+msgstr "غرفة الحصة"
+
+#. module: wahy_meetings
+#. odoo-javascript
+#: code:addons/wahy_meetings/static/src/lesson_room_action.js:0
+msgid "Lesson and Its Links"
+msgstr "الحصة وكل روابطها"
+
+#. module: wahy_meetings
+#. odoo-python
 #: code:addons/wahy_meetings/models/session.py:0
 msgid "Lesson meeting room"
 msgstr "غرفة اجتماع الحصص"
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/room.py:0
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__wahy_session_ids
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_lesson_room_form
+msgid "Lessons"
+msgstr "الحصص"
 
 #. module: wahy_meetings
 #: model:ir.model.fields,help:wahy_meetings.field_wahy_teacher__wahy_zoom_account
@@ -318,6 +401,16 @@ msgid "Meeting ID"
 msgstr "رقم الاجتماع"
 
 #. module: wahy_meetings
+#: model:ir.model,name:wahy_meetings.model_wahy_meeting_links
+msgid "Meeting Links"
+msgstr "روابط الاجتماع"
+
+#. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_subscription_form_room
+msgid "Meeting Room"
+msgstr "غرفة الاجتماع"
+
+#. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__meeting_provider
 msgid "Meeting Service"
 msgstr "خدمة الاجتماع"
@@ -350,16 +443,45 @@ msgid "Odoo Meeting"
 msgstr "اجتماع أودو"
 
 #. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__channel_id
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__meeting_channel_id
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_subscription__meeting_channel_id
 msgid "Odoo Meeting Room"
 msgstr "غرفة اجتماع أودو"
 
 #. module: wahy_meetings
+#: model:ir.model.fields,help:wahy_meetings.field_wahy_meeting_event__role
+msgid ""
+"Odoo meeting: the teacher is the person signed in with the teacher's Odoo "
+"login; anyone joining by the link counts as the student or family. Zoom: the"
+" teacher is the meeting host, or the person whose Zoom email or name matches"
+" the teacher."
+msgstr ""
+"اجتماع أودو: المعلم هو اللي داخل بحساب المعلم على أودو، وأي حد داخل من "
+"الرابط بيتحسب طالب أو ولي أمر. زوم: المعلم هو مضيف الاجتماع، أو اللي بريده "
+"أو اسمه على زوم مطابق للمعلم."
+
+#. module: wahy_meetings
 #. odoo-python
 #: code:addons/wahy_meetings/models/teacher.py:0
 msgid "Only the teacher or the management can connect this Zoom account."
 msgstr "المعلم نفسه أو الإدارة بس يقدروا يربطوا حساب زوم دا."
+
+#. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_session_form_meetings
+msgid "Open Meeting Room"
+msgstr "فتح غرفة الاجتماع"
+
+#. module: wahy_meetings
+#: model:ir.model.fields.selection,name:wahy_meetings.selection__wahy_meeting_event__role__other
+msgid "Other"
+msgstr "آخر"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__outside_lesson
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_meeting_event_search
+msgid "Outside Lesson Time"
+msgstr "خارج ميعاد الحصة"
 
 #. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_teacher__wahy_zoom_account
@@ -387,6 +509,11 @@ msgid "Room"
 msgstr "الغرفة"
 
 #. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_session_form_meetings
+msgid "Room and Its Links"
+msgstr "الغرفة وكل روابطها"
+
+#. module: wahy_meetings
 #: model:ir.model.fields,help:wahy_meetings.field_res_company__wahy_zoom_webhook_secret
 msgid ""
 "Secret Token from the Zoom app's Event Subscriptions. Zoom then tells the "
@@ -401,14 +528,63 @@ msgid "Sequence"
 msgstr "الترتيب"
 
 #. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/session.py:0
+msgid ""
+"Signed in to Odoo as %s. Anyone opening the student's link counts as the "
+"student."
+msgstr "داخل على أودو بحساب %s. أي حد يفتح رابط الطالب بيتحسب طالب."
+
+#. module: wahy_meetings
 #: model_terms:ir.ui.view,arch_db:wahy_meetings.view_teacher_form_zoom
 msgid "Stop creating this teacher's lessons on their Zoom account?"
 msgstr "إيقاف إنشاء حصص المعلم دا على حساب زوم بتاعه؟"
 
 #. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/room.py:0
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__wahy_child_id
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__child_id
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_lesson_room_form
+msgid "Student"
+msgstr "الطالب"
+
+#. module: wahy_meetings
+#: model:ir.model.fields.selection,name:wahy_meetings.selection__wahy_meeting_event__role__student
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_meeting_event_search
+msgid "Student / Family"
+msgstr "طالب / ولي أمر"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__student_joined_at
+msgid "Student Joined"
+msgstr "دخول الطالب"
+
+#. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__student_join_url
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_lesson_room_form
 msgid "Student's Link"
 msgstr "رابط الطالب"
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/room.py:0
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__wahy_subscription_id
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__subscription_id
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_lesson_room_form
+msgid "Subscription"
+msgstr "الاشتراك"
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/room.py:0
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__wahy_teacher_id
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__teacher_id
+#: model:ir.model.fields.selection,name:wahy_meetings.selection__wahy_meeting_event__role__teacher
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_lesson_room_form
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_meeting_event_search
+msgid "Teacher"
+msgstr "المعلم"
 
 #. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__teacher_joined_at
@@ -419,6 +595,14 @@ msgstr "دخول المعلم"
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__teacher_join_url
 msgid "Teacher's Link"
 msgstr "رابط المعلم"
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/session.py:0
+msgid ""
+"The Zoom meeting host, or the person whose Zoom email or name matches the "
+"teacher."
+msgstr "مضيف اجتماع زوم، أو اللي بريده أو اسمه على زوم مطابق للمعلم."
 
 #. module: wahy_meetings
 #. odoo-python
@@ -436,9 +620,26 @@ msgid "This Zoom link is not valid."
 msgstr "رابط زوم دا غير صالح."
 
 #. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/session.py:0
+msgid ""
+"This teacher has no Odoo login yet, so the system can't tell them apart."
+msgstr "المعلم دا مالوش حساب على أودو لسه، فالسيستم مش هيقدر يميزه."
+
+#. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__at
 msgid "Time"
 msgstr "الوقت"
+
+#. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_meeting_event_search
+msgid "Today"
+msgstr "النهارده"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__wahy_event_count
+msgid "Wahy Event Count"
+msgstr "عدد إشعارات الغرفة"
 
 #. module: wahy_meetings
 #: model:ir.module.module,shortdesc:base.module_wahy_meetings
@@ -449,6 +650,16 @@ msgstr "وحي: اجتماعات الحصص"
 #: model:ir.model,name:wahy_meetings.model_wahy_session
 msgid "Wahy Lesson or Trial"
 msgstr "حصة أو تجريبية"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__wahy_session_count
+msgid "Wahy Session Count"
+msgstr "عدد الحصص"
+
+#. module: wahy_meetings
+#: model:ir.model,name:wahy_meetings.model_wahy_child
+msgid "Wahy Student"
+msgstr "طالب وحي"
 
 #. module: wahy_meetings
 #: model:ir.model,name:wahy_meetings.model_wahy_subscription
@@ -469,6 +680,19 @@ msgstr "رمز تجديد زوم"
 #: model:ir.actions.server,name:wahy_meetings.cron_fetch_meeting_attendance_ir_actions_server
 msgid "Wahy: read lesson attendance from Zoom and Google Meet"
 msgstr "وحي: قراءة حضور الحصص من زوم وجوجل ميت"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__role
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_meeting_event_search
+msgid "Who"
+msgstr "مين"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,help:wahy_meetings.field_wahy_session__teacher_identification
+msgid ""
+"Who counts as the teacher when join and leave times are read from the "
+"meeting."
+msgstr "مين بيتحسب المعلم لما أوقات الدخول والخروج بتتقري من الاجتماع."
 
 #. module: wahy_meetings
 #: model:ir.model.fields.selection,name:wahy_meetings.selection__res_company__wahy_meeting_default__zoom
