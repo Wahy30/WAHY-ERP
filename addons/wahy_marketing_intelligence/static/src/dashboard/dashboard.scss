@@ -5,6 +5,7 @@ $wahy-emerald: #004335;
 
 .o_wahy_mi {
     background: $wahy-cream;
+    overflow-x: hidden !important;
     padding-bottom: 2rem;
 
     h1, h2, h3 { color: $wahy-emerald; }
@@ -31,9 +32,11 @@ $wahy-emerald: #004335;
         display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
     }
     .o_wahy_mi_headline { padding: 1.25rem 2rem 0; }
+    .o_wahy_mi_filter_toggle { align-self: flex-end; }
 
     .o_wahy_mi_card {
         display: flex; flex-direction: column; gap: .2rem; padding: .9rem 1rem; background: #fff; border-radius: 14px;
+        min-width: 0; overflow-wrap: anywhere;
         border: 1px solid $wahy-gold-soft; border-inline-start: 4px solid $wahy-gold; cursor: pointer;
         transition: transform .15s ease, box-shadow .15s ease;
         &:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 67, 53, .12); }
@@ -106,7 +109,11 @@ $wahy-emerald: #004335;
         .o_wahy_mi_headline, .o_wahy_mi_row, .o_wahy_mi_groups { padding: .75rem 1rem 0; }
         .o_wahy_mi_breakdown, .o_wahy_mi_definitions { margin: .75rem 1rem 0; }
         .o_wahy_mi_chart_panel { grid-column: auto; }
-        .o_wahy_mi_headline { grid-template-columns: repeat(2, 1fr); }
-        .o_wahy_mi_filters { position: static; label { min-width: 45%; } }
+        .o_wahy_mi_headline, .o_wahy_mi_cards_small { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .o_wahy_mi_row, .o_wahy_mi_groups { grid-template-columns: minmax(0, 1fr); }
+        .o_wahy_mi_card { padding: .7rem .75rem; .o_wahy_mi_card_value { font-size: 1.1rem; } }
+        .o_wahy_mi_filters { position: static; label { min-width: 45%; flex: 1 1 45%; } }
+        .o_wahy_mi_presets { width: 100%; .btn { flex: 1; } }
+        .o_wahy_mi_hero h1 { font-size: 1.25rem; }
     }
 }

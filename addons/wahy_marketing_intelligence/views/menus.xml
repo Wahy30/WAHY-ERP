@@ -20,6 +20,8 @@
     <menuitem id="menu_mi_customers" name="Customers and Sources" parent="menu_mi_root" sequence="20"
               groups="base.group_system,group_mi_sales_user,group_mi_marketing_user,group_mi_accountant"/>
     <menuitem id="menu_mi_journeys" name="Customer Journeys" parent="menu_mi_customers" action="action_journey" sequence="10"/>
+    <menuitem id="menu_mi_lead_import" name="Import Platform Leads" parent="menu_mi_customers" action="action_lead_import_wizard"
+              sequence="15" groups="base.group_system,group_mi_marketing_user,group_mi_sales_manager"/>
     <menuitem id="menu_mi_touchpoints" name="Touchpoints" parent="menu_mi_customers" action="action_touchpoint" sequence="20"
               groups="base.group_system,group_mi_sales_user,group_mi_marketing_user"/>
 

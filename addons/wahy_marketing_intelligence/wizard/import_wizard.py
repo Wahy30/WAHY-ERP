@@ -202,3 +202,101 @@ class WahyImportWizard(models.TransientModel):
                      **stats})
         return {"type": "ir.actions.act_window", "res_model": "wahy.mi.import.batch", "res_id": batch.id,
                 "view_mode": "form", "target": "current"}
+
+
+LEAD_ALIASES = {
+    "name": ["full name", "full_name", "name", "الاسم", "الاسم الكامل"],
+    "phone": ["phone number", "phone_number", "phone", "رقم الهاتف", "الهاتف"],
+    "email": ["email", "البريد الإلكتروني"],
+    "created": ["created time", "created_time", "date", "تاريخ الإنشاء"],
+    "campaign_id": ["campaign id", "campaign_id"],
+    "campaign_name": ["campaign name", "campaign_name"],
+    "adset_id": ["ad set id", "adset_id", "ad group id"],
+    "ad_id": ["ad id", "ad_id"],
+    "platform": ["platform", "المنصة"],
+}
+
+
+class WahyLeadImportWizard(models.TransientModel):
+    """Leads downloaded from a platform's lead forms (Meta Instant Forms, TikTok, Google lead
+    form extensions). Each lead is matched to a customer by phone, or added as a new customer,
+    and gets a touchpoint with the campaign and ad it came from."""
+    _name = "wahy.mi.lead.import.wizard"
+    _description = "Import Platform Leads"
+
+    platform = fields.Selection(PLATFORMS, required=True, default="meta")
+    file = fields.Binary(required=True)
+    file_name = fields.Char()
+    owner_id = fields.Many2one("res.users", string="Sales Owner for New Customers", domain=[("share", "=", False)])
+
+    def action_import(self):
+        self.ensure_one()
+        self.env["wahy.mi.touchpoint"].check_access("create")
+        from odoo.addons.wahy_respondio.models.conversation import normalized_phone
+        content = self.file.content if self.file else b""
+        if (self.file_name or "").lower().endswith((".xlsx", ".xlsm")):
+            import openpyxl
+            sheet = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True).worksheets[0]
+            rows = [list(r) for r in sheet.iter_rows(values_only=True)]
+        else:
+            text = next((content.decode(e) for e in ("utf-8-sig", "utf-16", "cp1256") if self._decodes(content, e)),
+                        content.decode("latin-1"))
+            try:
+                dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t")
+            except csv.Error:
+                dialect = csv.excel
+            rows = list(csv.reader(io.StringIO(text), dialect))
+        if not rows:
+            raise UserError(_("The file is empty."))
+        header = [normalize_header(h) for h in rows[0]]
+        position = {field: next((i for i, h in enumerate(header) if h in aliases), None)
+                    for field, aliases in LEAD_ALIASES.items()}
+        if position["phone"] is None or position["name"] is None:
+            raise UserError(_("The leads file needs a name column and a phone column."))
+        Family, Touch = self.env["wahy.family"].sudo(), self.env["wahy.mi.touchpoint"].sudo()
+        created = matched = skipped = 0
+        for raw in rows[1:]:
+            get = lambda f: raw[position[f]] if position[f] is not None and position[f] < len(raw) else None
+            phone = normalized_phone(str(get("phone") or "").replace("p:", "").strip())
+            name = str(get("name") or "").strip()[:120]
+            if not phone or not name:
+                skipped += 1
+                continue
+            families = Family.search([("respondio_phone", "=", phone)], limit=2)
+            if len(families) > 1:
+                skipped += 1
+                continue
+            if not families:
+                families = Family.create({"name": name, "phone": phone, "email": get("email") or False,
+                                          "owner_id": self.owner_id.id or False})
+                created += 1
+            else:
+                matched += 1
+            when = parse_date(get("created"))
+            values = {"utm_source": {"meta": "facebook"}.get(self.platform, self.platform),
+                      "campaign_id": get("campaign_id"), "adset_id": get("adset_id"), "ad_id": get("ad_id"),
+                      "utm_campaign": get("campaign_name")}
+            touch = Touch._from_params(families, values, "lead_form",
+                                       occurred_at=fields.Datetime.to_datetime(when) if when else None)
+            if not touch:
+                Touch.create({"family_id": families.id, "source_type": "lead_form", "platform": self.platform,
+                              "note": _("Platform lead form")})
+        self.env["wahy.mi.import.batch"].create({
+            "name": _("Leads file %s", self.file_name or ""), "source": "leads", "file_name": self.file_name,
+            "state": "done", "rows_created": created, "rows_updated": matched, "rows_skipped": skipped,
+            "log": _("%(created)s new customers, %(matched)s matched by phone, %(skipped)s skipped "
+                     "(no name or phone, or the phone belongs to several customers).",
+                     created=created, matched=matched, skipped=skipped),
+        })
+        return {"type": "ir.actions.client", "tag": "display_notification", "params": {
+            "type": "success", "sticky": True,
+            "message": _("%(created)s new customers, %(matched)s matched by phone, %(skipped)s skipped.",
+                         created=created, matched=matched, skipped=skipped)}}
+
+    @staticmethod
+    def _decodes(content, encoding):
+        try:
+            content.decode(encoding)
+            return True
+        except UnicodeDecodeError:
+            return False

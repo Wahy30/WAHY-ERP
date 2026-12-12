@@ -63,3 +63,6 @@ access_wahy_mi_journey_group_mi_sales_manager,wahy.mi.journey group_mi_sales_man
 access_wahy_mi_attribution_group_mi_sales_manager,wahy.mi.attribution group_mi_sales_manager,wahy.mi.attribution,wahy_marketing_intelligence.group_mi_sales_manager,r,
 wahy_mi_spend_company_rule,Ad spend: allowed companies,wahy.mi.spend,,crud,"[('company_id', 'in', company_ids)]"
 wahy_mi_ad_account_company_rule,Ad accounts: allowed companies,wahy.mi.ad.account,,crud,"[('company_id', 'in', company_ids)]"
+access_wahy_mi_lead_import_wizard_mu,wahy.mi.lead.import.wizard marketing,wahy.mi.lead.import.wizard,wahy_marketing_intelligence.group_mi_marketing_user,cru,
+access_wahy_mi_lead_import_wizard_sm,wahy.mi.lead.import.wizard sales manager,wahy.mi.lead.import.wizard,wahy_marketing_intelligence.group_mi_sales_manager,cru,
+access_wahy_mi_lead_import_wizard_sys,wahy.mi.lead.import.wizard admin,wahy.mi.lead.import.wizard,base.group_system,cru,

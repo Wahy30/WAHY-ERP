@@ -50,6 +50,7 @@ export class WahyMarketingDashboard extends Component {
             loading: true,
             data: null,
             showDefinitions: false,
+            showFilters: window.innerWidth >= 768,
             tab: "campaigns",
             filters: {
                 date_from: isoDate(start), date_to: isoDate(today), model: false,
@@ -100,6 +101,9 @@ export class WahyMarketingDashboard extends Component {
     }
     isSelected(field, id) {
         return this.selected(field) === String(id);
+    }
+    toggleFilters() {
+        this.state.showFilters = !this.state.showFilters;
     }
     toggleDefinitions() {
         this.state.showDefinitions = !this.state.showDefinitions;

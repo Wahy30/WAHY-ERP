@@ -30,6 +30,10 @@
                     <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.setPreset(90)">90 days</button>
                     <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.setPreset(365)">12 months</button>
                 </div>
+                <button class="btn btn-sm btn-outline-secondary o_wahy_mi_filter_toggle" t-on-click="() => this.toggleFilters()">
+                    <i class="fa fa-filter me-1"/>Filters
+                </button>
+                <t t-if="this.state.showFilters">
                 <label>From <input type="date" class="form-control form-control-sm" t-att-value="this.state.filters.date_from" t-on-change="(ev) => this.setDate('date_from', ev)"/></label>
                 <label>To <input type="date" class="form-control form-control-sm" t-att-value="this.state.filters.date_to" t-on-change="(ev) => this.setDate('date_to', ev)"/></label>
                 <label>Attribution
@@ -88,6 +92,7 @@
                         </select>
                     </label>
                     <button class="btn btn-sm btn-link" t-on-click="() => this.clearFilters()">Clear</button>
+                </t>
                 </t>
                 <span class="o_wahy_mi_loading" t-if="this.state.loading"><i class="fa fa-circle-o-notch fa-spin"/></span>
             </section>
@@ -306,6 +311,7 @@
     </t>
 
     <t t-name="wahy_marketing_intelligence.MiniTable">
+        <div class="table-responsive">
         <table class="table table-sm o_wahy_mi_table">
             <thead><tr><th>Campaign</th><th>Spend</th><th>Paying</th><th>CAC</th><th t-if="this.data.can_finance">Profit</th></tr></thead>
             <tbody>
@@ -321,5 +327,6 @@
                 <tr t-if="!rows.length"><td colspan="5" class="text-muted">No campaign spend yet</td></tr>
             </tbody>
         </table>
+        </div>
     </t>
 </templates>

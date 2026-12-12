@@ -169,3 +169,20 @@ class TestImportAndAttribution(TransactionCase):
         data = self.env["wahy.mi.dashboard"].with_user(marketer).get_data({})
         self.assertIn("total_ad_spend", data["kpis"])
         self.assertNotIn("net_profit", data["kpis"], "Profit figures are for managers and finance")
+
+    def test_lead_form_file(self):
+        self._import(META_CSV.encode())
+        campaign = self.env["wahy.mi.campaign"].search([("name", "=", "Quran Kids")])
+        existing = self.env["wahy.family"].create({"name": "Known parent", "phone": "+201011112222"})
+        content = ("full_name,phone_number,campaign_id,campaign_name,ad_id,created_time\n"
+                   "Known parent,p:+201011112222,%s,Quran Kids,,2026-12-01\n"
+                   "New parent,+201033334444,,Quran Kids,,2026-12-02\n"
+                   "No phone,,,,,2026-12-02\n" % campaign.external_id).encode()
+        wizard = self.env["wahy.mi.lead.import.wizard"].create({"platform": "meta", "file": BinaryBytes(content),
+                                                                "file_name": "leads.csv"})
+        wizard.action_import()
+        new = self.env["wahy.family"].search([("name", "=", "New parent")])
+        self.assertTrue(new)
+        self.assertEqual(existing.mi_touchpoint_ids.campaign_id, campaign)
+        self.assertEqual(existing.mi_touchpoint_ids.source_type, "lead_form")
+        self.assertEqual(new.mi_touchpoint_ids.evidence, "campaign", "Matched by the campaign name")

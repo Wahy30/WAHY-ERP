@@ -4748,3 +4748,51 @@ msgstr "•\n                        الإنفاق بدون حملة (30 يوم
 #: code:addons/wahy_marketing_intelligence/static/src/dashboard/dashboard.xml:0
 msgid "• Data completeness"
 msgstr "• اكتمال البيانات"
+
+#. module: wahy_marketing_intelligence
+msgid "Import Platform Leads"
+msgstr "استيراد عملاء نماذج المنصات"
+
+#. module: wahy_marketing_intelligence
+msgid "Import Leads"
+msgstr "استيراد العملاء"
+
+#. module: wahy_marketing_intelligence
+msgid "Sales Owner for New Customers"
+msgstr "مسؤول المبيعات للعملاء الجدد"
+
+#. module: wahy_marketing_intelligence
+msgid ""
+"Download the leads of a platform lead form as CSV or Excel (name, phone, campaign id, ad id, created time).\n"
+"                   Each lead is matched to a customer by phone or added as a new customer, with its ad source."
+msgstr ""
+"نزّل عملاء نموذج المنصة كملف CSV أو Excel (الاسم، الهاتف، رقم الحملة، رقم الإعلان، وقت الإنشاء).\n"
+"                   كل عميل بيتطابق مع عميل موجود برقم الهاتف أو بيتضاف كعميل جديد، مع مصدره الإعلاني."
+
+#. module: wahy_marketing_intelligence
+msgid "Leads file %s"
+msgstr "ملف عملاء %s"
+
+#. module: wahy_marketing_intelligence
+msgid "The file is empty."
+msgstr "الملف فاضي."
+
+#. module: wahy_marketing_intelligence
+msgid "The leads file needs a name column and a phone column."
+msgstr "ملف العملاء لازم يكون فيه عمود للاسم وعمود للهاتف."
+
+#. module: wahy_marketing_intelligence
+msgid "%(created)s new customers, %(matched)s matched by phone, %(skipped)s skipped."
+msgstr "%(created)s عميل جديد، %(matched)s تطابقوا برقم الهاتف، %(skipped)s تم تخطيهم."
+
+#. module: wahy_marketing_intelligence
+msgid ""
+"%(created)s new customers, %(matched)s matched by phone, %(skipped)s skipped (no name or phone, or the phone "
+"belongs to several customers)."
+msgstr ""
+"%(created)s عميل جديد، %(matched)s تطابقوا برقم الهاتف، %(skipped)s تم تخطيهم (بدون اسم أو هاتف، أو الهاتف "
+"لأكثر من عميل)."
+
+#. module: wahy_marketing_intelligence
+msgid "Filters"
+msgstr "الفلاتر"
