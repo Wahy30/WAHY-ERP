@@ -1,12 +1,13 @@
 {
     "name": "Wahy Academy Management",
     "summary": "Linked student balances, teacher adjustments, payroll, KPIs and scheduled actions",
-    "version": "20.0.1.2.0",
+    "version": "20.0.1.2.1",
     "author": "Wahy",
     "category": "Education",
-    "depends": ["wahy_billing", "hr"],
+    "depends": ["wahy_billing", "hr", "base_setup"],
     "post_init_hook": "post_init_hook",
     "data": [
+        "views/settings_about.xml",
         "security/ir.access.csv",
         "data/config.xml",
         "data/partner_tags.xml",
