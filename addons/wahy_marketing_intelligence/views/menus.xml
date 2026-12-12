@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_mi_root" name="Marketing Intelligence" parent="wahy_core.menu_wahy_root" action="action_dashboard"
+              sequence="36" groups="base.group_system,group_mi_sales_user,group_mi_marketing_user,group_mi_accountant"/>
+    <menuitem id="menu_mi_dashboard" name="Dashboard" parent="menu_mi_root" action="action_dashboard" sequence="1"
+              groups="base.group_system,group_mi_sales_user,group_mi_marketing_user,group_mi_accountant"/>
+
+    <menuitem id="menu_mi_ads" name="Advertising" parent="menu_mi_root" sequence="10"
+              groups="base.group_system,group_mi_marketing_user,group_mi_sales_manager,group_mi_accountant"/>
+    <menuitem id="menu_mi_accounts" name="Ad Accounts" parent="menu_mi_ads" action="action_ad_account" sequence="10"/>
+    <menuitem id="menu_mi_campaigns" name="Campaigns" parent="menu_mi_ads" action="action_campaign" sequence="20"/>
+    <menuitem id="menu_mi_ads_list" name="Ads" parent="menu_mi_ads" action="action_ad" sequence="25"/>
+    <menuitem id="menu_mi_spend" name="Daily Spend" parent="menu_mi_ads" action="action_spend" sequence="30"/>
+    <menuitem id="menu_mi_import" name="Import Spend File" parent="menu_mi_ads" action="action_import_wizard" sequence="40"
+              groups="base.group_system,group_mi_marketing_user"/>
+    <menuitem id="menu_mi_sync" name="Read Ad History" parent="menu_mi_ads" action="action_sync_wizard" sequence="45"
+              groups="base.group_system,group_mi_marketing_manager"/>
+    <menuitem id="menu_mi_log" name="Import and Sync Log" parent="menu_mi_ads" action="action_import_batch" sequence="50"/>
+
+    <menuitem id="menu_mi_customers" name="Customers and Sources" parent="menu_mi_root" sequence="20"
+              groups="base.group_system,group_mi_sales_user,group_mi_marketing_user,group_mi_accountant"/>
+    <menuitem id="menu_mi_journeys" name="Customer Journeys" parent="menu_mi_customers" action="action_journey" sequence="10"/>
+    <menuitem id="menu_mi_touchpoints" name="Touchpoints" parent="menu_mi_customers" action="action_touchpoint" sequence="20"
+              groups="base.group_system,group_mi_sales_user,group_mi_marketing_user"/>
+
+    <menuitem id="menu_mi_control" name="Budgets and Alerts" parent="menu_mi_root" sequence="30"
+              groups="base.group_system,group_mi_marketing_user,group_mi_accountant"/>
+    <menuitem id="menu_mi_budgets" name="Budgets" parent="menu_mi_control" action="action_budget" sequence="10"/>
+    <menuitem id="menu_mi_alerts" name="Alerts" parent="menu_mi_control" action="action_alert" sequence="20"/>
+    <menuitem id="menu_mi_alert_rules" name="Alert Rules" parent="menu_mi_control" action="action_alert_rule" sequence="30"
+              groups="base.group_system,group_mi_marketing_manager"/>
+
+    <menuitem id="menu_mi_accounting" name="Accounting Check" parent="menu_mi_root" action="action_period" sequence="40"
+              groups="base.group_system,group_mi_accountant,group_mi_marketing_manager"/>
+
+    <menuitem id="menu_mi_config" name="Configuration" parent="menu_mi_root" sequence="90"
+              groups="base.group_system,group_mi_executive,group_mi_marketing_user"/>
+    <menuitem id="menu_mi_settings" name="Settings" parent="menu_mi_config" action="action_mi_settings" sequence="10"
+              groups="base.group_system,group_mi_executive"/>
+    <menuitem id="menu_mi_kpis" name="KPI Definitions" parent="menu_mi_config" action="action_kpi_definition" sequence="20"/>
+</odoo>

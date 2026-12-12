@@ -1,0 +1,112 @@
+$wahy-gold: #c8a15a;
+$wahy-gold-soft: #f5ebd7;
+$wahy-cream: #fbf7ef;
+$wahy-emerald: #004335;
+
+.o_wahy_mi {
+    background: $wahy-cream;
+    padding-bottom: 2rem;
+
+    h1, h2, h3 { color: $wahy-emerald; }
+    h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: .75rem; }
+    h3 { font-size: .95rem; }
+
+    .o_wahy_mi_hero {
+        display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;
+        padding: 1.5rem 2rem; color: #fff;
+        background: linear-gradient(135deg, $wahy-emerald 0%, #0b5a48 60%, darken($wahy-gold, 10%) 140%);
+        h1 { color: #fff; font-size: 1.6rem; margin: 0; }
+        .o_wahy_mi_eyebrow { color: $wahy-gold; text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; margin: 0; }
+        .o_wahy_mi_sub { margin: .25rem 0 0; opacity: .9; font-size: .85rem; }
+        .o_wahy_mi_actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+    }
+
+    .o_wahy_mi_filters {
+        display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; padding: 1rem 2rem;
+        background: #fff; border-bottom: 1px solid $wahy-gold-soft; position: sticky; top: 0; z-index: 2;
+        label { display: flex; flex-direction: column; font-size: .75rem; color: #6b5a3a; gap: .15rem; min-width: 8rem; }
+    }
+
+    .o_wahy_mi_headline, .o_wahy_mi_cards_small {
+        display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+    }
+    .o_wahy_mi_headline { padding: 1.25rem 2rem 0; }
+
+    .o_wahy_mi_card {
+        display: flex; flex-direction: column; gap: .2rem; padding: .9rem 1rem; background: #fff; border-radius: 14px;
+        border: 1px solid $wahy-gold-soft; border-inline-start: 4px solid $wahy-gold; cursor: pointer;
+        transition: transform .15s ease, box-shadow .15s ease;
+        &:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0, 67, 53, .12); }
+        .o_wahy_mi_card_label { font-size: .78rem; color: #6b5a3a; }
+        .o_wahy_mi_card_value { font-size: 1.35rem; font-weight: 700; color: $wahy-emerald; }
+        .o_wahy_mi_card_meta { font-size: .72rem; display: flex; gap: .5rem; flex-wrap: wrap; min-height: 1rem; }
+    }
+    .o_wahy_mi_card_insufficient .o_wahy_mi_card_value { color: #9b8c6c; }
+    .o_wahy_mi_card_missing { opacity: .65; }
+    .o_wahy_mi_small_sample { color: #9b6b00; }
+    .o_wahy_mi_up { color: #1f7a4d; }
+    .o_wahy_mi_down { color: #b3261e; }
+
+    .o_wahy_mi_row, .o_wahy_mi_groups {
+        display: grid; gap: 1rem; padding: 1rem 2rem 0; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    }
+    .o_wahy_mi_panel {
+        background: #fff; border-radius: 16px; padding: 1rem 1.25rem; border: 1px solid $wahy-gold-soft;
+        box-shadow: 0 2px 8px rgba(0, 67, 53, .05);
+    }
+    .o_wahy_mi_breakdown, .o_wahy_mi_definitions { margin: 1rem 2rem 0; }
+    .o_wahy_mi_chart_panel { grid-column: span 2; }
+    .o_wahy_mi_panel .table-sm { font-size: .8rem; }
+    .o_wahy_mi_chart { position: relative; height: 300px; }
+
+    .o_wahy_mi_funnel_step { position: relative; margin-bottom: .5rem; cursor: pointer; }
+    .o_wahy_mi_funnel_bar {
+        height: 2.2rem; border-radius: 10px; background: linear-gradient(90deg, $wahy-gold, lighten($wahy-gold, 18%));
+        margin-inline-end: auto;
+    }
+    .o_wahy_mi_funnel_label {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
+        padding-inline: .75rem; font-size: .85rem; color: $wahy-emerald;
+        small { color: #6b5a3a; }
+    }
+
+    .o_wahy_mi_list, .o_wahy_mi_bars, .o_wahy_mi_tips { list-style: none; padding: 0; margin: 0; }
+    .o_wahy_mi_list li { display: flex; justify-content: space-between; padding: .35rem 0; border-bottom: 1px dashed $wahy-gold-soft; }
+    .o_wahy_mi_bars li {
+        display: grid; grid-template-columns: 7rem 1fr auto auto; gap: .5rem; align-items: center; padding: .25rem 0; cursor: pointer;
+        small { color: #6b5a3a; }
+    }
+    .o_wahy_mi_bar { height: .55rem; background: $wahy-gold-soft; border-radius: 6px; overflow: hidden;
+        span { display: block; height: 100%; background: $wahy-emerald; border-radius: 6px; } }
+    .o_wahy_mi_tips li {
+        padding: .6rem .8rem; border-radius: 10px; margin-bottom: .5rem; background: $wahy-cream;
+        border-inline-start: 4px solid $wahy-gold;
+        small { display: block; color: #6b5a3a; margin-top: .2rem; }
+    }
+    .o_wahy_mi_tip_warning { border-inline-start-color: #c0392b !important; }
+
+    .o_wahy_mi_tabs { display: flex; gap: .25rem; flex-wrap: wrap; margin-bottom: .75rem;
+        button { border: 1px solid $wahy-gold-soft; background: #fff; border-radius: 999px; padding: .3rem .9rem; color: $wahy-emerald;
+            &.active { background: $wahy-emerald; color: #fff; border-color: $wahy-emerald; } } }
+    .o_wahy_mi_table { font-size: .85rem;
+        th { background: $wahy-gold-soft; color: $wahy-emerald; white-space: nowrap; }
+        td { white-space: nowrap; }
+        td:first-child { white-space: normal; min-width: 9rem; font-weight: 500; }
+        tr[role="button"] { cursor: pointer; } }
+    .o_wahy_mi_immature { color: #a8a8a8; }
+
+    .o_wahy_mi_def_grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+    .o_wahy_mi_def { display: flex; flex-direction: column; gap: .2rem; padding: .6rem; border-radius: 10px; background: $wahy-cream;
+        code { white-space: normal; color: $wahy-emerald; background: transparent; font-size: .78rem; } small { color: #6b5a3a; } }
+}
+
+@media (max-width: 768px) {
+    .o_wahy_mi {
+        .o_wahy_mi_hero, .o_wahy_mi_filters { padding: 1rem; }
+        .o_wahy_mi_headline, .o_wahy_mi_row, .o_wahy_mi_groups { padding: .75rem 1rem 0; }
+        .o_wahy_mi_breakdown, .o_wahy_mi_definitions { margin: .75rem 1rem 0; }
+        .o_wahy_mi_chart_panel { grid-column: auto; }
+        .o_wahy_mi_headline { grid-template-columns: repeat(2, 1fr); }
+        .o_wahy_mi_filters { position: static; label { min-width: 45%; } }
+    }
+}

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ad_account_list" model="ir.ui.view">
+        <field name="name">wahy.mi.ad.account.list</field>
+        <field name="model">wahy.mi.ad.account</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="connection_state in ('expired', 'error', 'permission')" decoration-muted="not active">
+                <field name="name"/>
+                <field name="platform" widget="badge"/>
+                <field name="external_id"/>
+                <field name="currency_id"/>
+                <field name="connection_mode"/>
+                <field name="connection_state" widget="badge" decoration-success="connection_state == 'ok'"
+                       decoration-danger="connection_state in ('expired', 'error', 'permission')"/>
+                <field name="last_success_at" string="Last Sync"/>
+                <field name="spend_total" sum="Total"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ad_account_form" model="ir.ui.view">
+        <field name="name">wahy.mi.ad.account.form</field>
+        <field name="model">wahy.mi.ad.account</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_test_connection" type="object" string="Test Connection" class="btn-primary"
+                            invisible="connection_mode != 'api'" groups="base.group_system,wahy_marketing_intelligence.group_mi_marketing_manager"/>
+                    <button name="action_sync_now" type="object" string="Sync Now"
+                            invisible="connection_mode != 'api'" groups="base.group_system,wahy_marketing_intelligence.group_mi_marketing_manager"/>
+                    <button name="action_open_history_sync" type="object" string="Read History"
+                            invisible="connection_mode != 'api'" groups="base.group_system,wahy_marketing_intelligence.group_mi_marketing_manager"/>
+                    <button name="action_open_import" type="object" string="Import Spend File"
+                            groups="base.group_system,wahy_marketing_intelligence.group_mi_marketing_user"/>
+                    <field name="connection_state" widget="statusbar" statusbar_visible="not_connected,ok"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_spend" type="object" class="oe_stat_button" icon="payments">
+                            <field name="spend_total" widget="statinfo" string="Spend, 30 days"/>
+                        </button>
+                        <button name="%(action_campaign)d" type="action" class="oe_stat_button" icon="campaign"
+                                context="{'search_default_account_id': id}">
+                            <field name="campaign_count" widget="statinfo" string="Campaigns"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Wahy Academy - Meta"/></h1>
+                    </div>
+                    <group>
+                        <group string="Account">
+                            <field name="platform"/>
+                            <field name="external_id"/>
+                            <field name="currency_id" options="{'no_create': True}"/>
+                            <field name="timezone"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Data">
+                            <field name="connection_mode" widget="radio"/>
+                            <field name="sync_enabled" invisible="connection_mode != 'api'"/>
+                            <field name="lookback_days" invisible="connection_mode != 'api'"/>
+                            <field name="google_granularity" invisible="platform != 'google'"/>
+                            <field name="login_customer_id" invisible="platform != 'google'"/>
+                            <field name="conversion_actions" invisible="platform != 'meta'"/>
+                            <field name="last_success_at" readonly="1"/>
+                            <field name="synced_until" readonly="1"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-danger" role="alert" invisible="not last_error">
+                        <field name="last_error" nolabel="1"/>
+                    </div>
+                    <notebook>
+                        <page string="Connection" name="credentials" invisible="connection_mode != 'api'" groups="base.group_system">
+                            <div class="alert alert-info" role="status">
+                                Wahy only reads from the platform. Use read-only permissions (Meta: ads_read).
+                                Tokens are visible to system administrators only. They can also be kept outside
+                                the database in the server environment (see the setup guide).
+                            </div>
+                            <group>
+                                <field name="access_token" password="True" invisible="platform not in ('meta', 'tiktok')"/>
+                                <field name="developer_token" password="True" invisible="platform != 'google'"/>
+                                <field name="client_id" invisible="platform not in ('google', 'snapchat')"/>
+                                <field name="client_secret" password="True" invisible="platform not in ('google', 'snapchat')"/>
+                                <field name="refresh_token" password="True" invisible="platform not in ('google', 'snapchat')"/>
+                                <field name="token_expires_on"/>
+                                <field name="has_credentials"/>
+                            </group>
+                        </page>
+                        <page string="Accounting" name="accounting"
+                              groups="base.group_system,wahy_marketing_intelligence.group_mi_accountant">
+                            <group>
+                                <field name="vendor_partner_id"/>
+                                <field name="expense_account_id" options="{'no_create': True}"/>
+                                <field name="prepaid_account_id" options="{'no_create': True}"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ad_account_search" model="ir.ui.view">
+        <field name="name">wahy.mi.ad.account.search</field>
+        <field name="model">wahy.mi.ad.account</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="external_id"/>
+                <filter name="problems" string="Needs Attention" domain="[('connection_state', 'in', ('expired', 'error', 'permission'))]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_platform" string="Platform" context="{'group_by': 'platform'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ad_account" model="ir.actions.act_window">
+        <field name="name">Ad Accounts</field>
+        <field name="res_model">wahy.mi.ad.account</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first advertising account</p>
+            <p>Each Meta, Google, TikTok or Snapchat ad account is read on its own. Start with file import and switch
+               to the direct connection when its access is ready.</p>
+        </field>
+    </record>
+</odoo>

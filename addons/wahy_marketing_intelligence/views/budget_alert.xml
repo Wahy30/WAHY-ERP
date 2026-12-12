@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_budget_list" model="ir.ui.view">
+        <field name="name">wahy.mi.budget.list</field>
+        <field name="model">wahy.mi.budget</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="usage &gt; 100" decoration-warning="usage &gt; 90 and usage &lt;= 100">
+                <field name="name"/>
+                <field name="period"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="platform" optional="show"/>
+                <field name="account_id" optional="hide"/>
+                <field name="campaign_id" optional="show"/>
+                <field name="amount"/>
+                <field name="planned_total"/>
+                <field name="actual"/>
+                <field name="variance"/>
+                <field name="usage" widget="progressbar"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_budget_form" model="ir.ui.view">
+        <field name="name">wahy.mi.budget.form</field>
+        <field name="model">wahy.mi.budget</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_spend" type="object" class="oe_stat_button" icon="payments">
+                            <field name="actual" widget="statinfo" string="Spent"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" placeholder="Meta - Egypt - December"/></h1></div>
+                    <div class="alert alert-info" role="status">Budgets here are for planning and alerts. Wahy never changes
+                        budgets, pauses or starts ads on the platforms.</div>
+                    <group>
+                        <group string="Plan">
+                            <field name="period" widget="radio" options="{'horizontal': true}"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Applies To" >
+                            <field name="platform"/>
+                            <field name="account_id"/>
+                            <field name="campaign_id"/>
+                        </group>
+                        <group string="So Far">
+                            <field name="planned_total"/>
+                            <field name="actual"/>
+                            <field name="variance"/>
+                            <field name="usage" widget="progressbar"/>
+                            <field name="over_period_count"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_budget" model="ir.actions.act_window">
+        <field name="name">Budgets</field>
+        <field name="res_model">wahy.mi.budget</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_alert_rule_list" model="ir.ui.view">
+        <field name="name">wahy.mi.alert.rule.list</field>
+        <field name="model">wahy.mi.alert.rule</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="active" widget="boolean_toggle"/>
+                <field name="name"/>
+                <field name="alert_type"/>
+                <field name="threshold"/>
+                <field name="lookback_days"/>
+                <field name="platform" optional="show"/>
+                <field name="campaign_id" optional="hide"/>
+                <field name="user_ids" widget="many2many_avatar_user" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_alert_rule" model="ir.actions.act_window">
+        <field name="name">Alert Rules</field>
+        <field name="res_model">wahy.mi.alert.rule</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="view_alert_list" model="ir.ui.view">
+        <field name="name">wahy.mi.alert.list</field>
+        <field name="model">wahy.mi.alert</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="severity == 'critical' and state == 'new'"
+                  decoration-muted="state == 'resolved'">
+                <field name="create_date" string="Raised"/>
+                <field name="name"/>
+                <field name="alert_type" optional="show"/>
+                <field name="severity" widget="badge" decoration-danger="severity == 'critical'"
+                       decoration-warning="severity == 'warning'" decoration-info="severity == 'info'"/>
+                <field name="sample_size" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_alert_form" model="ir.ui.view">
+        <field name="name">wahy.mi.alert.form</field>
+        <field name="model">wahy.mi.alert</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_acknowledge" type="object" string="Mark as Seen" invisible="state != 'new'"/>
+                    <button name="action_resolve" type="object" string="Resolve" class="btn-primary" invisible="state == 'resolved'"/>
+                    <button name="action_open_record" type="object" string="Open Record" invisible="not res_model"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="alert_type" readonly="1"/>
+                            <field name="severity" readonly="1"/>
+                            <field name="rule_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="sample_size" readonly="1"/>
+                            <field name="data_completeness" readonly="1" widget="progressbar"/>
+                            <field name="res_model" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="What happened"><field name="message" nolabel="1" readonly="1"/></group>
+                    <group string="Suggestion"><field name="recommendation" nolabel="1" readonly="1"/></group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_alert" model="ir.actions.act_window">
+        <field name="name">Alerts</field>
+        <field name="res_model">wahy.mi.alert</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '!=', 'resolved')]</field>
+    </record>
+</odoo>

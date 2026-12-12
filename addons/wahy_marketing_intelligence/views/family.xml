@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_family_form_marketing" model="ir.ui.view">
+        <field name="name">wahy.family.form.marketing</field>
+        <field name="model">wahy.family</field>
+        <field name="inherit_id" ref="wahy_operations.view_family_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_mi_view_journey" type="object" class="oe_stat_button" icon="campaign"
+                        groups="wahy_marketing_intelligence.group_mi_sales_user,wahy_marketing_intelligence.group_mi_marketing_user,base.group_system">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="mi_source_label"/></span>
+                        <span class="o_stat_text">Ad Source</span>
+                    </div>
+                </button>
+            </div>
+            <page name="notes" position="before">
+                <page string="Ad Source" name="mi_source"
+                      groups="wahy_marketing_intelligence.group_mi_sales_user,wahy_marketing_intelligence.group_mi_marketing_user,base.group_system">
+                    <button name="action_mi_add_touchpoint" type="object" string="Add Ad Source" class="btn-secondary mb-2"
+                            icon="add" invisible="not id"/>
+                    <field name="mi_attribution_ids" readonly="1">
+                        <list>
+                            <field name="model"/>
+                            <field name="status" widget="badge" decoration-success="status == 'attributed'"/>
+                            <field name="platform"/>
+                            <field name="campaign_id"/>
+                            <field name="ad_id"/>
+                            <field name="evidence"/>
+                        </list>
+                    </field>
+                    <field name="mi_touchpoint_ids" readonly="1">
+                        <list>
+                            <field name="occurred_at"/>
+                            <field name="source_type"/>
+                            <field name="platform"/>
+                            <field name="campaign_id"/>
+                            <field name="utm_campaign"/>
+                            <field name="evidence" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

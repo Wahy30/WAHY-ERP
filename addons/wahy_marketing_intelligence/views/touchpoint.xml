@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_touchpoint_list" model="ir.ui.view">
+        <field name="name">wahy.mi.touchpoint.list</field>
+        <field name="model">wahy.mi.touchpoint</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="occurred_at"/>
+                <field name="family_id"/>
+                <field name="source_type"/>
+                <field name="platform" widget="badge"/>
+                <field name="campaign_id" optional="show"/>
+                <field name="ad_id" optional="show"/>
+                <field name="utm_source" optional="hide"/>
+                <field name="utm_campaign" optional="show"/>
+                <field name="utm_content" optional="hide"/>
+                <field name="evidence" widget="badge" decoration-success="evidence == 'ad'" decoration-info="evidence == 'campaign'"
+                       decoration-warning="evidence == 'platform'" decoration-muted="evidence == 'none'"/>
+                <field name="owner_id" optional="hide" widget="many2one_avatar_user"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_touchpoint_form" model="ir.ui.view">
+        <field name="name">wahy.mi.touchpoint.form</field>
+        <field name="model">wahy.mi.touchpoint</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Customer">
+                            <field name="family_id" options="{'no_create': True}"/>
+                            <field name="occurred_at"/>
+                            <field name="source_type"/>
+                            <field name="platform"/>
+                            <field name="note"/>
+                        </group>
+                        <group string="Matched To">
+                            <field name="evidence" widget="badge"/>
+                            <field name="campaign_id" options="{'no_create': True}"/>
+                            <field name="adset_id" options="{'no_create': True}"/>
+                            <field name="ad_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Link Parameters">
+                            <field name="utm_source"/>
+                            <field name="utm_medium"/>
+                            <field name="utm_campaign"/>
+                            <field name="utm_content"/>
+                            <field name="utm_term"/>
+                        </group>
+                        <group string="Platform Identifiers">
+                            <field name="ext_campaign_id"/>
+                            <field name="ext_adset_id"/>
+                            <field name="ext_ad_id"/>
+                            <field name="click_id_type"/>
+                            <field name="click_id"/>
+                            <field name="referral_headline"/>
+                            <field name="landing_page"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_touchpoint_search" model="ir.ui.view">
+        <field name="name">wahy.mi.touchpoint.search</field>
+        <field name="model">wahy.mi.touchpoint</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="family_id"/>
+                <field name="campaign_id"/>
+                <field name="utm_campaign"/>
+                <filter name="weak" string="No or Weak Evidence" domain="[('evidence', 'in', ('none', 'platform'))]"/>
+                <filter name="group_platform" string="Platform" context="{'group_by': 'platform'}"/>
+                <filter name="group_source" string="Source Type" context="{'group_by': 'source_type'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_touchpoint" model="ir.actions.act_window">
+        <field name="name">Touchpoints</field>
+        <field name="res_model">wahy.mi.touchpoint</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

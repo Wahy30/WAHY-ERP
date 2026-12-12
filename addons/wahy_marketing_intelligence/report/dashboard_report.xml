@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_dashboard" model="ir.actions.report">
+        <field name="name">Marketing Intelligence Report</field>
+        <field name="model">wahy.mi.kpi.definition</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">wahy_marketing_intelligence.report_dashboard</field>
+    </record>
+    <template id="report_dashboard">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 style="color:#004335">Marketing Intelligence</h2>
+                    <p>
+                        <span t-out="data['filters']['date_from']"/> → <span t-out="data['filters']['date_to']"/>
+                        <span> • </span>
+                        <span t-out="'First touch' if data['filters']['model'] == 'first' else 'Last touch'"/>
+                        <span> • Data quality </span><span t-out="data['quality']['score']"/>%
+                    </p>
+                    <table class="table table-sm o_main_table">
+                        <thead style="background:#F5EBD7">
+                            <tr><th>KPI</th><th class="text-end">Value</th><th class="text-end">Previous</th><th class="text-end">Sample</th><th>Formula</th></tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="kpis" t-as="item">
+                                <t t-set="d" t-value="definitions.get(item[0], {})"/>
+                                <t t-set="k" t-value="item[1]"/>
+                                <tr>
+                                    <td t-out="d.get('name', item[0])"/>
+                                    <td class="text-end">
+                                        <t t-if="k['value'] is None">-</t>
+                                        <t t-elif="d.get('unit') == 'percent'"><t t-out="'{:.1f}%'.format(k['value'] * 100)"/></t>
+                                        <t t-elif="d.get('unit') == 'money'"><t t-out="'{:,.2f}'.format(k['value'])"/> <t t-out="currency.name"/></t>
+                                        <t t-else=""><t t-out="'{:,.2f}'.format(k['value'])"/></t>
+                                        <t t-if="k['status'] == 'insufficient'"> *</t>
+                                    </td>
+                                    <td class="text-end"><t t-if="k.get('previous') is not None" t-out="'{:,.2f}'.format(k['previous'])"/></td>
+                                    <td class="text-end" t-out="k.get('sample') if k.get('sample') is not None else ''"/>
+                                    <td style="font-size:9px" t-out="d.get('formula', '')"/>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p style="font-size:10px">* small sample: fewer records than the minimum set in settings.</p>
+                    <h4 style="color:#004335">Campaigns</h4>
+                    <table class="table table-sm">
+                        <thead style="background:#F5EBD7"><tr><th>Campaign</th><th class="text-end">Spend</th><th class="text-end">Leads</th><th class="text-end">Paying</th><th class="text-end">CAC</th><th class="text-end">Net collected</th><th class="text-end">Profit after ads</th></tr></thead>
+                        <tbody>
+                            <t t-foreach="data['campaigns'][:25]" t-as="row">
+                                <tr>
+                                    <td t-out="row['label']"/>
+                                    <td class="text-end"><t t-if="row['spend'] is not None" t-out="'{:,.2f}'.format(row['spend'])"/></td>
+                                    <td class="text-end" t-out="row['leads']"/>
+                                    <td class="text-end" t-out="row['paying']"/>
+                                    <td class="text-end"><t t-if="row['cac'] is not None" t-out="'{:,.2f}'.format(row['cac'])"/></td>
+                                    <td class="text-end"><t t-if="row['net_collected'] is not None" t-out="'{:,.2f}'.format(row['net_collected'])"/></td>
+                                    <td class="text-end"><t t-if="row['profit'] is not None" t-out="'{:,.2f}'.format(row['profit'])"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <t t-if="data['recommendations']">
+                        <h4 style="color:#004335">Suggestions</h4>
+                        <ul>
+                            <t t-foreach="data['recommendations']" t-as="tip">
+                                <li><t t-out="tip['text']"/> <small>(sample <t t-out="tip.get('sample') or 0"/>)</small></li>
+                            </t>
+                        </ul>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

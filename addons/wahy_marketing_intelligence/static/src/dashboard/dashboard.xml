@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="wahy_marketing_intelligence.Dashboard">
+        <div class="o_action o_wahy_mi h-100 overflow-auto">
+            <header class="o_wahy_mi_hero">
+                <div class="o_wahy_mi_hero_text">
+                    <p class="o_wahy_mi_eyebrow">Wahy Academy</p>
+                    <h1>Marketing Intelligence &amp; Profitability</h1>
+                    <p class="o_wahy_mi_sub" t-if="this.data.filters">
+                        <span t-out="this.data.filters.date_from"/> → <span t-out="this.data.filters.date_to"/>
+                        <span class="mx-2">•</span>
+                        <span t-if="this.data.quality">Data quality <b t-att-class="this.qualityClass" t-out="this.data.quality.score + '%'"/></span>
+                        <span class="mx-2" t-if="this.data.quality and this.data.quality.last_sync">•</span>
+                        <span t-if="this.data.quality and this.data.quality.last_sync">Last sync <t t-out="this.data.quality.last_sync"/> UTC</span>
+                    </p>
+                </div>
+                <div class="o_wahy_mi_actions">
+                    <button class="btn btn-light" t-on-click="() => this.exportExcel()"><i class="fa fa-file-excel-o me-1"/>Excel</button>
+                    <button class="btn btn-light" t-on-click="() => this.exportPdf()"><i class="fa fa-file-pdf-o me-1"/>PDF</button>
+                    <button class="btn btn-light" t-on-click="() => this.toggleDefinitions()">
+                        <i class="fa fa-book me-1"/>Definitions
+                    </button>
+                </div>
+            </header>
+
+            <section class="o_wahy_mi_filters">
+                <div class="o_wahy_mi_presets btn-group">
+                    <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.setPreset(7)">7 days</button>
+                    <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.setPreset(30)">30 days</button>
+                    <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.setPreset(90)">90 days</button>
+                    <button class="btn btn-sm btn-outline-secondary" t-on-click="() => this.setPreset(365)">12 months</button>
+                </div>
+                <label>From <input type="date" class="form-control form-control-sm" t-att-value="this.state.filters.date_from" t-on-change="(ev) => this.setDate('date_from', ev)"/></label>
+                <label>To <input type="date" class="form-control form-control-sm" t-att-value="this.state.filters.date_to" t-on-change="(ev) => this.setDate('date_to', ev)"/></label>
+                <label>Attribution
+                    <select class="form-select form-select-sm" t-on-change="(ev) => this.setModel(ev)">
+                        <option value="first" t-att-selected="this.state.filters.model === 'first'">First touch</option>
+                        <option value="last" t-att-selected="this.state.filters.model === 'last'">Last touch</option>
+                    </select>
+                </label>
+                <t t-if="this.data.options">
+                    <label>Platform
+                        <select class="form-select form-select-sm" t-on-change="(ev) => this.setSelect('platforms', ev)">
+                            <option value="">All</option>
+                            <t t-foreach="this.data.options.platforms" t-as="opt" t-key="opt.id">
+                                <option t-att-value="opt.id" t-att-selected="this.isSelected('platforms', opt.id)" t-out="opt.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <label t-if="this.data.options.accounts.length">Ad account
+                        <select class="form-select form-select-sm" t-on-change="(ev) => this.setSelect('account_ids', ev)">
+                            <option value="">All</option>
+                            <t t-foreach="this.data.options.accounts" t-as="opt" t-key="opt.id">
+                                <option t-att-value="opt.id" t-att-selected="this.isSelected('account_ids', opt.id)" t-out="opt.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <label t-if="this.data.options.campaigns.length">Campaign
+                        <select class="form-select form-select-sm" t-on-change="(ev) => this.setSelect('campaign_ids', ev)">
+                            <option value="">All</option>
+                            <t t-foreach="this.data.options.campaigns" t-as="opt" t-key="opt.id">
+                                <option t-att-value="opt.id" t-att-selected="this.isSelected('campaign_ids', opt.id)" t-out="opt.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <label>Country
+                        <select class="form-select form-select-sm" t-on-change="(ev) => this.setSelect('country_ids', ev)">
+                            <option value="">All</option>
+                            <t t-foreach="this.data.options.countries" t-as="opt" t-key="opt.id">
+                                <option t-att-value="opt.id" t-att-selected="this.isSelected('country_ids', opt.id)" t-out="opt.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <label>Program
+                        <select class="form-select form-select-sm" t-on-change="(ev) => this.setSelect('program_ids', ev)">
+                            <option value="">All</option>
+                            <t t-foreach="this.data.options.programs" t-as="opt" t-key="opt.id">
+                                <option t-att-value="opt.id" t-att-selected="this.isSelected('program_ids', opt.id)" t-out="opt.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <label>Sales owner
+                        <select class="form-select form-select-sm" t-on-change="(ev) => this.setSelect('owner_ids', ev)">
+                            <option value="">All</option>
+                            <t t-foreach="this.data.options.owners" t-as="opt" t-key="opt.id">
+                                <option t-att-value="opt.id" t-att-selected="this.isSelected('owner_ids', opt.id)" t-out="opt.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <button class="btn btn-sm btn-link" t-on-click="() => this.clearFilters()">Clear</button>
+                </t>
+                <span class="o_wahy_mi_loading" t-if="this.state.loading"><i class="fa fa-circle-o-notch fa-spin"/></span>
+            </section>
+
+            <t t-if="this.state.data">
+                <section class="o_wahy_mi_definitions" t-if="this.state.showDefinitions">
+                    <h2>How each number is calculated</h2>
+                    <div class="o_wahy_mi_def_grid">
+                        <t t-foreach="this.definitionCodes" t-as="code" t-key="code">
+                            <div class="o_wahy_mi_def">
+                                <b t-out="this.definition(code).name"/>
+                                <code t-out="this.definition(code).formula"/>
+                                <small t-if="this.definition(code).description" t-out="this.definition(code).description"/>
+                            </div>
+                        </t>
+                    </div>
+                </section>
+
+                <section class="o_wahy_mi_headline">
+                    <t t-foreach="this.headline" t-as="code" t-key="code">
+                        <t t-call="wahy_marketing_intelligence.KpiCard"/>
+                    </t>
+                </section>
+
+                <section class="o_wahy_mi_row">
+                    <div class="o_wahy_mi_panel o_wahy_mi_chart_panel">
+                        <h2>Spend against collected revenue (12 months)</h2>
+                        <div class="o_wahy_mi_chart"><canvas t-ref="this.chart.ref"/></div>
+                    </div>
+                    <div class="o_wahy_mi_panel">
+                        <h2>Sales funnel</h2>
+                        <div class="o_wahy_mi_funnel">
+                            <t t-foreach="this.data.funnel" t-as="step" t-key="step.code">
+                                <div class="o_wahy_mi_funnel_step" role="button" t-on-click="() => this.openFunnel(step)">
+                                    <div class="o_wahy_mi_funnel_bar" t-att-style="this.funnelWidth(step)"/>
+                                    <div class="o_wahy_mi_funnel_label">
+                                        <span t-out="step.label"/>
+                                        <b t-out="step.value"/>
+                                        <small t-if="step.share !== null and step.share !== undefined" t-out="this.percent(step.share)"/>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                        <h3 class="mt-3">Lost reasons</h3>
+                        <ul class="o_wahy_mi_list">
+                            <t t-foreach="this.data.lost_reasons" t-as="reason" t-key="reason_index">
+                                <li><span t-out="reason.label"/><b t-out="reason.count"/></li>
+                            </t>
+                            <li t-if="!this.data.lost_reasons.length" class="text-muted">No lost customers in this period</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="o_wahy_mi_row" t-if="this.data.recommendations.length">
+                    <div class="o_wahy_mi_panel w-100">
+                        <h2>Suggestions</h2>
+                        <ul class="o_wahy_mi_tips">
+                            <t t-foreach="this.data.recommendations" t-as="tip" t-key="tip_index">
+                                <li t-att-class="'o_wahy_mi_tip_' + tip.level">
+                                    <span t-out="tip.text"/>
+                                    <small>Sample <t t-out="tip.sample or 0"/> • Data completeness <t t-out="tip.completeness"/>%</small>
+                                </li>
+                            </t>
+                        </ul>
+                        <p class="text-muted small mb-0">Suggestions never change budgets or ads on the platforms.</p>
+                    </div>
+                </section>
+
+                <section class="o_wahy_mi_row">
+                    <div class="o_wahy_mi_panel" t-if="this.data.can_spend">
+                        <h2>Best campaigns</h2>
+                        <t t-set="rows" t-value="this.bestCampaigns"/>
+                        <t t-call="wahy_marketing_intelligence.MiniTable"/>
+                    </div>
+                    <div class="o_wahy_mi_panel" t-if="this.data.can_spend">
+                        <h2>Weakest campaigns</h2>
+                        <t t-set="rows" t-value="this.worstCampaigns"/>
+                        <t t-call="wahy_marketing_intelligence.MiniTable"/>
+                    </div>
+                    <div class="o_wahy_mi_panel">
+                        <h2>Markets</h2>
+                        <ul class="o_wahy_mi_bars">
+                            <t t-foreach="this.data.countries" t-as="row" t-key="row_index">
+                                <li role="button" t-on-click="() => this.openRow('countries', row)">
+                                    <span class="o_wahy_mi_bar_label" t-out="row.label"/>
+                                    <span class="o_wahy_mi_bar"><span t-att-style="this.countryWidth(row)"/></span>
+                                    <b t-out="row.leads"/>
+                                    <small t-if="row.cac !== null and row.cac !== undefined" t-out="this.money(row.cac)"/>
+                                </li>
+                            </t>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="o_wahy_mi_panel o_wahy_mi_breakdown">
+                    <div class="o_wahy_mi_tabs">
+                        <button t-att-class="this.state.tab === 'campaigns' ? 'active' : ''" t-on-click="() => this.setTab('campaigns')">Campaigns</button>
+                        <button t-att-class="this.state.tab === 'platforms' ? 'active' : ''" t-on-click="() => this.setTab('platforms')">Platforms</button>
+                        <button t-att-class="this.state.tab === 'ads' ? 'active' : ''" t-on-click="() => this.setTab('ads')">Ads</button>
+                        <button t-att-class="this.state.tab === 'countries' ? 'active' : ''" t-on-click="() => this.setTab('countries')">Countries</button>
+                        <button t-att-class="this.state.tab === 'owners' ? 'active' : ''" t-on-click="() => this.setTab('owners')">Sales team</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover o_wahy_mi_table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th t-if="this.data.can_spend">Spend</th>
+                                    <th>Leads</th><th>Trials</th><th>Attended</th><th>Paying</th><th>Students</th>
+                                    <th>Conversion</th>
+                                    <th t-if="this.data.can_spend">CPL</th>
+                                    <th t-if="this.data.can_spend">CAC</th>
+                                    <th t-if="this.data.can_finance">Net collected</th>
+                                    <th t-if="this.data.can_finance and this.data.can_spend">ROAS</th>
+                                    <th t-if="this.data.can_finance and this.data.can_spend">Profit after ads</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="this.breakdownRows" t-as="row" t-key="row_index">
+                                    <tr role="button" t-on-click="() => this.openRow(this.state.tab, row)">
+                                        <td t-out="row.label"/>
+                                        <td t-if="this.data.can_spend" t-out="this.money(row.spend)"/>
+                                        <td t-out="row.leads"/><td t-out="row.trials"/><td t-out="row.attended"/>
+                                        <td t-out="row.paying"/><td t-out="row.students"/>
+                                        <td t-out="this.percent(row.conversion)"/>
+                                        <td t-if="this.data.can_spend" t-out="this.money(row.cpl)"/>
+                                        <td t-if="this.data.can_spend" t-out="this.money(row.cac)"/>
+                                        <td t-if="this.data.can_finance" t-out="this.money(row.net_collected)"/>
+                                        <td t-if="this.data.can_finance and this.data.can_spend" t-out="this.ratio(row.roas)"/>
+                                        <td t-if="this.data.can_finance and this.data.can_spend"
+                                            t-att-class="row.profit &lt; 0 ? 'text-danger' : 'text-success'" t-out="this.money(row.profit)"/>
+                                    </tr>
+                                </t>
+                                <tr t-if="!this.breakdownRows.length"><td colspan="13" class="text-muted">No data for these filters</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="o_wahy_mi_panel o_wahy_mi_breakdown">
+                    <h2>Customer groups by acquisition month (cohorts)</h2>
+                    <p class="text-muted small">Money collected from each month's new customers within 30, 90, 180 and 365 days of their first contact. Grey cells are not complete yet.</p>
+                    <div class="table-responsive">
+                        <table class="table o_wahy_mi_table">
+                            <thead>
+                                <tr><th>Month</th><th>Customers</th><th>Paying</th><th t-if="this.data.can_spend">Spend</th>
+                                    <th t-if="this.data.can_finance">30 days</th><th t-if="this.data.can_finance">90 days</th>
+                                    <th t-if="this.data.can_finance">180 days</th><th t-if="this.data.can_finance">365 days</th></tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="this.data.cohorts" t-as="row" t-key="row.month">
+                                    <tr>
+                                        <td t-out="row.month"/><td t-out="row.families"/><td t-out="row.paying"/>
+                                        <td t-if="this.data.can_spend" t-out="this.money(row.spend)"/>
+                                        <t t-if="this.data.can_finance">
+                                            <t t-foreach="['30', '90', '180', '365']" t-as="win" t-key="win">
+                                                <td t-att-class="row['mature_d' + win] ? '' : 'o_wahy_mi_immature'">
+                                                    <t t-out="this.money(row['d' + win])"/>
+                                                    <small t-if="row['roas_d' + win] !== null and row['roas_d' + win] !== undefined" class="d-block" t-out="this.ratio(row['roas_d' + win])"/>
+                                                </td>
+                                            </t>
+                                        </t>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="o_wahy_mi_groups">
+                    <t t-foreach="this.cardGroups" t-as="group" t-key="group.title">
+                        <div class="o_wahy_mi_panel">
+                            <h2 t-out="group.title"/>
+                            <div class="o_wahy_mi_cards_small">
+                                <t t-foreach="this.groupCodes(group)" t-as="code" t-key="code">
+                                    <t t-call="wahy_marketing_intelligence.KpiCard"/>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                </section>
+
+                <section class="o_wahy_mi_panel o_wahy_mi_breakdown" t-if="this.data.quality.accounts.length">
+                    <h2>Ad accounts and data quality</h2>
+                    <p class="small text-muted">
+                        Unknown source: <b t-out="this.percent(this.data.quality.unknown_share)"/> •
+                        Spend without a campaign (30 days): <b t-out="this.percent(this.data.quality.unmatched_spend_share)"/>
+                    </p>
+                    <ul class="o_wahy_mi_list">
+                        <t t-foreach="this.data.quality.accounts" t-as="acc" t-key="acc.id">
+                            <li>
+                                <span><t t-out="acc.name"/> <small class="text-muted" t-out="acc.mode === 'api' ? '' : '(file import)'"/></span>
+                                <span t-att-class="acc.state === 'ok' ? 'text-success' : (acc.state === 'not_connected' ? 'text-muted' : 'text-danger')" t-out="this.stateLabel(acc.state)"/>
+                            </li>
+                        </t>
+                    </ul>
+                </section>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="wahy_marketing_intelligence.KpiCard">
+        <t t-set="kpi" t-value="this.kpi(code)"/>
+        <t t-set="kdef" t-value="this.definition(code)"/>
+        <t t-set="move" t-value="this.trend(code)"/>
+        <div t-att-class="'o_wahy_mi_card' + (kpi.status !== 'ok' ? ' o_wahy_mi_card_' + kpi.status : '')" role="button"
+             t-att-title="this.cardTitle(code)" t-on-click="() => this.openKpi(code)">
+            <span class="o_wahy_mi_card_label" t-out="kdef.name"/>
+            <span class="o_wahy_mi_card_value" t-out="this.format(code, kpi.value)"/>
+            <span class="o_wahy_mi_card_meta">
+                <span t-if="move" t-att-class="move.cls" t-out="move.text"/>
+                <span t-if="kpi.status === 'insufficient'" class="o_wahy_mi_small_sample">Small sample (<t t-out="kpi.sample"/>)</span>
+                <span t-if="kpi.status === 'missing'" class="text-muted">Not available</span>
+            </span>
+        </div>
+    </t>
+
+    <t t-name="wahy_marketing_intelligence.MiniTable">
+        <table class="table table-sm o_wahy_mi_table">
+            <thead><tr><th>Campaign</th><th>Spend</th><th>Paying</th><th>CAC</th><th t-if="this.data.can_finance">Profit</th></tr></thead>
+            <tbody>
+                <t t-foreach="rows" t-as="row" t-key="row_index">
+                    <tr role="button" t-on-click="() => this.openRow('campaigns', row)">
+                        <td t-out="row.label"/>
+                        <td t-out="this.money(row.spend)"/>
+                        <td t-out="row.paying"/>
+                        <td t-out="this.money(row.cac)"/>
+                        <td t-if="this.data.can_finance" t-att-class="row.profit &lt; 0 ? 'text-danger' : 'text-success'" t-out="this.money(row.profit)"/>
+                    </tr>
+                </t>
+                <tr t-if="!rows.length"><td colspan="5" class="text-muted">No campaign spend yet</td></tr>
+            </tbody>
+        </table>
+    </t>
+</templates>

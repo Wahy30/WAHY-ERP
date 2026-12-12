@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.wahy.mi</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="95"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Marketing Intelligence" string="Marketing Intelligence" name="wahy_marketing_intelligence"
+                     logo="/wahy_marketing_intelligence/static/description/icon.png"
+                     groups="base.group_system,wahy_marketing_intelligence.group_mi_executive">
+                    <block title="Attribution" name="mi_attribution">
+                        <setting string="Attribution Model" help="Which ad gets the credit for a customer.">
+                            <field name="wahy_mi_attribution_model" widget="radio"/>
+                        </setting>
+                        <setting string="Attribution Window" help="An ad touch counts only within this many days before the first contact.">
+                            <field name="wahy_mi_attribution_window"/> <span>days</span>
+                        </setting>
+                        <setting string="Minimum Evidence" help="Weaker evidence is shown as unknown source, never guessed.">
+                            <field name="wahy_mi_min_evidence"/>
+                        </setting>
+                        <setting string="Recalculate Sources" help="Apply new attribution settings to every customer.">
+                            <button name="action_wahy_mi_recompute_attribution" type="object" string="Recalculate Now" class="btn-link" icon="refresh"/>
+                        </setting>
+                    </block>
+                    <block title="Platform Sync" name="mi_sync" groups="base.group_system">
+                        <setting string="Sync Frequency" help="The scheduled action must be active for automatic sync.">
+                            <field name="wahy_mi_sync_interval_hours"/> <span>hours</span>
+                        </setting>
+                        <setting string="Days Re-read" help="Platforms keep updating recent days for conversions and corrections.">
+                            <field name="wahy_mi_lookback_days"/> <span>days, first sync reads</span>
+                            <field name="wahy_mi_history_days"/> <span>days</span>
+                        </setting>
+                        <setting string="API Versions" help="Change when a platform retires a version.">
+                            <div class="d-flex gap-2 align-items-center">
+                                <span>Meta</span><field name="wahy_mi_meta_api_version" class="w-25"/>
+                                <span>Google Ads</span><field name="wahy_mi_google_api_version" class="w-25"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Costs for Profitability" name="mi_costs">
+                        <setting string="Sales Commission" help="Percent of collected revenue paid to sales staff.">
+                            <field name="wahy_mi_commission_percent"/> <span>%</span>
+                        </setting>
+                        <setting string="Payment Gateway Fees" help="Average fee percent on collected payments.">
+                            <field name="wahy_mi_gateway_fee_percent"/> <span>%</span>
+                        </setting>
+                        <setting string="Other Service Cost" help="Cost per student per invoiced month outside teacher pay (platform, materials).">
+                            <field name="wahy_mi_service_cost_per_student"/>
+                        </setting>
+                        <setting string="Operating Costs" help="Monthly costs shared for net profit, by share of paying customers.">
+                            <field name="wahy_mi_overhead_monthly"/>
+                        </setting>
+                        <setting string="Other Marketing and Sales Costs" help="Monthly, for the full acquisition cost.">
+                            <field name="wahy_mi_other_marketing_monthly"/>
+                        </setting>
+                    </block>
+                    <block title="Quality and Alerts" name="mi_quality">
+                        <setting string="Minimum Sample" help="Ratios on fewer records are flagged as small samples.">
+                            <field name="wahy_mi_min_sample"/>
+                        </setting>
+                        <setting string="Follow-up Limit" help="Hours before an unanswered new lead raises an alert.">
+                            <field name="wahy_mi_followup_hours"/> <span>hours</span>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_mi_settings" model="ir.actions.act_window">
+        <field name="name">Marketing Intelligence Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'wahy_marketing_intelligence', 'bin_size': False}</field>
+    </record>
+</odoo>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_sync_ads" model="ir.cron">
+        <field name="name">Wahy Marketing: read ad platforms</field>
+        <field name="model_id" ref="model_wahy_mi_ad_account"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_sync()</field>
+        <field name="interval_number">6</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="False"/>
+    </record>
+    <record id="cron_alerts" model="ir.cron">
+        <field name="name">Wahy Marketing: alerts and monthly accounting checks</field>
+        <field name="model_id" ref="model_wahy_mi_alert"/>
+        <field name="state">code</field>
+        <field name="code">env["wahy.mi.accounting.period"]._ensure_periods()
+model._evaluate_all()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="False"/>
+    </record>
+    <record id="cron_attribution" model="ir.cron">
+        <field name="name">Wahy Marketing: refresh ad sources after payments</field>
+        <field name="model_id" ref="wahy_operations.model_wahy_family"/>
+        <field name="state">code</field>
+        <field name="code">model._mi_recompute_all()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="False"/>
+    </record>
+</odoo>

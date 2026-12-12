@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_campaign_list" model="ir.ui.view">
+        <field name="name">wahy.mi.campaign.list</field>
+        <field name="model">wahy.mi.campaign</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="platform" widget="badge"/>
+                <field name="account_id" optional="show"/>
+                <field name="status" optional="show"/>
+                <field name="objective" optional="hide"/>
+                <field name="subject_id" optional="show"/>
+                <field name="country_ids" widget="many2many_tags" optional="hide"/>
+                <field name="utm_name" optional="hide"/>
+                <field name="spend_total" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_campaign_form" model="ir.ui.view">
+        <field name="name">wahy.mi.campaign.form</field>
+        <field name="model">wahy.mi.campaign</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_spend" type="object" class="oe_stat_button" icon="payments">
+                            <field name="spend_total" widget="statinfo" string="Spend"/>
+                        </button>
+                        <button name="action_view_journeys" type="object" class="oe_stat_button" icon="groups"
+                                string="Customers"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <field name="platform" widget="badge" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="Platform">
+                            <field name="account_id"/>
+                            <field name="external_id"/>
+                            <field name="status"/>
+                            <field name="objective"/>
+                        </group>
+                        <group string="Wahy">
+                            <field name="subject_id" options="{'no_create': True}"/>
+                            <field name="language"/>
+                            <field name="country_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="utm_name" placeholder="value of utm_campaign in the ad links"/>
+                            <field name="utm_campaign_id"/>
+                            <field name="analytic_account_id" groups="base.group_system,wahy_marketing_intelligence.group_mi_accountant"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Ad Sets / Ad Groups" name="adsets">
+                            <field name="adset_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="external_id"/>
+                                    <field name="status"/>
+                                    <field name="targeting_summary"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_campaign_search" model="ir.ui.view">
+        <field name="name">wahy.mi.campaign.search</field>
+        <field name="model">wahy.mi.campaign</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="external_id"/>
+                <field name="account_id"/>
+                <filter name="group_platform" string="Platform" context="{'group_by': 'platform'}"/>
+                <filter name="group_account" string="Ad Account" context="{'group_by': 'account_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_campaign" model="ir.actions.act_window">
+        <field name="name">Campaigns</field>
+        <field name="res_model">wahy.mi.campaign</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_ad_list" model="ir.ui.view">
+        <field name="name">wahy.mi.ad.list</field>
+        <field name="model">wahy.mi.ad</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0">
+                <field name="name" readonly="1"/>
+                <field name="platform" widget="badge" readonly="1"/>
+                <field name="campaign_id" readonly="1"/>
+                <field name="adset_id" readonly="1" optional="show"/>
+                <field name="creative_name" readonly="1" optional="show"/>
+                <field name="status" readonly="1" optional="hide"/>
+                <field name="external_id" readonly="1" optional="hide"/>
+                <field name="utm_content"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ad_search" model="ir.ui.view">
+        <field name="name">wahy.mi.ad.search</field>
+        <field name="model">wahy.mi.ad</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="campaign_id"/>
+                <field name="external_id"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_ad" model="ir.actions.act_window">
+        <field name="name">Ads</field>
+        <field name="res_model">wahy.mi.ad</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

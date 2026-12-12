@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="category_mi" model="ir.module.category">
+        <field name="name">Marketing Intelligence</field>
+        <field name="sequence">45</field>
+    </record>
+    <record id="privilege_mi_marketing" model="res.groups.privilege">
+        <field name="name">Marketing Intelligence: Marketing</field>
+        <field name="category_id" ref="category_mi"/>
+    </record>
+    <record id="privilege_mi_sales" model="res.groups.privilege">
+        <field name="name">Marketing Intelligence: Sales</field>
+        <field name="category_id" ref="category_mi"/>
+    </record>
+    <record id="privilege_mi_finance" model="res.groups.privilege">
+        <field name="name">Marketing Intelligence: Finance</field>
+        <field name="category_id" ref="category_mi"/>
+    </record>
+    <record id="privilege_mi_executive" model="res.groups.privilege">
+        <field name="name">Marketing Intelligence: Executive</field>
+        <field name="category_id" ref="category_mi"/>
+    </record>
+
+    <record id="group_mi_sales_user" model="res.groups">
+        <field name="name">Sales Staff</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_mi_sales"/>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="comment">Sees the ad source and journey of the customers they own.</field>
+    </record>
+    <record id="group_mi_sales_manager" model="res.groups">
+        <field name="name">Sales Manager</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_mi_sales"/>
+        <field name="implied_ids" eval="[Command.link(ref('group_mi_sales_user'))]"/>
+        <field name="comment">Sees every customer's journey, sales team performance and acquisition costs.</field>
+    </record>
+    <record id="group_mi_marketing_user" model="res.groups">
+        <field name="name">Marketing Staff</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_mi_marketing"/>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="comment">Imports ad data, manages campaigns and touchpoints. No profit figures.</field>
+    </record>
+    <record id="group_mi_marketing_manager" model="res.groups">
+        <field name="name">Marketing Manager</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_mi_marketing"/>
+        <field name="implied_ids" eval="[Command.link(ref('group_mi_marketing_user')), Command.link(ref('group_mi_sales_manager'))]"/>
+        <field name="comment">Budgets, alerts, revenue and profitability of campaigns.</field>
+    </record>
+    <record id="group_mi_accountant" model="res.groups">
+        <field name="name">Accountant</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_mi_finance"/>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="comment">Monthly ad spend checks, draft vendor bills and approvals.</field>
+    </record>
+    <record id="group_mi_executive" model="res.groups">
+        <field name="name">Owner / Top Management</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_mi_executive"/>
+        <field name="implied_ids" eval="[Command.link(ref('group_mi_marketing_manager')), Command.link(ref('group_mi_accountant'))]"/>
+    </record>
+
+    <!-- Existing Wahy roles get the matching access automatically. -->
+    <record id="wahy_core.group_wahy_owner" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_mi_executive'))]"/>
+    </record>
+    <record id="wahy_core.group_wahy_management" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_mi_executive'))]"/>
+    </record>
+    <record id="wahy_core.group_wahy_marketing" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_mi_marketing_user'))]"/>
+    </record>
+    <record id="wahy_core.group_wahy_sales" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_mi_sales_user'))]"/>
+    </record>
+    <record id="wahy_core.group_wahy_accountant" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_mi_accountant'))]"/>
+    </record>
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('group_mi_executive'))]"/>
+    </record>
+</odoo>

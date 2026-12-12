@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="alert_budget" model="wahy.mi.alert.rule">
+        <field name="name">Budget exceeded</field>
+        <field name="alert_type">budget_over</field>
+        <field name="threshold">100</field>
+    </record>
+    <record id="alert_cac" model="wahy.mi.alert.rule">
+        <field name="name">Student acquisition cost too high</field>
+        <field name="alert_type">cac_high</field>
+        <field name="threshold">0</field>
+        <field name="active" eval="False"/>
+    </record>
+    <record id="alert_roas" model="wahy.mi.alert.rule">
+        <field name="name">Return on ad spend below 1</field>
+        <field name="alert_type">roas_low</field>
+        <field name="threshold">1</field>
+        <field name="lookback_days">90</field>
+    </record>
+    <record id="alert_conversion" model="wahy.mi.alert.rule">
+        <field name="name">Lead to paid conversion below 5%</field>
+        <field name="alert_type">conversion_low</field>
+        <field name="threshold">5</field>
+    </record>
+    <record id="alert_spend_no_sales" model="wahy.mi.alert.rule">
+        <field name="name">Campaign spending without paid customers</field>
+        <field name="alert_type">spend_no_sales</field>
+        <field name="threshold">100</field>
+    </record>
+    <record id="alert_unknown" model="wahy.mi.alert.rule">
+        <field name="name">More than 20% of customers without a source</field>
+        <field name="alert_type">unknown_source</field>
+        <field name="threshold">20</field>
+    </record>
+    <record id="alert_followup" model="wahy.mi.alert.rule">
+        <field name="name">New leads without a reply after 24 hours</field>
+        <field name="alert_type">followup_late</field>
+        <field name="threshold">24</field>
+        <field name="lookback_days">7</field>
+    </record>
+    <record id="alert_accounting" model="wahy.mi.alert.rule">
+        <field name="name">Ad spend and vendor bills differ</field>
+        <field name="alert_type">accounting_gap</field>
+        <field name="threshold">1</field>
+    </record>
+    <record id="alert_sync" model="wahy.mi.alert.rule">
+        <field name="name">Sync failed</field>
+        <field name="alert_type">sync_failed</field>
+    </record>
+    <record id="alert_token" model="wahy.mi.alert.rule">
+        <field name="name">Platform connection expired or expiring</field>
+        <field name="alert_type">connection_expired</field>
+    </record>
+</odoo>

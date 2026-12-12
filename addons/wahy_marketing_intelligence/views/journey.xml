@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_journey_list" model="ir.ui.view">
+        <field name="name">wahy.mi.journey.list</field>
+        <field name="model">wahy.mi.journey</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="family_id"/>
+                <field name="acquired_on"/>
+                <field name="first_platform" widget="badge" optional="show"/>
+                <field name="first_campaign_id" optional="show"/>
+                <field name="last_campaign_id" optional="hide"/>
+                <field name="owner_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="country_id" optional="show"/>
+                <field name="stage" optional="show"/>
+                <field name="trial_booked_on" optional="hide"/>
+                <field name="trial_attended_on" optional="show"/>
+                <field name="subscribed_on" optional="hide"/>
+                <field name="first_paid_on" optional="show"/>
+                <field name="student_count" sum="Total"/>
+                <field name="invoiced_months" optional="hide"/>
+                <field name="net_collected_amount" sum="Total"
+                       groups="base.group_system,wahy_marketing_intelligence.group_mi_executive,wahy_marketing_intelligence.group_mi_accountant,wahy_marketing_intelligence.group_mi_marketing_manager"/>
+                <field name="closure_reason" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_journey_form" model="ir.ui.view">
+        <field name="name">wahy.mi.journey.form</field>
+        <field name="model">wahy.mi.journey</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="family_id"/></h1></div>
+                    <group>
+                        <group string="Journey">
+                            <field name="first_contact_at"/>
+                            <field name="is_qualified"/>
+                            <field name="trial_booked_on"/>
+                            <field name="trial_attended_on"/>
+                            <field name="trial_no_show"/>
+                            <field name="offer_sent"/>
+                            <field name="subscribed_on"/>
+                            <field name="first_paid_on"/>
+                            <field name="renewed"/>
+                            <field name="churned"/>
+                            <field name="reactivated"/>
+                            <field name="stage"/>
+                            <field name="closure_reason"/>
+                        </group>
+                        <group string="Ad Source">
+                            <field name="first_status"/>
+                            <field name="first_platform"/>
+                            <field name="first_campaign_id"/>
+                            <field name="first_ad_id"/>
+                            <field name="last_status"/>
+                            <field name="last_platform"/>
+                            <field name="last_campaign_id"/>
+                            <field name="last_ad_id"/>
+                        </group>
+                        <group string="Customer">
+                            <field name="owner_id"/>
+                            <field name="country_id"/>
+                            <field name="language"/>
+                            <field name="program_id"/>
+                            <field name="package_id"/>
+                            <field name="student_count"/>
+                            <field name="subscription_count"/>
+                            <field name="active_subscription_count"/>
+                        </group>
+                        <group string="Money" groups="base.group_system,wahy_marketing_intelligence.group_mi_executive,wahy_marketing_intelligence.group_mi_accountant,wahy_marketing_intelligence.group_mi_marketing_manager">
+                            <field name="invoiced_amount"/>
+                            <field name="discount_amount"/>
+                            <field name="refunded_amount"/>
+                            <field name="collected_amount"/>
+                            <field name="cash_refunded_amount"/>
+                            <field name="net_collected_amount"/>
+                            <field name="invoiced_months"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_journey_pivot" model="ir.ui.view">
+        <field name="name">wahy.mi.journey.pivot</field>
+        <field name="model">wahy.mi.journey</field>
+        <field name="arch" type="xml">
+            <pivot string="Customer Journeys" sample="1">
+                <field name="first_platform" type="row"/>
+                <field name="acquired_on" interval="month" type="col"/>
+                <field name="student_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_journey_graph" model="ir.ui.view">
+        <field name="name">wahy.mi.journey.graph</field>
+        <field name="model">wahy.mi.journey</field>
+        <field name="arch" type="xml">
+            <graph string="Customers by Source" type="bar" sample="1">
+                <field name="acquired_on" interval="month"/>
+                <field name="first_platform"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_journey_search" model="ir.ui.view">
+        <field name="name">wahy.mi.journey.search</field>
+        <field name="model">wahy.mi.journey</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="family_id"/>
+                <field name="first_campaign_id"/>
+                <field name="last_campaign_id"/>
+                <field name="owner_id"/>
+                <field name="country_id"/>
+                <filter name="paying" string="Paying" domain="[('is_paying', '=', True)]"/>
+                <filter name="trial" string="Trial Attended" domain="[('trial_attended_on', '!=', False)]"/>
+                <filter name="no_show" string="Trial No-show" domain="[('trial_no_show', '=', True)]"/>
+                <filter name="churned" string="Stopped" domain="[('churned', '=', True)]"/>
+                <filter name="unknown" string="Unknown Source" domain="[('first_status', '!=', 'attributed')]"/>
+                <separator/>
+                <filter name="acquired" string="Acquired" date="acquired_on"/>
+                <filter name="group_platform" string="Platform" context="{'group_by': 'first_platform'}"/>
+                <filter name="group_campaign" string="Campaign" context="{'group_by': 'first_campaign_id'}"/>
+                <filter name="group_owner" string="Sales Owner" context="{'group_by': 'owner_id'}"/>
+                <filter name="group_reason" string="Lost Reason" context="{'group_by': 'closure_reason'}"/>
+                <filter name="group_month" string="Acquisition Month" context="{'group_by': 'acquired_on:month'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_journey" model="ir.actions.act_window">
+        <field name="name">Customer Journeys</field>
+        <field name="res_model">wahy.mi.journey</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_period_list" model="ir.ui.view">
+        <field name="name">wahy.mi.accounting.period.list</field>
+        <field name="model">wahy.mi.accounting.period</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="difference_abs &gt; 1 and state != 'approved'" decoration-success="state == 'approved'">
+                <field name="month" widget="date" options="{'format': 'MMMM yyyy'}"/>
+                <field name="account_id"/>
+                <field name="platform" widget="badge" optional="show"/>
+                <field name="spend_total"/>
+                <field name="billed_total"/>
+                <field name="paid_total" optional="show"/>
+                <field name="difference"/>
+                <field name="exchange_difference" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_currency_id" column_invisible="1"/>
+                <field name="difference_abs" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_period_form" model="ir.ui.view">
+        <field name="name">wahy.mi.accounting.period.form</field>
+        <field name="model">wahy.mi.accounting.period</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_create_draft_bill" type="object" string="Create Draft Vendor Bill" class="btn-primary"
+                            invisible="state == 'approved' or unbilled_spend == 0"/>
+                    <button name="action_refresh_bills" type="object" string="Find Vendor Bills" invisible="state == 'approved'"/>
+                    <button name="action_mark_reviewed" type="object" string="Mark Reviewed" invisible="state != 'open'"/>
+                    <button name="action_approve" type="object" string="Approve" invisible="state == 'approved'"
+                            groups="base.group_system,wahy_marketing_intelligence.group_mi_accountant"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state != 'approved'"
+                            groups="base.group_system,wahy_marketing_intelligence.group_mi_accountant"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_spend" type="object" class="oe_stat_button" icon="payments" string="Spend Rows"/>
+                    </div>
+                    <div class="alert alert-info" role="status">Imported spend is not an invoice. Bills created here are
+                        drafts; post them in Accounting after checking them against the platform's invoice.</div>
+                    <group>
+                        <group string="Month">
+                            <field name="account_id" readonly="id"/>
+                            <field name="month" readonly="id"/>
+                            <field name="approved_by"/>
+                            <field name="approved_on"/>
+                        </group>
+                        <group string="Check">
+                            <field name="spend_total"/>
+                            <field name="unbilled_spend"/>
+                            <field name="billed_total"/>
+                            <field name="billed_tax"/>
+                            <field name="paid_total"/>
+                            <field name="difference"/>
+                            <field name="spend_company"/>
+                            <field name="billed_company"/>
+                            <field name="exchange_difference"/>
+                            <field name="prepaid_balance_note"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Vendor Bills" name="bills">
+                            <field name="bill_ids" readonly="state == 'approved'">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="invoice_date"/>
+                                    <field name="amount_untaxed"/>
+                                    <field name="amount_total"/>
+                                    <field name="amount_residual"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_period" model="ir.actions.act_window">
+        <field name="name">Monthly Spend Check</field>
+        <field name="res_model">wahy.mi.accounting.period</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No monthly checks yet</p>
+            <p>Create one per ad account and month to compare imported spend with the platform's vendor bills.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_spend_list" model="ir.ui.view">
+        <field name="name">wahy.mi.spend.list</field>
+        <field name="model">wahy.mi.spend</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-muted="is_stale">
+                <field name="date"/>
+                <field name="platform" widget="badge" optional="show"/>
+                <field name="account_id" optional="hide"/>
+                <field name="campaign_id"/>
+                <field name="adset_id" optional="hide"/>
+                <field name="ad_id" optional="show"/>
+                <field name="country_id" optional="show"/>
+                <field name="spend" sum="Total"/>
+                <field name="spend_company" sum="Total" optional="show"/>
+                <field name="impressions" sum="Total" optional="show"/>
+                <field name="reach" optional="hide"/>
+                <field name="clicks" sum="Total" optional="show"/>
+                <field name="messages" sum="Total" optional="show"/>
+                <field name="leads" sum="Total" optional="show"/>
+                <field name="platform_conversions" sum="Total" optional="hide"/>
+                <field name="cpm" optional="hide"/>
+                <field name="cpc" optional="hide"/>
+                <field name="ctr" optional="hide"/>
+                <field name="cpl" optional="hide"/>
+                <field name="source" optional="hide"/>
+                <field name="is_stale" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_spend_form" model="ir.ui.view">
+        <field name="name">wahy.mi.spend.form</field>
+        <field name="model">wahy.mi.spend</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <sheet>
+                    <group>
+                        <group string="Where">
+                            <field name="date"/>
+                            <field name="account_id"/>
+                            <field name="campaign_id"/>
+                            <field name="adset_id"/>
+                            <field name="ad_id"/>
+                            <field name="country_id"/>
+                        </group>
+                        <group string="Numbers">
+                            <field name="spend"/>
+                            <field name="spend_company"/>
+                            <field name="impressions"/>
+                            <field name="reach"/>
+                            <field name="clicks"/>
+                            <field name="messages"/>
+                            <field name="leads"/>
+                            <field name="platform_conversions"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_currency_id" invisible="1"/>
+                        </group>
+                        <group string="Ratios">
+                            <field name="cpm"/>
+                            <field name="cpc"/>
+                            <field name="ctr"/>
+                            <field name="cpl"/>
+                        </group>
+                        <group string="Source">
+                            <field name="source"/>
+                            <field name="batch_id"/>
+                            <field name="row_key"/>
+                            <field name="is_stale"/>
+                            <field name="bill_line_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_spend_pivot" model="ir.ui.view">
+        <field name="name">wahy.mi.spend.pivot</field>
+        <field name="model">wahy.mi.spend</field>
+        <field name="arch" type="xml">
+            <pivot string="Ad Spend" sample="1">
+                <field name="platform" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="spend_company" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_spend_graph" model="ir.ui.view">
+        <field name="name">wahy.mi.spend.graph</field>
+        <field name="model">wahy.mi.spend</field>
+        <field name="arch" type="xml">
+            <graph string="Ad Spend" type="line" sample="1">
+                <field name="date" interval="day"/>
+                <field name="platform"/>
+                <field name="spend_company" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_spend_search" model="ir.ui.view">
+        <field name="name">wahy.mi.spend.search</field>
+        <field name="model">wahy.mi.spend</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="campaign_id"/>
+                <field name="ad_id"/>
+                <field name="account_id"/>
+                <field name="country_id"/>
+                <filter name="current" string="Counted" domain="[('is_stale', '=', False)]"/>
+                <filter name="stale" string="No Longer Reported" domain="[('is_stale', '=', True)]"/>
+                <filter name="no_campaign" string="Without Campaign" domain="[('campaign_id', '=', False)]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <filter name="group_platform" string="Platform" context="{'group_by': 'platform'}"/>
+                <filter name="group_campaign" string="Campaign" context="{'group_by': 'campaign_id'}"/>
+                <filter name="group_country" string="Country" context="{'group_by': 'country_id'}"/>
+                <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_spend" model="ir.actions.act_window">
+        <field name="name">Daily Ad Spend</field>
+        <field name="res_model">wahy.mi.spend</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="context">{'search_default_current': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No ad spend yet</p>
+            <p>Import a daily report file from an ad account, or connect the account to read it automatically.</p>
+        </field>
+    </record>
+
+    <record id="view_import_batch_list" model="ir.ui.view">
+        <field name="name">wahy.mi.import.batch.list</field>
+        <field name="model">wahy.mi.import.batch</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="state == 'failed'">
+                <field name="create_date" string="When"/>
+                <field name="name"/>
+                <field name="account_id"/>
+                <field name="source"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="rows_created"/>
+                <field name="rows_updated"/>
+                <field name="rows_skipped"/>
+                <field name="rows_stale" optional="hide"/>
+                <field name="user_id" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'failed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_import_batch_form" model="ir.ui.view">
+        <field name="name">wahy.mi.import.batch.form</field>
+        <field name="model">wahy.mi.import.batch</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header><field name="state" widget="statusbar"/></header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="account_id"/>
+                            <field name="source"/>
+                            <field name="file_name"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="rows_created"/>
+                            <field name="rows_updated"/>
+                            <field name="rows_skipped"/>
+                            <field name="rows_stale"/>
+                        </group>
+                    </group>
+                    <field name="log"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_import_batch" model="ir.actions.act_window">
+        <field name="name">Import and Sync Log</field>
+        <field name="res_model">wahy.mi.import.batch</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="kpi_total_ad_spend" model="wahy.mi.kpi.definition">
+        <field name="code">total_ad_spend</field>
+        <field name="name">Total Ad Spend</field>
+        <field name="category">marketing</field>
+        <field name="unit">money</field>
+        <field name="formula">Sum of daily spend in the period, converted to company currency at each day's rate</field>
+        <field name="description">Imported from the platforms or files. Rows the platform stopped reporting are excluded.</field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">10</field>
+    </record>
+    <record id="kpi_new_leads" model="wahy.mi.kpi.definition">
+        <field name="code">new_leads</field>
+        <field name="name">New Leads from Ads</field>
+        <field name="category">funnel</field>
+        <field name="unit">number</field>
+        <field name="formula">Customers whose first contact falls in the period and whose ad source is known</field>
+        <field name="description">Customers with an unknown source are counted separately (see Unknown Source Share).</field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">20</field>
+    </record>
+    <record id="kpi_cpl" model="wahy.mi.kpi.definition">
+        <field name="code">cpl</field>
+        <field name="name">Cost Per Lead</field>
+        <field name="category">marketing</field>
+        <field name="unit">money</field>
+        <field name="formula">Ad spend / new leads from ads</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">30</field>
+    </record>
+    <record id="kpi_cpql" model="wahy.mi.kpi.definition">
+        <field name="code">cpql</field>
+        <field name="name">Cost Per Qualified Lead</field>
+        <field name="category">marketing</field>
+        <field name="unit">money</field>
+        <field name="formula">Ad spend / leads that reached Qualified or later, booked a trial or subscribed</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">40</field>
+    </record>
+    <record id="kpi_cost_per_message" model="wahy.mi.kpi.definition">
+        <field name="code">cost_per_message</field>
+        <field name="name">Cost Per Message</field>
+        <field name="category">marketing</field>
+        <field name="unit">money</field>
+        <field name="formula">Ad spend / messaging conversations reported by the platforms</field>
+        <field name="description">Uses the platforms' own message counts.</field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">50</field>
+    </record>
+    <record id="kpi_trials_booked" model="wahy.mi.kpi.definition">
+        <field name="code">trials_booked</field>
+        <field name="name">Trials Booked</field>
+        <field name="category">funnel</field>
+        <field name="unit">number</field>
+        <field name="formula">Leads from ads with at least one trial lesson</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">60</field>
+    </record>
+    <record id="kpi_trials_attended" model="wahy.mi.kpi.definition">
+        <field name="code">trials_attended</field>
+        <field name="name">Trials Attended</field>
+        <field name="category">funnel</field>
+        <field name="unit">number</field>
+        <field name="formula">Leads from ads with an attended trial lesson</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">70</field>
+    </record>
+    <record id="kpi_cost_per_trial" model="wahy.mi.kpi.definition">
+        <field name="code">cost_per_trial</field>
+        <field name="name">Cost Per Trial Booking</field>
+        <field name="category">marketing</field>
+        <field name="unit">money</field>
+        <field name="formula">Ad spend / leads with a booked trial</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">80</field>
+    </record>
+    <record id="kpi_cost_per_attended_trial" model="wahy.mi.kpi.definition">
+        <field name="code">cost_per_attended_trial</field>
+        <field name="name">Cost Per Attended Trial</field>
+        <field name="category">marketing</field>
+        <field name="unit">money</field>
+        <field name="formula">Ad spend / leads with an attended trial</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">90</field>
+    </record>
+    <record id="kpi_paying_families" model="wahy.mi.kpi.definition">
+        <field name="code">paying_families</field>
+        <field name="name">Paying Families</field>
+        <field name="category">funnel</field>
+        <field name="unit">number</field>
+        <field name="formula">Leads from ads with at least one real payment received</field>
+        <field name="description">A payment means a customer invoice reconciled with a bank or cash payment, not just an invoice.</field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">100</field>
+    </record>
+    <record id="kpi_paying_students" model="wahy.mi.kpi.definition">
+        <field name="code">paying_students</field>
+        <field name="name">Paying Students</field>
+        <field name="category">funnel</field>
+        <field name="unit">number</field>
+        <field name="formula">Distinct students with a subscription in paying families</field>
+        <field name="description">Each student is counted once, even with several subscriptions.</field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">110</field>
+    </record>
+    <record id="kpi_cac_family" model="wahy.mi.kpi.definition">
+        <field name="code">cac_family</field>
+        <field name="name">Customer Acquisition Cost (Family)</field>
+        <field name="category">marketing</field>
+        <field name="unit">money</field>
+        <field name="formula">Ad spend / paying families acquired in the period</field>
+        <field name="description">Advertising-only CAC.</field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">120</field>
+    </record>
+    <record id="kpi_cac_student" model="wahy.mi.kpi.definition">
+        <field name="code">cac_student</field>
+        <field name="name">Student Acquisition Cost</field>
+        <field name="category">marketing</field>
+        <field name="unit">money</field>
+        <field name="formula">Ad spend / paying students acquired in the period</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">130</field>
+    </record>
+    <record id="kpi_cac_full" model="wahy.mi.kpi.definition">
+        <field name="code">cac_full</field>
+        <field name="name">Full Acquisition Cost (Family)</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">(Ad spend + other marketing and sales costs + sales commissions) / paying families</field>
+        <field name="description">Other costs come from Marketing Intelligence settings.</field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">140</field>
+    </record>
+    <record id="kpi_trial_attendance_rate" model="wahy.mi.kpi.definition">
+        <field name="code">trial_attendance_rate</field>
+        <field name="name">Trial Attendance Rate</field>
+        <field name="category">funnel</field>
+        <field name="unit">percent</field>
+        <field name="formula">Attended trials / booked trials</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">150</field>
+    </record>
+    <record id="kpi_trial_to_paid" model="wahy.mi.kpi.definition">
+        <field name="code">trial_to_paid</field>
+        <field name="name">Trial to Paid Conversion</field>
+        <field name="category">funnel</field>
+        <field name="unit">percent</field>
+        <field name="formula">Paying families with an attended trial / attended trials</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">160</field>
+    </record>
+    <record id="kpi_lead_to_paid" model="wahy.mi.kpi.definition">
+        <field name="code">lead_to_paid</field>
+        <field name="name">Lead to Paid Conversion</field>
+        <field name="category">funnel</field>
+        <field name="unit">percent</field>
+        <field name="formula">Paying families / new leads from ads</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">170</field>
+    </record>
+    <record id="kpi_roas" model="wahy.mi.kpi.definition">
+        <field name="code">roas</field>
+        <field name="name">Return on Ad Spend (ROAS)</field>
+        <field name="category">finance</field>
+        <field name="unit">ratio</field>
+        <field name="formula">Net collected revenue from the period's customers (to date) / ad spend</field>
+        <field name="description">Revenue keeps growing after the period ends; see the cohort table for 30/90/180/365-day views.</field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">180</field>
+    </record>
+    <record id="kpi_marketing_roi" model="wahy.mi.kpi.definition">
+        <field name="code">marketing_roi</field>
+        <field name="name">Marketing ROI</field>
+        <field name="category">finance</field>
+        <field name="unit">percent</field>
+        <field name="formula">(Net collected - service cost - ad spend) / ad spend</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">190</field>
+    </record>
+    <record id="kpi_ltv" model="wahy.mi.kpi.definition">
+        <field name="code">ltv</field>
+        <field name="name">Customer Lifetime Value</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Monthly gross profit per family / monthly churn (projected), or gross profit per paying family to date when history is too short</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">200</field>
+    </record>
+    <record id="kpi_ltv_cac" model="wahy.mi.kpi.definition">
+        <field name="code">ltv_cac</field>
+        <field name="name">LTV / CAC</field>
+        <field name="category">finance</field>
+        <field name="unit">ratio</field>
+        <field name="formula">Customer lifetime value / acquisition cost per family</field>
+        <field name="description">Above 3 is usually healthy.</field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">210</field>
+    </record>
+    <record id="kpi_cac_payback_months" model="wahy.mi.kpi.definition">
+        <field name="code">cac_payback_months</field>
+        <field name="name">CAC Payback Period</field>
+        <field name="category">finance</field>
+        <field name="unit">months</field>
+        <field name="formula">Acquisition cost per family / average monthly gross profit per paying family</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">220</field>
+    </record>
+    <record id="kpi_arps" model="wahy.mi.kpi.definition">
+        <field name="code">arps</field>
+        <field name="name">Average Revenue Per Student</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Net collected / paying students</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">230</field>
+    </record>
+    <record id="kpi_arpf" model="wahy.mi.kpi.definition">
+        <field name="code">arpf</field>
+        <field name="name">Average Revenue Per Family</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Net collected / paying families</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">240</field>
+    </record>
+    <record id="kpi_retention_rate" model="wahy.mi.kpi.definition">
+        <field name="code">retention_rate</field>
+        <field name="name">Retention Rate</field>
+        <field name="category">retention</field>
+        <field name="unit">percent</field>
+        <field name="formula">1 - churn rate</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">250</field>
+    </record>
+    <record id="kpi_churn_rate" model="wahy.mi.kpi.definition">
+        <field name="code">churn_rate</field>
+        <field name="name">Churn Rate</field>
+        <field name="category">retention</field>
+        <field name="unit">percent</field>
+        <field name="formula">Paying families with no active subscription / paying families</field>
+        <field name="description">Measured on the families acquired in the period, to date.</field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">260</field>
+    </record>
+    <record id="kpi_renewal_rate" model="wahy.mi.kpi.definition">
+        <field name="code">renewal_rate</field>
+        <field name="name">Renewal Rate</field>
+        <field name="category">retention</field>
+        <field name="unit">percent</field>
+        <field name="formula">Paying families invoiced for two months or more / paying families</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">270</field>
+    </record>
+    <record id="kpi_contracted_revenue" model="wahy.mi.kpi.definition">
+        <field name="code">contracted_revenue</field>
+        <field name="name">Contracted Revenue</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Package monthly price x months from subscription start to its end or the period end</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">280</field>
+    </record>
+    <record id="kpi_invoiced_revenue" model="wahy.mi.kpi.definition">
+        <field name="code">invoiced_revenue</field>
+        <field name="name">Invoiced Revenue</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Posted customer invoices, untaxed</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">290</field>
+    </record>
+    <record id="kpi_collected_revenue" model="wahy.mi.kpi.definition">
+        <field name="code">collected_revenue</field>
+        <field name="name">Collected Revenue</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Customer invoice amounts reconciled with payments</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">300</field>
+    </record>
+    <record id="kpi_net_revenue" model="wahy.mi.kpi.definition">
+        <field name="code">net_revenue</field>
+        <field name="name">Net Collected Revenue</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Collected - refunds paid out</field>
+        <field name="description">Credit notes and discounts already reduce what is collected.</field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">310</field>
+    </record>
+    <record id="kpi_refunds" model="wahy.mi.kpi.definition">
+        <field name="code">refunds</field>
+        <field name="name">Refunds and Credit Notes</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Posted credit notes + refunds paid out</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">320</field>
+    </record>
+    <record id="kpi_discounts" model="wahy.mi.kpi.definition">
+        <field name="code">discounts</field>
+        <field name="name">Discounts</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Discounts on posted invoice lines</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">330</field>
+    </record>
+    <record id="kpi_service_cost" model="wahy.mi.kpi.definition">
+        <field name="code">service_cost</field>
+        <field name="name">Cost of Service</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Teacher cost of held lessons and trials + gateway fees + sales commissions + other cost per student-month</field>
+        <field name="description">Teacher cost = lesson hours x the teacher's hourly rate.</field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">340</field>
+    </record>
+    <record id="kpi_gross_profit" model="wahy.mi.kpi.definition">
+        <field name="code">gross_profit</field>
+        <field name="name">Profit after Service Cost</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Net collected - cost of service</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">350</field>
+    </record>
+    <record id="kpi_contribution_margin" model="wahy.mi.kpi.definition">
+        <field name="code">contribution_margin</field>
+        <field name="name">Profit after Ad Spend (Contribution)</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Profit after service cost - ad spend</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">360</field>
+    </record>
+    <record id="kpi_contribution_margin_pct" model="wahy.mi.kpi.definition">
+        <field name="code">contribution_margin_pct</field>
+        <field name="name">Contribution Margin %</field>
+        <field name="category">finance</field>
+        <field name="unit">percent</field>
+        <field name="formula">Profit after ad spend / net collected</field>
+        <field name="description"></field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">370</field>
+    </record>
+    <record id="kpi_net_profit" model="wahy.mi.kpi.definition">
+        <field name="code">net_profit</field>
+        <field name="name">Net Profit</field>
+        <field name="category">finance</field>
+        <field name="unit">money</field>
+        <field name="formula">Contribution - shared operating costs - other marketing costs</field>
+        <field name="description">Shown only when monthly operating costs are set.</field>
+        <field name="financial" eval="True"/>
+        <field name="higher_is_better" eval="True"/>
+        <field name="sequence">380</field>
+    </record>
+    <record id="kpi_unknown_share" model="wahy.mi.kpi.definition">
+        <field name="code">unknown_share</field>
+        <field name="name">Unknown Source Share</field>
+        <field name="category">marketing</field>
+        <field name="unit">percent</field>
+        <field name="formula">Customers without a known source / all customers acquired in the period</field>
+        <field name="description"></field>
+        <field name="financial" eval="False"/>
+        <field name="higher_is_better" eval="False"/>
+        <field name="sequence">390</field>
+    </record>
+</odoo>
