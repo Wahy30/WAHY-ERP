@@ -34,7 +34,7 @@ fetch() {  # repo sha modules...
   git init -q "$dir"
   git -C "$dir" remote add origin "https://github.com/$repo.git"
   git -C "$dir" sparse-checkout set "$@"
-  git -C "$dir" fetch -q --depth 1 origin "$sha"
+  git -C "$dir" fetch -q --depth 1 --filter=blob:none origin "$sha"
   git -C "$dir" checkout -q FETCH_HEAD
   for m in "$@"; do test -f "$dir/$m/__manifest__.py" || { echo "missing $m in $repo"; exit 1; }; done
   echo "$repo $sha $*" >> $SRC/list.txt
