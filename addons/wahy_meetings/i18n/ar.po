@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20261203\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 13:05+0000\n"
-"PO-Revision-Date: 2026-12-12 13:05+0000\n"
+"POT-Creation-Date: 2026-12-12 13:43+0000\n"
+"PO-Revision-Date: 2026-12-12 13:43+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -50,6 +50,12 @@ msgstr "النهاية الفعلية"
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__actual_start
 msgid "Actual Start"
 msgstr "البداية الفعلية"
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/teacher.py:0
+msgid "Add %s's email on the teacher profile first; it becomes their login."
+msgstr "أضف إيميل %s في ملف المعلم الأول، وهو اللي هيبقى اسم الدخول."
 
 #. module: wahy_meetings
 #. odoo-python
@@ -115,6 +121,16 @@ msgstr "مربوط"
 #: model_terms:ir.ui.view,arch_db:wahy_meetings.view_session_form_meetings
 msgid "Create Meeting Link"
 msgstr "إنشاء رابط الحصة"
+
+#. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_session_list_meetings
+msgid "Create Meeting Links"
+msgstr "إنشاء روابط الحصص"
+
+#. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_teacher_form_zoom
+msgid "Create Teacher Login"
+msgstr "إنشاء حساب للمعلم"
 
 #. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__create_uid
@@ -238,6 +254,11 @@ msgstr "حضور جوجل ميت بيتسجل يدويًا."
 #: code:addons/wahy_meetings/models/session.py:0
 msgid "Google could not create the Meet link: %s"
 msgstr "جوجل لم يقدر ينشئ رابط ميت: %s"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_teacher__wahy_has_login
+msgid "Has Odoo Login"
+msgstr "عنده حساب أودو"
 
 #. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__is_host
@@ -561,8 +582,8 @@ msgid "Student Joined"
 msgstr "دخول الطالب"
 
 #. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel__wahy_student_link
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__student_join_url
-#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_lesson_room_form
 msgid "Student's Link"
 msgstr "رابط الطالب"
 
@@ -606,6 +627,22 @@ msgstr "مضيف اجتماع زوم، أو اللي بريده أو اسمه ع
 
 #. module: wahy_meetings
 #. odoo-python
+#: code:addons/wahy_meetings/models/teacher.py:0
+msgid "The login %s is already used by another account."
+msgstr "اسم الدخول %s مستخدم في حساب تاني."
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/session.py:0
+msgid ""
+"The teacher was %s minutes late, but no deduction was made because the rate "
+"per minute in Academy Rules is 0."
+msgstr ""
+"المعلم اتأخر %s دقيقة، لكن متعملش خصم لأن قيمة الدقيقة في قواعد الأكاديمية "
+"صفر."
+
+#. module: wahy_meetings
+#. odoo-python
 #: code:addons/wahy_meetings/models/session.py:0
 msgid ""
 "The teacher was not found among the meeting participants. Check the names "
@@ -625,6 +662,15 @@ msgstr "رابط زوم دا غير صالح."
 msgid ""
 "This teacher has no Odoo login yet, so the system can't tell them apart."
 msgstr "المعلم دا مالوش حساب على أودو لسه، فالسيستم مش هيقدر يميزه."
+
+#. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_teacher_form_zoom
+msgid ""
+"This teacher has no Odoo login, so lesson meetings can't tell when the teacher joined.\n"
+"                    Add the teacher's email, then press Create Teacher Login."
+msgstr ""
+"المعلم دا مالوش حساب على أودو، فاجتماعات الحصص مش هتعرف إمتى المعلم دخل. أضف"
+" إيميل المعلم، وبعدين دوس إنشاء حساب للمعلم."
 
 #. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__at
@@ -693,6 +739,11 @@ msgid ""
 "Who counts as the teacher when join and leave times are read from the "
 "meeting."
 msgstr "مين بيتحسب المعلم لما أوقات الدخول والخروج بتتقري من الاجتماع."
+
+#. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_teacher_search_login
+msgid "Without Odoo Login"
+msgstr "من غير حساب أودو"
 
 #. module: wahy_meetings
 #: model:ir.model.fields.selection,name:wahy_meetings.selection__res_company__wahy_meeting_default__zoom

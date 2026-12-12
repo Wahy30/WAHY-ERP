@@ -1,7 +1,7 @@
 {
     "name": "Wahy Lesson Meetings",
     "summary": "Zoom or Google Meet link for each lesson, and attendance read from the meeting",
-    "version": "20.0.1.2.0",
+    "version": "20.0.1.3.0",
     "author": "Wahy",
     "license": "LGPL-3",
     "category": "Education",

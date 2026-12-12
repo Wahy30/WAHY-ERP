@@ -177,6 +177,7 @@ class WahySession(models.Model):
                 "channel_type": "channel", "group_public_id": False,
                 "description": _("Lesson meeting room"),
                 "wahy_subscription_id": subscription.id or False,
+                "default_display_mode": "video_full_screen",
             })
             if subscription:
                 subscription.meeting_channel_id = channel
@@ -185,9 +186,29 @@ class WahySession(models.Model):
         partner = self.teacher_id.sudo().user_id.partner_id
         if partner and partner not in channel.channel_member_ids.partner_id:
             channel._add_members(partners=partner)
-        base = (self.env["ir.config_parameter"].sudo().get_str("web.base.url") or "").rstrip("/")
-        self.write({"meeting_channel_id": channel.id, "meeting_ref": f"odoo-{channel.id}-{self.id}",
-                    "join_url": base + channel.invitation_url})
+        self._wahy_use_room(channel)
+        # The family keeps one link: every upcoming lesson of the subscription uses the same room.
+        if subscription:
+            upcoming = self.search([
+                ("subscription_id", "=", subscription.id), ("id", "!=", self.id), ("meeting_ref", "=", False),
+                ("state", "in", ("scheduled", "booked")), ("starts_at", ">=", fields.Datetime.now()),
+            ])
+            for lesson in upcoming:
+                lesson._wahy_use_room(channel)
+
+    def _wahy_use_room(self, channel):
+        self.ensure_one()
+        self.write({"meeting_provider": "odoo", "meeting_channel_id": channel.id,
+                    "meeting_ref": f"odoo-{channel.id}-{self.id}", "join_url": channel.wahy_student_link})
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lessons = super().create(vals_list)
+        for lesson in lessons:
+            room = lesson.subscription_id.sudo().meeting_channel_id
+            if room and not lesson.meeting_ref and lesson.kind == "lesson":
+                lesson.sudo()._wahy_use_room(room)
+        return lessons
 
     def _wahy_create_google_meeting(self):
         token = self.env.company._wahy_google_token()
@@ -241,8 +262,11 @@ class WahySession(models.Model):
         self.ensure_one()
         if self.meeting_event_ids.filtered(lambda e: e.event_type == "joined"):
             return self._wahy_apply_events()
-        if self.meeting_provider in ("odoo", "meet"):
-            # Odoo rooms fill themselves; Google Meet lessons are recorded by hand for now.
+        if self.meeting_provider == "odoo":
+            # Odoo rooms fill themselves when the call ends; this also covers a call that was left open.
+            return self._wahy_apply_events()
+        if self.meeting_provider == "meet":
+            # Google Meet lessons are recorded by hand for now.
             return False
         if self.meeting_provider == "zoom":
             rows = self._wahy_zoom_participants()
@@ -326,6 +350,13 @@ class WahySession(models.Model):
                     vals["state"] = "student_absent" if lesson else "no_show"
         elif others:
             review = _("The teacher was not found among the meeting participants. Check the names and record attendance by hand.")
+        if not review and vals.get("teacher_late_minutes"):
+            from odoo.addons.wahy_management.models.common import get_param
+            rate = get_param(self.env, "wahy_management.late_rate_per_minute")
+            grace = get_param(self.env, "wahy_management.late_grace_minutes")
+            if vals["teacher_late_minutes"] > grace and not rate:
+                review = _("The teacher was %s minutes late, but no deduction was made because the rate per "
+                           "minute in Academy Rules is 0.", vals["teacher_late_minutes"])
         vals["attendance_review"] = review
         self.write(vals)
 

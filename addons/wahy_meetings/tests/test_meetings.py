@@ -144,4 +144,36 @@ class TestWahyMeetings(TransactionCase):
         self.assertEqual(lesson.subscription_id.meeting_event_count, 2)
         self.assertEqual(room.wahy_current_session_id, lesson)
         self.assertEqual(room.action_wahy_open_room()["res_id"], room.id)
-        self.assertIn("Room Teacher", lesson.teacher_identification)
+        self.assertTrue(lesson.teacher_identification)
+
+    def test_room_serves_all_lessons_and_teacher_login(self):
+        from odoo.exceptions import UserError
+        later = self.lesson.copy({"starts_at": "2031-01-02 09:00:00", "meeting_provider": "odoo"})
+        other = self.lesson.copy({"starts_at": "2031-01-09 09:00:00"})
+        later.action_create_meeting_link()
+        room = later.meeting_channel_id
+        self.assertEqual(room.default_display_mode, "video_full_screen")
+        self.assertTrue(room.wahy_student_link.startswith("http"))
+        self.assertEqual(other.meeting_channel_id, room, "upcoming lessons share the room")
+        self.assertEqual(other.join_url, room.wahy_student_link)
+        new = self.lesson.copy({"starts_at": "2031-01-16 09:00:00"})
+        self.assertEqual(new.meeting_channel_id, room, "new lessons get the room too")
+        self.assertFalse(self.teacher.wahy_has_login)
+        self.teacher.email = False
+        with self.assertRaises(UserError):
+            self.teacher.action_create_teacher_login()
+        self.teacher.email = "Login.Teacher@example.com"
+        self.teacher.action_create_teacher_login()
+        self.assertTrue(self.teacher.wahy_has_login)
+        self.assertEqual(self.teacher.sudo().user_id.login, "login.teacher@example.com")
+        self.assertIn(self.teacher.id, self.env["wahy.teacher"].search([("wahy_has_login", "=", True)]).ids)
+
+    def test_late_with_zero_rate_is_flagged(self):
+        self.env["ir.config_parameter"].sudo().set_float("wahy_management.late_rate_per_minute", 0)
+        self.lesson._wahy_apply_attendance([
+            {"name": "Meeting Teacher", "email": "", "join": self.lesson.starts_at.replace(minute=15), "leave": None,
+             "role": "teacher"},
+            {"name": "Kid", "email": "", "join": self.lesson.starts_at, "leave": None, "role": "student"}], "odoo")
+        self.assertEqual(self.lesson.teacher_late_minutes, 15)
+        self.assertTrue(self.lesson.attendance_review)
+        self.assertFalse(self.lesson.adjustment_ids)

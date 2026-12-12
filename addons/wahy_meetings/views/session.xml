@@ -38,7 +38,7 @@
                     <field name="actual_end"/>
                     <field name="actual_minutes"/>
                     <button name="action_fetch_meeting_attendance" type="object" string="Read Attendance Now"
-                            class="btn-link" icon="autorenew" invisible="meeting_provider != 'zoom'"/>
+                            class="btn-link" icon="autorenew" invisible="meeting_provider not in ('zoom', 'odoo')"/>
                 </group>
             </group>
         </field>
@@ -48,7 +48,14 @@
         <field name="model">wahy.session</field>
         <field name="inherit_id" ref="wahy_operations.view_session_list"/>
         <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_create_meeting_link" type="object" string="Create Meeting Links"/>
+                </header>
+            </xpath>
             <field name="teacher_late_minutes" position="after">
+                <field name="student_joined_at" optional="hide"/>
+                <field name="teacher_joined_at" optional="hide"/>
                 <field name="actual_minutes" optional="hide"/>
                 <field name="attendance_source" optional="hide"/>
             </field>
@@ -59,7 +66,16 @@
         <field name="model">wahy.teacher</field>
         <field name="inherit_id" ref="wahy_operations.view_teacher_operations"/>
         <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="wahy_has_login">
+                    This teacher has no Odoo login, so lesson meetings can't tell when the teacher joined.
+                    Add the teacher's email, then press Create Teacher Login.
+                    <button name="action_create_teacher_login" type="object" string="Create Teacher Login"
+                            class="btn btn-link p-0 ms-2" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management"/>
+                </div>
+            </xpath>
             <group name="account" position="inside">
+                <field name="wahy_has_login" invisible="1"/>
                 <field name="wahy_zoom_account" placeholder="Not connected"/>
                 <button name="action_connect_zoom" type="object" string="Connect My Zoom" icon="add"
                         class="btn-link" colspan="2" invisible="wahy_zoom_account"/>
@@ -67,6 +83,16 @@
                         colspan="2" invisible="not wahy_zoom_account"
                         confirm="Stop creating this teacher's lessons on their Zoom account?"/>
             </group>
+        </field>
+    </record>
+    <record id="view_teacher_search_login" model="ir.ui.view">
+        <field name="name">wahy.teacher.search.login</field>
+        <field name="model">wahy.teacher</field>
+        <field name="inherit_id" ref="wahy_teachers.view_wahy_teacher_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="no_login" string="Without Odoo Login" domain="[('wahy_has_login', '=', False)]"/>
+            </xpath>
         </field>
     </record>
     <record id="view_session_search_meetings" model="ir.ui.view">

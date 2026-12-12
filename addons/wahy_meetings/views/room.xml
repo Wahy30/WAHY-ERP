@@ -37,7 +37,7 @@
                         </group>
                         <group>
                             <field name="wahy_current_session_id"/>
-                            <field name="invitation_url" widget="CopyClipboardChar" string="Student's Link"/>
+                            <field name="wahy_student_link" widget="CopyClipboardChar"/>
                         </group>
                     </group>
                     <notebook>

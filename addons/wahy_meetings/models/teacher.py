@@ -82,3 +82,47 @@ class WahyTeacher(models.Model):
                               teacher.name))
         teacher.wahy_zoom_refresh_token = data.get("refresh_token") or teacher.wahy_zoom_refresh_token
         return data["access_token"]
+
+
+class WahyTeacherLogin(models.Model):
+    _inherit = "wahy.teacher"
+
+    wahy_has_login = fields.Boolean(string="Has Odoo Login", compute="_compute_wahy_has_login",
+                                    search="_search_wahy_has_login")
+
+    def _compute_wahy_has_login(self):
+        for teacher in self:
+            teacher.wahy_has_login = bool(teacher.sudo().user_id)
+
+    def _search_wahy_has_login(self, operator, value):
+        with_login = self.sudo().search([("user_id", "!=", False)]).ids
+        values = value if isinstance(value, (list, tuple, set)) else [value]
+        wanted = {bool(v) for v in values}
+        if operator in ("!=", "not in"):
+            wanted = {True, False} - wanted
+        if wanted == {True, False}:
+            return []
+        return [("id", "in" if True in wanted else "not in", with_login)]
+
+    def action_create_teacher_login(self):
+        """Give the teacher an Odoo login with the Teacher role, so meetings can recognize them.
+        No email is sent; the manager sets or sends the password afterwards."""
+        self._wahy_check_own_or_manager()
+        for teacher in self.sudo():
+            if teacher.user_id:
+                continue
+            if not teacher.email:
+                raise UserError(_("Add %s's email on the teacher profile first; it becomes their login.",
+                                  teacher.name))
+            Users = self.env["res.users"].with_context(no_reset_password=True, mail_create_nosubscribe=True)
+            existing = Users.with_context(active_test=False).search([("login", "=", teacher.email.strip().lower())],
+                                                                    limit=1)
+            if existing:
+                raise UserError(_("The login %s is already used by another account.", teacher.email))
+            user = Users.create({
+                "name": teacher.name, "login": teacher.email.strip().lower(), "email": teacher.email,
+                "group_ids": [(6, 0, [self.env.ref("base.group_user").id,
+                                      self.env.ref("wahy_core.group_wahy_teacher").id])],
+            })
+            teacher.user_id = user
+        return True

@@ -31,6 +31,12 @@ class DiscussChannel(models.Model):
     wahy_current_session_id = fields.Many2one("wahy.session", string="Current or Next Lesson",
                                               compute="_compute_wahy_current_session")
     wahy_session_count = fields.Integer(compute="_compute_wahy_counts")
+    wahy_student_link = fields.Char(string="Student's Link", compute="_compute_wahy_student_link")
+
+    def _compute_wahy_student_link(self):
+        base = (self.env["ir.config_parameter"].sudo().get_str("web.base.url") or "").rstrip("/")
+        for channel in self:
+            channel.wahy_student_link = base + channel.invitation_url if channel.invitation_url else False
     wahy_event_count = fields.Integer(compute="_compute_wahy_counts")
 
     def _compute_wahy_current_session(self):
