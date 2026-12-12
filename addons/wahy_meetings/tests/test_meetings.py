@@ -1,0 +1,77 @@
+from unittest.mock import MagicMock, patch
+
+from odoo.tests import TransactionCase, tagged
+
+
+def _response(status, payload):
+    response = MagicMock(status_code=status, content=b"x", text="")
+    response.json.return_value = payload
+    return response
+
+
+@tagged("post_install", "-at_install")
+class TestWahyMeetings(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        params = cls.env["ir.config_parameter"].sudo()
+        params.set_float("wahy_management.late_rate_per_minute", 0.5)
+        params.set_float("wahy_management.late_grace_minutes", 5)
+        family = cls.env["wahy.family"].create({"name": "Meeting family"})
+        child = cls.env["wahy.child"].create({"name": "Meeting student", "family_id": family.id})
+        cls.teacher = cls.env["wahy.teacher"].create({"name": "Meeting Teacher", "email": "t@example.com"})
+        subscription = cls.env["wahy.subscription"].create({
+            "name": "Meeting plan", "child_id": child.id, "teacher_id": cls.teacher.id,
+            "start_date": "2026-01-01", "timezone": "UTC",
+        })
+        cls.lesson = cls.env["wahy.session"].create({
+            "name": "Lesson", "kind": "lesson", "subscription_id": subscription.id, "child_id": child.id,
+            "teacher_id": cls.teacher.id, "duration_minutes": 30, "starts_at": "2026-01-05 09:00:00",
+        })
+        cls.env.company.sudo().write({"zoom_client": "id", "zoom_client_secret": "secret",
+                                      "zoom_company_refresh_token": "refresh"})
+
+    def test_zoom_link_and_attendance_fill_lateness(self):
+        token = _response(200, {"access_token": "access", "refresh_token": "refresh2"})
+        created = _response(201, {"id": 123, "join_url": "https://zoom.example/j/123"})
+        with patch("requests.post", side_effect=[token, created]):
+            self.lesson.meeting_provider = "zoom"
+            self.lesson.action_create_meeting_link()
+        self.assertEqual(self.lesson.meeting_ref, "123")
+        self.assertEqual(self.lesson.join_url, "https://zoom.example/j/123")
+        self.assertEqual(self.env.company.sudo().zoom_company_refresh_token, "refresh2")
+
+        participants = _response(200, {"participants": [
+            {"name": "Student", "user_email": "", "join_time": "2026-01-05T09:01:00Z",
+             "leave_time": "2026-01-05T09:31:00Z"},
+            {"name": "Meeting Teacher", "user_email": "T@example.com", "join_time": "2026-01-05T09:12:00Z",
+             "leave_time": "2026-01-05T09:40:00Z"},
+        ]})
+        with patch("requests.post", return_value=token), patch("requests.get", return_value=participants):
+            self.lesson.action_fetch_meeting_attendance()
+        self.assertEqual(self.lesson.attendance_source, "zoom")
+        self.assertEqual(self.lesson.teacher_late_minutes, 12)
+        self.assertEqual(self.lesson.actual_minutes, 39)
+        deduction = self.lesson.adjustment_ids.filtered(lambda a: a.category == "lateness")
+        self.assertEqual(deduction.state, "draft")
+        self.assertEqual(deduction.amount, 3.5)
+        self.assertEqual(self.lesson.state, "held")
+        self.assertFalse(self.lesson.attendance_review)
+
+    def test_teacher_alone_marks_student_absent_and_unknown_teacher_needs_review(self):
+        self.lesson.write({"meeting_provider": "zoom", "meeting_ref": "9"})
+        token = _response(200, {"access_token": "access", "refresh_token": "r"})
+        alone = _response(200, {"participants": [
+            {"name": "meeting teacher", "user_email": "", "join_time": "2026-01-05T09:00:00Z",
+             "leave_time": "2026-01-05T09:30:00Z"}]})
+        with patch("requests.post", return_value=token), patch("requests.get", return_value=alone):
+            self.lesson.action_fetch_meeting_attendance()
+        self.assertEqual(self.lesson.state, "student_absent")
+        other = self.lesson.copy({"starts_at": "2026-01-06 09:00:00", "meeting_ref": "10", "meeting_provider": "zoom"})
+        strangers = _response(200, {"participants": [
+            {"name": "Someone", "user_email": "", "join_time": "2026-01-06T09:00:00Z",
+             "leave_time": "2026-01-06T09:30:00Z"}]})
+        with patch("requests.post", return_value=token), patch("requests.get", return_value=strangers):
+            other.action_fetch_meeting_attendance()
+        self.assertEqual(other.state, "scheduled")
+        self.assertTrue(other.attendance_review)

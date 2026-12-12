@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_helpdesk_ticket_form_wahy" model="ir.ui.view">
+        <field name="name">om.helpdesk.ticket.form.wahy</field>
+        <field name="model">om.helpdesk.ticket</field>
+        <field name="inherit_id" ref="om_helpdesk.view_helpdesk_ticket_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="before">
+                <field name="wahy_family_id" options="{'no_create': True}"/>
+                <field name="wahy_child_id" options="{'no_create': True}" invisible="not wahy_family_id"/>
+                <field name="wahy_subscription_id" options="{'no_create': True}" invisible="not wahy_child_id"/>
+                <field name="wahy_session_id" options="{'no_create': True}" invisible="not wahy_child_id"/>
+                <field name="wahy_teacher_id" options="{'no_create': True}"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_helpdesk_ticket_list_wahy" model="ir.ui.view">
+        <field name="name">om.helpdesk.ticket.list.wahy</field>
+        <field name="model">om.helpdesk.ticket</field>
+        <field name="inherit_id" ref="om_helpdesk.view_helpdesk_ticket_list"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="wahy_child_id" optional="show"/>
+                <field name="wahy_teacher_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_helpdesk_ticket_search_wahy" model="ir.ui.view">
+        <field name="name">om.helpdesk.ticket.search.wahy</field>
+        <field name="model">om.helpdesk.ticket</field>
+        <field name="inherit_id" ref="om_helpdesk.view_helpdesk_ticket_search"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="wahy_family_id"/>
+                <field name="wahy_child_id"/>
+                <field name="wahy_subscription_id"/>
+                <field name="wahy_session_id"/>
+                <field name="wahy_teacher_id"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_family_form_complaints" model="ir.ui.view">
+        <field name="name">wahy.family.form.complaints</field>
+        <field name="model">wahy.family</field>
+        <field name="inherit_id" ref="wahy_operations.view_family_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_complaints" type="object" class="oe_stat_button" icon="chat_bubble">
+                    <field name="complaint_count" widget="statinfo" string="Complaints"/>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_child_form_complaints" model="ir.ui.view">
+        <field name="name">wahy.child.form.complaints</field>
+        <field name="model">wahy.child</field>
+        <field name="inherit_id" ref="wahy_operations.view_child_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_complaints" type="object" class="oe_stat_button" icon="chat_bubble">
+                    <field name="complaint_count" widget="statinfo" string="Complaints"/>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_subscription_form_complaints" model="ir.ui.view">
+        <field name="name">wahy.subscription.form.complaints</field>
+        <field name="model">wahy.subscription</field>
+        <field name="inherit_id" ref="wahy_operations.view_subscription_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_complaints" type="object" class="oe_stat_button" icon="chat_bubble">
+                    <field name="complaint_count" widget="statinfo" string="Complaints"/>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_session_form_complaints" model="ir.ui.view">
+        <field name="name">wahy.session.form.complaints</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_complaints" type="object" class="oe_stat_button" icon="chat_bubble">
+                    <field name="complaint_count" widget="statinfo" string="Complaints"/>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_teacher_form_complaints" model="ir.ui.view">
+        <field name="name">wahy.teacher.form.complaints</field>
+        <field name="model">wahy.teacher</field>
+        <field name="inherit_id" ref="wahy_operations.view_teacher_operations"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_complaints" type="object" class="oe_stat_button" icon="chat_bubble">
+                    <field name="complaint_count" widget="statinfo" string="Complaints"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_session_form_meetings" model="ir.ui.view">
+        <field name="name">wahy.session.form.meetings</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_meeting_events" type="object" class="oe_stat_button" icon="calendar_today"
+                        invisible="not meeting_event_count">
+                    <field name="meeting_event_count" widget="statinfo" string="Join and Leave"/>
+                </button>
+            </div>
+            <field name="join_url" position="before">
+                <field name="meeting_provider" widget="radio" options="{'horizontal': true}"/>
+            </field>
+            <field name="join_url" position="after">
+                <button name="action_create_meeting_link" type="object" string="Create Meeting Link" class="btn-link"
+                        icon="add" invisible="meeting_ref or not id"/>
+                <field name="meeting_ref" invisible="not meeting_ref"/>
+                <field name="zoom_room_id" invisible="not zoom_room_id"/>
+                <field name="teacher_join_url" widget="CopyClipboardChar" invisible="not meeting_ref"/>
+                <field name="student_join_url" widget="CopyClipboardChar" invisible="not meeting_ref"/>
+            </field>
+            <group name="preview" position="after">
+                <group string="Attendance from the Meeting" name="meeting_attendance" invisible="not meeting_ref">
+                    <field name="attendance_review" invisible="not attendance_review" decoration-warning="1"/>
+                    <field name="attendance_source"/>
+                    <field name="teacher_joined_at"/>
+                    <field name="actual_start"/>
+                    <field name="actual_end"/>
+                    <field name="actual_minutes"/>
+                    <button name="action_fetch_meeting_attendance" type="object" string="Read Attendance Now"
+                            class="btn-link" icon="autorenew"/>
+                </group>
+            </group>
+        </field>
+    </record>
+    <record id="view_session_list_meetings" model="ir.ui.view">
+        <field name="name">wahy.session.list.meetings</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_list"/>
+        <field name="arch" type="xml">
+            <field name="teacher_late_minutes" position="after">
+                <field name="actual_minutes" optional="hide"/>
+                <field name="attendance_source" optional="hide"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_session_search_meetings" model="ir.ui.view">
+        <field name="name">wahy.session.search.meetings</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="attendance_review" string="Attendance Needs Review" domain="[('attendance_review', '!=', False)]"/>
+                <filter name="from_meeting" string="Attendance from Zoom or Meet" domain="[('attendance_source', '!=', 'manual')]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

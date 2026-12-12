@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_meetings" model="ir.ui.view">
+        <field name="name">res.company.form.wahy.meetings</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Lesson Meetings" name="wahy_meetings">
+                    <group>
+                        <field name="wahy_meeting_default" widget="radio"/>
+                    </group>
+                    <group string="Automatic attendance from Zoom" groups="base.group_system">
+                        <field name="wahy_zoom_account_id"/>
+                        <field name="wahy_zoom_webhook_secret" password="True"/>
+                        <field name="wahy_zoom_webhook_url" widget="CopyClipboardChar"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

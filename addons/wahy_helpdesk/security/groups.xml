@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Coordinators, management and owners handle every complaint; owners manage the helpdesk. -->
+    <record id="wahy_core.group_wahy_coordination" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('om_helpdesk.group_helpdesk_user_all'))]"/>
+    </record>
+    <record id="wahy_core.group_wahy_management" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('om_helpdesk.group_helpdesk_user_all'))]"/>
+    </record>
+    <record id="wahy_core.group_wahy_owner" model="res.groups">
+        <field name="implied_ids" eval="[Command.link(ref('om_helpdesk.group_helpdesk_manager'))]"/>
+    </record>
+</odoo>

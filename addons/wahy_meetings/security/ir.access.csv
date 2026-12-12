@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_wahy_meeting_event_admin,wahy.meeting.event admin,wahy.meeting.event,base.group_system,r,
+access_wahy_meeting_event_owner,wahy.meeting.event owner,wahy.meeting.event,wahy_core.group_wahy_owner,r,
+access_wahy_meeting_event_management,wahy.meeting.event management,wahy.meeting.event,wahy_core.group_wahy_management,r,
+access_wahy_meeting_event_coordination,wahy.meeting.event coordination,wahy.meeting.event,wahy_core.group_wahy_coordination,r,
+access_wahy_zoom_room_admin,wahy.zoom.room admin,wahy.zoom.room,base.group_system,crud,
+access_wahy_zoom_room_owner,wahy.zoom.room owner,wahy.zoom.room,wahy_core.group_wahy_owner,crud,
+access_wahy_zoom_room_management,wahy.zoom.room management,wahy.zoom.room,wahy_core.group_wahy_management,crud,
+access_wahy_zoom_room_coordination,wahy.zoom.room coordination,wahy.zoom.room,wahy_core.group_wahy_coordination,r,
