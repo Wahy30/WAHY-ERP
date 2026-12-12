@@ -180,6 +180,7 @@ class WahySession(models.Model):
         now = fields.Datetime.now()
         sessions = self.search([
             ("meeting_ref", "!=", False), ("attendance_source", "=", "manual"), ("actual_start", "=", False),
+            ("meeting_provider", "=", "zoom"),
             ("ends_at", "<", now - timedelta(minutes=10)), ("ends_at", ">", now - timedelta(days=3)),
         ], limit=100)
         for session in sessions:
@@ -207,7 +208,8 @@ class WahySession(models.Model):
         self.ensure_one()
         if self.meeting_event_ids.filtered(lambda e: e.event_type == "joined"):
             return self._wahy_apply_events()
-        if self.meeting_provider == "odoo":
+        if self.meeting_provider in ("odoo", "meet"):
+            # Odoo rooms fill themselves; Google Meet lessons are recorded by hand for now.
             return False
         if self.meeting_provider == "zoom":
             rows = self._wahy_zoom_participants()

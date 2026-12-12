@@ -71,7 +71,19 @@ class HrPayslip(models.Model):
             slip.action_compute_sheet()
         return True
 
+    def _wahy_check_accounts(self):
+        structure = self.env.ref("wahy_payroll.structure_wahy", raise_if_not_found=False)
+        rules = structure.rule_ids if structure else self.env["hr.salary.rule"]
+        net = rules.filtered(lambda r: r.code == "NET")
+        lines = rules.filtered(lambda r: r.code not in ("NET", "GROSS"))
+        if not net.account_credit_id or lines.filtered(lambda r: not r.account_debit_id):
+            raise UserError(_(
+                "Choose the accounts of the Wahy salary rules first: a debit account on each pay, addition "
+                "and deduction rule, and a credit account on Net Pay. Payroll > Configuration > Salary Rules."))
+
     def action_payslip_done(self):
+        if self.filtered("wahy_teacher_id"):
+            self._wahy_check_accounts()
         for slip in self.filtered("wahy_teacher_id"):
             waiting = slip._wahy_month_adjustments(("draft",))
             if waiting:

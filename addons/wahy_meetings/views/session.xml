@@ -31,7 +31,7 @@
                     <field name="actual_end"/>
                     <field name="actual_minutes"/>
                     <button name="action_fetch_meeting_attendance" type="object" string="Read Attendance Now"
-                            class="btn-link" icon="autorenew"/>
+                            class="btn-link" icon="autorenew" invisible="meeting_provider != 'zoom'"/>
                 </group>
             </group>
         </field>

@@ -50,6 +50,8 @@ class TestWahyPayroll(TransactionCase):
         self.assertEqual(slip.get_salary_line_total("WAHY_LATENESS"), -10)
         self.assertEqual(slip.wahy_session_count, 3)
         self.assertEqual(self.teacher.payslip_count, 1)
+        with self.assertRaises(UserError):  # accounts not chosen yet
+            slip.action_payslip_done()
         Account = self.env["account.account"]
         expense = Account.create({"name": "Teacher salaries", "code": "690001", "account_type": "expense"})
         payable = Account.create({"name": "Salaries payable", "code": "290001", "account_type": "liability_current", "reconcile": True})

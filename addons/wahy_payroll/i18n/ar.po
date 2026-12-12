@@ -248,3 +248,13 @@ msgstr "خصم أو إضافة للمعلم"
 #: model:ir.model,name:wahy_payroll.model_wahy_teacher_payroll
 msgid "Wahy Teacher Monthly Payroll Statement"
 msgstr "كشف مرتب المعلم الشهري"
+
+#. module: wahy_payroll
+#: code:addons/wahy_payroll/models/payroll.py:0
+msgid ""
+"Choose the accounts of the Wahy salary rules first: a debit account on each "
+"pay, addition and deduction rule, and a credit account on Net Pay. Payroll >"
+" Configuration > Salary Rules."
+msgstr ""
+"اختار حسابات قواعد مرتبات وحي الأول: حساب مدين لكل قاعدة أجر وإضافة وخصم، "
+"وحساب دائن لصافي المرتب. المرتبات > الإعدادات > قواعد المرتبات."
