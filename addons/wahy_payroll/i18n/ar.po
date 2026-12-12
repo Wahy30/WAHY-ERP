@@ -1,0 +1,250 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* wahy_payroll
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261203\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 00:35+0000\n"
+"PO-Revision-Date: 2026-12-12 00:35+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+msgid ""
+"%(teacher)s has %(count)s deductions or additions still to review for this "
+"month. Confirm or cancel them first, then refresh the payslip."
+msgstr ""
+"عند %(teacher)s عدد %(count)s خصومات أو إضافات لسه محتاجة مراجعة في الشهر "
+"دا. أكدها أو ألغيها الأول، وبعدين حدّث القسيمة."
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+msgid "%s has no employee contract."
+msgstr "%s ليس له عقد موظف."
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+msgid "%s has no employee record. Use Link Now in the academy settings."
+msgstr "%s ليس له سجل موظف. استخدم زر الربط الآن في إعدادات الأكاديمية."
+
+#. module: wahy_payroll
+#: model:ir.model.fields,field_description:wahy_payroll.field_hr_payslip__wahy_adjustment_count
+#: model_terms:ir.ui.view,arch_db:wahy_payroll.view_payslip_form_wahy
+msgid "Adjustments"
+msgstr "الخصومات والإضافات"
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+#: model:hr.salary.rule,name:wahy_payroll.rule_basic
+msgid "Base Pay (lessons or fixed wage)"
+msgstr "الأجر الأساسي (الحصص أو الراتب الثابت)"
+
+#. module: wahy_payroll
+#: model:hr.salary.rule,name:wahy_payroll.rule_wahy_bonus
+msgid "Bonus"
+msgstr "مكافأة"
+
+#. module: wahy_payroll
+#: model:ir.model.fields.selection,name:wahy_payroll.selection__wahy_teacher_payroll__payslip_state__cancel
+msgid "Canceled"
+msgstr "ملغاة"
+
+#. module: wahy_payroll
+#: model_terms:ir.ui.view,arch_db:wahy_payroll.view_payroll_list_payslip
+msgid "Create Payslips"
+msgstr "إنشاء قسائم المرتب"
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+#: model:ir.model.fields,field_description:wahy_payroll.field_hr_payslip__wahy_adjustment_ids
+msgid "Deductions and Additions"
+msgstr "الخصومات والإضافات"
+
+#. module: wahy_payroll
+#: model:ir.model.fields,field_description:wahy_payroll.field_hr_payslip__display_name
+#: model:ir.model.fields,field_description:wahy_payroll.field_wahy_teacher__display_name
+#: model:ir.model.fields,field_description:wahy_payroll.field_wahy_teacher_adjustment__display_name
+#: model:ir.model.fields,field_description:wahy_payroll.field_wahy_teacher_payroll__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: wahy_payroll
+#: model:ir.model.fields.selection,name:wahy_payroll.selection__wahy_teacher_payroll__payslip_state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: wahy_payroll
+#: model:hr.salary.rule,name:wahy_payroll.rule_wahy_extra_lessons
+msgid "Extra Lessons"
+msgstr "حصص إضافية"
+
+#. module: wahy_payroll
+#: model:hr.salary.rule,name:wahy_payroll.rule_gross
+msgid "Gross"
+msgstr "الإجمالي"
+
+#. module: wahy_payroll
+#: model:ir.model.fields,field_description:wahy_payroll.field_hr_payslip__id
+#: model:ir.model.fields,field_description:wahy_payroll.field_wahy_teacher__id
+#: model:ir.model.fields,field_description:wahy_payroll.field_wahy_teacher_adjustment__id
+#: model:ir.model.fields,field_description:wahy_payroll.field_wahy_teacher_payroll__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: wahy_payroll
+#: model:hr.salary.rule,name:wahy_payroll.rule_wahy_lateness
+msgid "Late Start"
+msgstr "تأخير"
+
+#. module: wahy_payroll
+#: model:hr.salary.rule,name:wahy_payroll.rule_wahy_missed_report
+msgid "Missed Monthly Report"
+msgstr "تقرير شهري لم يُسلَّم"
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+#: model_terms:ir.ui.view,arch_db:wahy_payroll.view_payslip_form_wahy
+msgid "Monthly Statement"
+msgstr "الكشف الشهري"
+
+#. module: wahy_payroll
+#: model:hr.salary.rule,name:wahy_payroll.rule_net
+msgid "Net Pay"
+msgstr "صافي المرتب"
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+msgid "Only a draft payslip can be refreshed from the statement."
+msgstr "التحديث من الكشف متاح للقسيمة المسودة بس."
+
+#. module: wahy_payroll
+#: model:hr.salary.rule,name:wahy_payroll.rule_wahy_other
+msgid "Other Addition"
+msgstr "إضافة أخرى"
+
+#. module: wahy_payroll
+#: model:hr.salary.rule,name:wahy_payroll.rule_wahy_penalty
+msgid "Other Deduction"
+msgstr "خصم آخر"
+
+#. module: wahy_payroll
+#: model:ir.model.fields.selection,name:wahy_payroll.selection__wahy_teacher_payroll__payslip_state__paid
+msgid "Paid"
+msgstr "مدفوعة"
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+#: model:ir.model.fields,field_description:wahy_payroll.field_hr_payslip__wahy_session_count
+#: model_terms:ir.ui.view,arch_db:wahy_payroll.view_payslip_form_wahy
+msgid "Paid Lessons"
+msgstr "الحصص المدفوعة"
+
+#. module: wahy_payroll
+#: model:ir.model,name:wahy_payroll.model_hr_payslip
+msgid "Pay Slip"
+msgstr "قسيمة المرتب"
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+#: model:ir.model.fields,field_description:wahy_payroll.field_wahy_teacher_adjustment__payslip_id
+#: model:ir.model.fields,field_description:wahy_payroll.field_wahy_teacher_payroll__payslip_id
+#: model_terms:ir.ui.view,arch_db:wahy_payroll.view_payroll_list_payslip
+msgid "Payslip"
+msgstr "قسيمة المرتب"
+
+#. module: wahy_payroll
+#: model:ir.model.fields,field_description:wahy_payroll.field_wahy_teacher_payroll__payslip_state
+msgid "Payslip Status"
+msgstr "حالة القسيمة"
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+#: model:ir.model.fields,field_description:wahy_payroll.field_wahy_teacher__payslip_count
+#: model_terms:ir.ui.view,arch_db:wahy_payroll.view_teacher_form_payslips
+msgid "Payslips"
+msgstr "قسائم المرتب"
+
+#. module: wahy_payroll
+#: model_terms:ir.ui.view,arch_db:wahy_payroll.view_payslip_form_wahy
+msgid "Refresh from Statement"
+msgstr "تحديث من الكشف"
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+msgid "Salary of %(teacher)s for %(month)s"
+msgstr "مرتب %(teacher)s عن %(month)s"
+
+#. module: wahy_payroll
+#: model:ir.model.fields,field_description:wahy_payroll.field_hr_payslip__wahy_month
+msgid "Statement Month"
+msgstr "شهر الكشف"
+
+#. module: wahy_payroll
+#: model:ir.model.fields,field_description:wahy_payroll.field_hr_payslip__wahy_teacher_id
+msgid "Teacher"
+msgstr "المعلم"
+
+#. module: wahy_payroll
+#: model:hr.salary.rule,name:wahy_payroll.rule_wahy_absence
+msgid "Teacher Absence"
+msgstr "غياب المعلم"
+
+#. module: wahy_payroll
+#: model:ir.module.module,summary:base.module_wahy_payroll
+msgid "Teacher payslips in OpenHRMS filled from the Wahy monthly statement"
+msgstr "قسائم مرتبات المعلمين في OpenHRMS من كشف وحي الشهري"
+
+#. module: wahy_payroll
+#. odoo-python
+#: code:addons/wahy_payroll/models/payroll.py:0
+msgid ""
+"This entry is on a confirmed payslip. Cancel the payslip first to change it."
+msgstr "البند دا على قسيمة مرتب مؤكدة. ألغِ القسيمة الأول عشان تعدله."
+
+#. module: wahy_payroll
+#: model:ir.model.constraint,message:wahy_payroll.constraint_hr_payslip_wahy_one_per_month
+msgid "This teacher already has a payslip for this month."
+msgstr "المعلم دا عنده قسيمة مرتب للشهر دا بالفعل."
+
+#. module: wahy_payroll
+#: model:ir.model.fields.selection,name:wahy_payroll.selection__wahy_teacher_payroll__payslip_state__done
+msgid "Validated"
+msgstr "مؤكدة"
+
+#. module: wahy_payroll
+#: model:ir.module.module,shortdesc:base.module_wahy_payroll
+msgid "Wahy Payroll"
+msgstr "وحي: المرتبات"
+
+#. module: wahy_payroll
+#: model:ir.model,name:wahy_payroll.model_wahy_teacher
+msgid "Wahy Teacher"
+msgstr "معلم وحي"
+
+#. module: wahy_payroll
+#: model:ir.model,name:wahy_payroll.model_wahy_teacher_adjustment
+msgid "Wahy Teacher Deduction or Addition"
+msgstr "خصم أو إضافة للمعلم"
+
+#. module: wahy_payroll
+#: model:ir.model,name:wahy_payroll.model_wahy_teacher_payroll
+msgid "Wahy Teacher Monthly Payroll Statement"
+msgstr "كشف مرتب المعلم الشهري"

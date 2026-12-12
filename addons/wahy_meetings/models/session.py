@@ -26,7 +26,10 @@ def _utc(value):
 class WahySession(models.Model):
     _inherit = "wahy.session"
 
-    meeting_provider = fields.Selection([("zoom", "Zoom"), ("meet", "Google Meet")], string="Meeting Service")
+    meeting_provider = fields.Selection([("zoom", "Zoom"), ("meet", "Google Meet"), ("odoo", "Odoo Meeting")],
+                                        string="Meeting Service")
+    meeting_channel_id = fields.Many2one("discuss.channel", string="Odoo Meeting Room", copy=False, readonly=True,
+                                         index="btree_not_null", ondelete="set null")
     meeting_ref = fields.Char(string="Meeting ID", copy=False, readonly=True)
     meeting_code = fields.Char(string="Meeting Code", copy=False, readonly=True)
     actual_start = fields.Datetime(string="Actual Start", copy=False)
@@ -40,7 +43,8 @@ class WahySession(models.Model):
     meeting_event_ids = fields.One2many("wahy.meeting.event", "session_id", string="Join and Leave Times")
     meeting_event_count = fields.Integer(compute="_compute_meeting_event_count")
     attendance_source = fields.Selection(
-        [("manual", "Entered by Hand"), ("zoom", "From Zoom"), ("meet", "From Google Meet")],
+        [("manual", "Entered by Hand"), ("zoom", "From Zoom"), ("meet", "From Google Meet"),
+         ("odoo", "From the Odoo Meeting")],
         string="Attendance Source", default="manual", required=True, copy=False)
 
     @api.depends("actual_start", "actual_end")
@@ -85,6 +89,8 @@ class WahySession(models.Model):
             provider = session.meeting_provider or self.env.company.wahy_meeting_default or "zoom"
             if provider == "zoom":
                 session._wahy_create_zoom_meeting()
+            elif provider == "odoo":
+                session._wahy_create_odoo_meeting()
             else:
                 session._wahy_create_google_meeting()
             session.meeting_provider = provider
@@ -108,9 +114,14 @@ class WahySession(models.Model):
             raise UserError(_("Every Zoom room is busy at this time. Add a room or move the lesson."))
         return free[0]
 
+    def _wahy_zoom_session_token(self):
+        """The teacher's own Zoom account when connected, otherwise the academy account."""
+        return self.teacher_id._wahy_zoom_token() or self.env.company._wahy_zoom_token()
+
     def _wahy_create_zoom_meeting(self):
-        token = self.env.company._wahy_zoom_token()
-        room = self._wahy_free_zoom_room()
+        own = self.teacher_id._wahy_zoom_token()
+        token = own or self.env.company._wahy_zoom_token()
+        room = self.env["wahy.zoom.room"] if own else self._wahy_free_zoom_room()
         user = quote(room.zoom_user, safe="@.") if room else "me"
         response = requests.post(f"https://api.zoom.us/v2/users/{user}/meetings", timeout=TIMEOUT, json={
             "topic": self._wahy_meeting_title(),
@@ -124,6 +135,26 @@ class WahySession(models.Model):
         if response.status_code >= 300 or not data.get("join_url"):
             raise UserError(_("Zoom could not create the meeting: %s", data.get("message") or response.status_code))
         self.write({"join_url": data["join_url"], "meeting_ref": str(data["id"]), "zoom_room_id": room.id or False})
+
+    def _wahy_create_odoo_meeting(self):
+        """One Discuss room per subscription, so the family keeps the same link for every lesson.
+        The teacher joins from Odoo, the student opens the link as a guest."""
+        subscription = self.subscription_id.sudo()
+        channel = subscription.meeting_channel_id
+        if not channel:
+            channel = self.env["discuss.channel"].sudo().create({
+                "name": _("Lessons: %s", subscription.display_name or self._wahy_meeting_title()),
+                "channel_type": "channel", "group_public_id": False,
+                "description": _("Lesson meeting room"),
+            })
+            if subscription:
+                subscription.meeting_channel_id = channel
+        partner = self.teacher_id.sudo().user_id.partner_id
+        if partner and partner not in channel.channel_member_ids.partner_id:
+            channel._add_members(partners=partner)
+        base = (self.env["ir.config_parameter"].sudo().get_str("web.base.url") or "").rstrip("/")
+        self.write({"meeting_channel_id": channel.id, "meeting_ref": f"odoo-{channel.id}-{self.id}",
+                    "join_url": base + channel.invitation_url})
 
     def _wahy_create_google_meeting(self):
         token = self.env.company._wahy_google_token()
@@ -176,6 +207,8 @@ class WahySession(models.Model):
         self.ensure_one()
         if self.meeting_event_ids.filtered(lambda e: e.event_type == "joined"):
             return self._wahy_apply_events()
+        if self.meeting_provider == "odoo":
+            return False
         if self.meeting_provider == "zoom":
             rows = self._wahy_zoom_participants()
         elif self.meeting_provider == "meet":
@@ -188,7 +221,7 @@ class WahySession(models.Model):
         return True
 
     def _wahy_zoom_participants(self):
-        token = self.env.company._wahy_zoom_token()
+        token = self._wahy_zoom_session_token()
         response = requests.get(f"https://api.zoom.us/v2/past_meetings/{self.meeting_ref}/participants",
                                 params={"page_size": 300}, timeout=TIMEOUT,
                                 headers={"Authorization": "Bearer " + token})
@@ -255,3 +288,10 @@ class WahySession(models.Model):
             review = _("The teacher was not found among the meeting participants. Check the names and record attendance by hand.")
         vals["attendance_review"] = review
         self.write(vals)
+
+
+class WahySubscription(models.Model):
+    _inherit = "wahy.subscription"
+
+    meeting_channel_id = fields.Many2one("discuss.channel", string="Odoo Meeting Room", copy=False, readonly=True,
+                                         ondelete="set null")

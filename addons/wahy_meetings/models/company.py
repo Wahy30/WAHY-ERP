@@ -26,7 +26,7 @@ class ResCompany(models.Model):
     wahy_zoom_webhook_url = fields.Char(string="Zoom Webhook Address", compute="_compute_wahy_zoom_webhook_url")
 
     def _compute_wahy_zoom_webhook_url(self):
-        base = self.env["ir.config_parameter"].sudo().get_param("web.base.url", "")
+        base = self.env["ir.config_parameter"].sudo().get_str("web.base.url") or ""
         for company in self:
             company.wahy_zoom_webhook_url = base.rstrip("/") + "/wahy/zoom/webhook"
 

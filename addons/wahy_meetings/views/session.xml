@@ -47,6 +47,21 @@
             </field>
         </field>
     </record>
+    <record id="view_teacher_form_zoom" model="ir.ui.view">
+        <field name="name">wahy.teacher.form.zoom</field>
+        <field name="model">wahy.teacher</field>
+        <field name="inherit_id" ref="wahy_operations.view_teacher_operations"/>
+        <field name="arch" type="xml">
+            <group name="account" position="inside">
+                <field name="wahy_zoom_account" placeholder="Not connected"/>
+                <button name="action_connect_zoom" type="object" string="Connect My Zoom" icon="add"
+                        class="btn-link" colspan="2" invisible="wahy_zoom_account"/>
+                <button name="action_disconnect_zoom" type="object" string="Disconnect Zoom" class="btn-link"
+                        colspan="2" invisible="not wahy_zoom_account"
+                        confirm="Stop creating this teacher's lessons on their Zoom account?"/>
+            </group>
+        </field>
+    </record>
     <record id="view_session_search_meetings" model="ir.ui.view">
         <field name="name">wahy.session.search.meetings</field>
         <field name="model">wahy.session</field>

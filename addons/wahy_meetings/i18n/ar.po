@@ -6,14 +6,21 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0-20261203\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 00:23+0000\n"
-"PO-Revision-Date: 2026-12-12 00:23+0000\n"
+"POT-Creation-Date: 2026-12-12 00:35+0000\n"
+"PO-Revision-Date: 2026-12-12 00:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/teacher.py:0
+msgid ""
+"%s's Zoom connection has stopped. Ask the teacher to connect Zoom again."
+msgstr "ربط زوم الخاص بـ %s توقف. اطلب من المعلم يربط زوم تاني."
 
 #. module: wahy_meetings
 #: model:ir.model.fields,help:wahy_meetings.field_wahy_zoom_room__zoom_user
@@ -43,6 +50,12 @@ msgstr "النهاية الفعلية"
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__actual_start
 msgid "Actual Start"
 msgstr "البداية الفعلية"
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/teacher.py:0
+msgid "Add the Zoom app's Client ID and Secret in the company settings first."
+msgstr "أضف Client ID و Secret لتطبيق زوم في إعدادات الشركة أولًا."
 
 #. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__attendance_review
@@ -82,10 +95,21 @@ msgid "Connect Google Meet first: Settings > Companies > Google Meet."
 msgstr "اربط جوجل ميت أولًا: الإعدادات > الشركات > جوجل ميت."
 
 #. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_teacher_form_zoom
+msgid "Connect My Zoom"
+msgstr "ربط حساب زوم بتاعي"
+
+#. module: wahy_meetings
 #. odoo-python
 #: code:addons/wahy_meetings/models/company.py:0
 msgid "Connect Zoom first: Settings > Companies > Zoom."
 msgstr "اربط زوم أولًا: الإعدادات > الشركات > زوم."
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/teacher.py:0
+msgid "Connected"
+msgstr "مربوط"
 
 #. module: wahy_meetings
 #: model_terms:ir.ui.view,arch_db:wahy_meetings.view_session_form_meetings
@@ -110,9 +134,17 @@ msgid "Default Lesson Meeting"
 msgstr "خدمة الحصص الافتراضية"
 
 #. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_teacher_form_zoom
+msgid "Disconnect Zoom"
+msgstr "فصل زوم"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel_rtc_session__display_name
 #: model:ir.model.fields,field_description:wahy_meetings.field_res_company__display_name
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__display_name
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__display_name
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_subscription__display_name
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_teacher__display_name
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_zoom_room__display_name
 msgid "Display Name"
 msgstr "الاسم المعروض"
@@ -158,6 +190,11 @@ msgid "From Zoom"
 msgstr "من زوم"
 
 #. module: wahy_meetings
+#: model:ir.model.fields.selection,name:wahy_meetings.selection__wahy_session__attendance_source__odoo
+msgid "From the Odoo Meeting"
+msgstr "من اجتماع أودو"
+
+#. module: wahy_meetings
 #: model:ir.model.fields.selection,name:wahy_meetings.selection__res_company__wahy_meeting_default__meet
 #: model:ir.model.fields.selection,name:wahy_meetings.selection__wahy_meeting_event__provider__meet
 #: model:ir.model.fields.selection,name:wahy_meetings.selection__wahy_session__meeting_provider__meet
@@ -176,9 +213,12 @@ msgid "Host"
 msgstr "المضيف"
 
 #. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_discuss_channel_rtc_session__id
 #: model:ir.model.fields,field_description:wahy_meetings.field_res_company__id
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__id
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__id
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_subscription__id
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_teacher__id
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_zoom_room__id
 msgid "ID"
 msgstr "المعرف"
@@ -235,6 +275,28 @@ msgid "Lesson Meetings"
 msgstr "اجتماعات الحصص"
 
 #. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/session.py:0
+msgid "Lesson meeting room"
+msgstr "غرفة اجتماع الحصص"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,help:wahy_meetings.field_wahy_teacher__wahy_zoom_account
+msgid "Lessons of this teacher are created on this Zoom account."
+msgstr "حصص المعلم دا بتتعمل على حساب زوم دا."
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/session.py:0
+msgid "Lessons: %s"
+msgstr "حصص: %s"
+
+#. module: wahy_meetings
+#: model:ir.model,name:wahy_meetings.model_discuss_channel_rtc_session
+msgid "Mail RTC session"
+msgstr "جلسة مكالمة"
+
+#. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__meeting_code
 msgid "Meeting Code"
 msgstr "كود الاجتماع"
@@ -272,9 +334,37 @@ msgid "Name"
 msgstr "الاسم"
 
 #. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_teacher_form_zoom
+msgid "Not connected"
+msgstr "غير مربوط"
+
+#. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_zoom_room__note
 msgid "Note"
 msgstr "ملاحظة"
+
+#. module: wahy_meetings
+#: model:ir.model.fields.selection,name:wahy_meetings.selection__wahy_meeting_event__provider__odoo
+#: model:ir.model.fields.selection,name:wahy_meetings.selection__wahy_session__meeting_provider__odoo
+msgid "Odoo Meeting"
+msgstr "اجتماع أودو"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__meeting_channel_id
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_subscription__meeting_channel_id
+msgid "Odoo Meeting Room"
+msgstr "غرفة اجتماع أودو"
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/teacher.py:0
+msgid "Only the teacher or the management can connect this Zoom account."
+msgstr "المعلم نفسه أو الإدارة بس يقدروا يربطوا حساب زوم دا."
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_teacher__wahy_zoom_account
+msgid "Own Zoom Account"
+msgstr "حساب زوم الخاص بالمعلم"
 
 #. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__participant_key
@@ -311,6 +401,11 @@ msgid "Sequence"
 msgstr "الترتيب"
 
 #. module: wahy_meetings
+#: model_terms:ir.ui.view,arch_db:wahy_meetings.view_teacher_form_zoom
+msgid "Stop creating this teacher's lessons on their Zoom account?"
+msgstr "إيقاف إنشاء حصص المعلم دا على حساب زوم بتاعه؟"
+
+#. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_session__student_join_url
 msgid "Student's Link"
 msgstr "رابط الطالب"
@@ -335,6 +430,12 @@ msgstr ""
 "المعلم مش موجود بين المشاركين في الاجتماع. راجع الأسماء وسجل الحضور يدويًا."
 
 #. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/controllers/zoom.py:0
+msgid "This Zoom link is not valid."
+msgstr "رابط زوم دا غير صالح."
+
+#. module: wahy_meetings
 #: model:ir.model.fields,field_description:wahy_meetings.field_wahy_meeting_event__at
 msgid "Time"
 msgstr "الوقت"
@@ -348,6 +449,21 @@ msgstr "وحي: اجتماعات الحصص"
 #: model:ir.model,name:wahy_meetings.model_wahy_session
 msgid "Wahy Lesson or Trial"
 msgstr "حصة أو تجريبية"
+
+#. module: wahy_meetings
+#: model:ir.model,name:wahy_meetings.model_wahy_subscription
+msgid "Wahy Subscription"
+msgstr "اشتراك وحي"
+
+#. module: wahy_meetings
+#: model:ir.model,name:wahy_meetings.model_wahy_teacher
+msgid "Wahy Teacher"
+msgstr "معلم وحي"
+
+#. module: wahy_meetings
+#: model:ir.model.fields,field_description:wahy_meetings.field_wahy_teacher__wahy_zoom_refresh_token
+msgid "Wahy Zoom Refresh Token"
+msgstr "رمز تجديد زوم"
 
 #. module: wahy_meetings
 #: model:ir.actions.server,name:wahy_meetings.cron_fetch_meeting_attendance_ir_actions_server
@@ -402,6 +518,12 @@ msgstr "Secret Token لإشعارات زوم"
 #: code:addons/wahy_meetings/models/session.py:0
 msgid "Zoom could not create the meeting: %s"
 msgstr "زوم لم يقدر ينشئ الاجتماع: %s"
+
+#. module: wahy_meetings
+#. odoo-python
+#: code:addons/wahy_meetings/models/teacher.py:0
+msgid "Zoom did not accept the connection. Try again."
+msgstr "زوم لم يقبل الربط. حاول تاني."
 
 #. module: wahy_meetings
 #. odoo-python

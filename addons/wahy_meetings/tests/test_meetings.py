@@ -75,3 +75,45 @@ class TestWahyMeetings(TransactionCase):
             other.action_fetch_meeting_attendance()
         self.assertEqual(other.state, "scheduled")
         self.assertTrue(other.attendance_review)
+
+    def test_teacher_own_zoom_account_is_used(self):
+        self.teacher.sudo().wahy_zoom_refresh_token = "teacher-refresh"
+        token = _response(200, {"access_token": "teacher-access", "refresh_token": "teacher-refresh2"})
+        created = _response(201, {"id": 77, "join_url": "https://zoom.example/j/77?pwd=x"})
+        lesson = self.lesson.copy({"starts_at": "2026-01-07 09:00:00"})
+        with patch("requests.post", side_effect=[token, created]) as post:
+            lesson.meeting_provider = "zoom"
+            lesson.action_create_meeting_link()
+        self.assertIn("/users/me/meetings", post.call_args_list[1].args[0])
+        self.assertEqual(post.call_args_list[1].kwargs["headers"]["Authorization"], "Bearer teacher-access")
+        self.assertEqual(self.teacher.sudo().wahy_zoom_refresh_token, "teacher-refresh2")
+        self.assertIn("&uname=Meeting%20Teacher", lesson.teacher_join_url)
+        self.assertFalse(lesson.zoom_room_id)
+
+    def test_odoo_meeting_logs_join_and_leave(self):
+        from odoo import fields as odoo_fields
+        from datetime import timedelta
+        user = self.env["res.users"].create({
+            "name": "Meeting Teacher", "login": "meet.teacher@example.com",
+            "group_ids": [(4, self.env.ref("wahy_core.group_wahy_teacher").id)]})
+        self.teacher.user_id = user
+        lesson = self.lesson.copy({"starts_at": odoo_fields.Datetime.now() - timedelta(minutes=8),
+                                   "meeting_provider": "odoo"})
+        lesson.action_create_meeting_link()
+        channel = lesson.meeting_channel_id
+        self.assertIn(f"/chat/{channel.id}/", lesson.join_url)
+        self.assertEqual(lesson.subscription_id.meeting_channel_id, channel)
+        guest = self.env["mail.guest"].create({"name": "Meeting student"})
+        channel._add_members(guests=guest)
+        members = channel.channel_member_ids
+        student_member = members.filtered(lambda m: m.guest_id == guest)
+        teacher_member = members.filtered(lambda m: m.partner_id == user.partner_id)
+        rtc = self.env["discuss.channel.rtc.session"].sudo()
+        student = rtc.create({"channel_member_id": student_member.id})
+        teacher = rtc.create({"channel_member_id": teacher_member.id})
+        teacher.unlink()
+        student.unlink()
+        self.assertEqual(len(lesson.meeting_event_ids), 4)
+        self.assertEqual(lesson.attendance_source, "odoo")
+        self.assertEqual(lesson.state, "held")
+        self.assertEqual(lesson.teacher_late_minutes, 8)

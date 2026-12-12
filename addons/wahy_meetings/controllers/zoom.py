@@ -4,7 +4,7 @@ import json
 import logging
 import time
 
-from odoo import http
+from odoo import _, http
 from odoo.http import request
 
 _logger = logging.getLogger(__name__)
@@ -50,3 +50,15 @@ class WahyZoomWebhook(http.Controller):
             except Exception:  # noqa: BLE001 - always answer Zoom, keep the error in the log
                 _logger.exception("Could not record a Zoom meeting notice")
         return request.make_json_response({})
+
+    @http.route("/wahy/zoom/teacher", type="http", auth="user", methods=["GET"])
+    def zoom_teacher_connected(self, code=None, state=None, **_kwargs):
+        """Zoom sends the teacher back here after they allow the academy's app on their own account."""
+        teacher_id, _sep, _digest = (state or "").partition(".")
+        teacher = request.env["wahy.teacher"].sudo().browse(int(teacher_id)) if teacher_id.isdigit() else None
+        if not teacher or not teacher.exists() or not code or not hmac.compare_digest(
+                state, teacher._wahy_zoom_state()):
+            return request.make_response(_("This Zoom link is not valid."), status=400)
+        teacher.with_user(request.env.user)._wahy_check_own_or_manager()
+        teacher._wahy_zoom_finish_connect(code)
+        return request.redirect(f"/odoo/wahy.teacher/{teacher.id}")

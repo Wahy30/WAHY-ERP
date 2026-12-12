@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payslip_form_wahy" model="ir.ui.view">
+        <field name="name">hr.payslip.form.wahy</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll_community.hr_payslip_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_wahy_refresh" type="object" string="Refresh from Statement" icon="autorenew"
+                        invisible="not wahy_teacher_id or state != 'draft'"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_wahy_open_statement" type="object" class="oe_stat_button" icon="payments"
+                        string="Monthly Statement" invisible="not wahy_teacher_id"/>
+                <button name="action_wahy_open_sessions" type="object" class="oe_stat_button" icon="school"
+                        invisible="not wahy_teacher_id">
+                    <field name="wahy_session_count" widget="statinfo" string="Paid Lessons"/>
+                </button>
+                <button name="action_wahy_open_adjustments" type="object" class="oe_stat_button" icon="balance"
+                        invisible="not wahy_teacher_id">
+                    <field name="wahy_adjustment_count" widget="statinfo" string="Adjustments"/>
+                </button>
+            </xpath>
+            <field name="employee_id" position="after">
+                <field name="wahy_teacher_id" invisible="not wahy_teacher_id"/>
+                <field name="wahy_month" invisible="not wahy_month" widget="date" options="{'format': 'MMMM yyyy'}"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_payroll_list_payslip" model="ir.ui.view">
+        <field name="name">wahy.teacher.payroll.list.payslip</field>
+        <field name="model">wahy.teacher.payroll</field>
+        <field name="inherit_id" ref="wahy_management.view_payroll_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_create_payslips" type="object" string="Create Payslips" class="btn-primary"/>
+                </header>
+            </xpath>
+            <field name="to_review_count" position="after">
+                <field name="payslip_id" optional="show"/>
+                <field name="payslip_state" optional="show" widget="badge"
+                       decoration-success="payslip_state in ('done', 'paid')" decoration-info="payslip_state == 'draft'"/>
+                <button name="action_open_payslip" type="object" string="Payslip" icon="payments" class="btn-link"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_adjustment_list_payslip" model="ir.ui.view">
+        <field name="name">wahy.teacher.adjustment.list.payslip</field>
+        <field name="model">wahy.teacher.adjustment</field>
+        <field name="inherit_id" ref="wahy_management.view_adjustment_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="payslip_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_adjustment_form_payslip" model="ir.ui.view">
+        <field name="name">wahy.teacher.adjustment.form.payslip</field>
+        <field name="model">wahy.teacher.adjustment</field>
+        <field name="inherit_id" ref="wahy_management.view_adjustment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="inside">
+                <group>
+                    <field name="payslip_id" invisible="not payslip_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_teacher_form_payslips" model="ir.ui.view">
+        <field name="name">wahy.teacher.form.payslips</field>
+        <field name="model">wahy.teacher</field>
+        <field name="inherit_id" ref="wahy_operations.view_teacher_operations"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_payslips" type="object" class="oe_stat_button" icon="payments">
+                    <field name="payslip_count" widget="statinfo" string="Payslips"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

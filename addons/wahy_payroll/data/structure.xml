@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="rule_basic" model="hr.salary.rule">
+        <field name="name">Base Pay (lessons or fixed wage)</field>
+        <field name="code">BASIC</field>
+        <field name="sequence">1</field>
+        <field name="category_id" ref="hr_payroll_community.BASIC"/>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = (inputs.WAHY_BASE.amount if inputs.WAHY_BASE else 0.0)</field>
+    </record>
+    <record id="input_wahy_base" model="hr.rule.input">
+        <field name="name">Base Pay (lessons or fixed wage)</field>
+        <field name="code">WAHY_BASE</field>
+        <field name="input_id" ref="rule_basic"/>
+    </record>
+    <record id="rule_wahy_bonus" model="hr.salary.rule">
+        <field name="name">Bonus</field>
+        <field name="code">WAHY_BONUS</field>
+        <field name="sequence">20</field>
+        <field name="category_id" ref="hr_payroll_community.ALW"/>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = (inputs.WAHY_BONUS.amount if inputs.WAHY_BONUS else 0.0)</field>
+    </record>
+    <record id="input_wahy_bonus" model="hr.rule.input">
+        <field name="name">Bonus</field>
+        <field name="code">WAHY_BONUS</field>
+        <field name="input_id" ref="rule_wahy_bonus"/>
+    </record>
+    <record id="rule_wahy_extra_lessons" model="hr.salary.rule">
+        <field name="name">Extra Lessons</field>
+        <field name="code">WAHY_EXTRA_LESSONS</field>
+        <field name="sequence">21</field>
+        <field name="category_id" ref="hr_payroll_community.ALW"/>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = (inputs.WAHY_EXTRA_LESSONS.amount if inputs.WAHY_EXTRA_LESSONS else 0.0)</field>
+    </record>
+    <record id="input_wahy_extra_lessons" model="hr.rule.input">
+        <field name="name">Extra Lessons</field>
+        <field name="code">WAHY_EXTRA_LESSONS</field>
+        <field name="input_id" ref="rule_wahy_extra_lessons"/>
+    </record>
+    <record id="rule_wahy_other" model="hr.salary.rule">
+        <field name="name">Other Addition</field>
+        <field name="code">WAHY_OTHER</field>
+        <field name="sequence">22</field>
+        <field name="category_id" ref="hr_payroll_community.ALW"/>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = (inputs.WAHY_OTHER.amount if inputs.WAHY_OTHER else 0.0)</field>
+    </record>
+    <record id="input_wahy_other" model="hr.rule.input">
+        <field name="name">Other Addition</field>
+        <field name="code">WAHY_OTHER</field>
+        <field name="input_id" ref="rule_wahy_other"/>
+    </record>
+    <record id="rule_wahy_lateness" model="hr.salary.rule">
+        <field name="name">Late Start</field>
+        <field name="code">WAHY_LATENESS</field>
+        <field name="sequence">30</field>
+        <field name="category_id" ref="hr_payroll_community.DED"/>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -(inputs.WAHY_LATENESS.amount if inputs.WAHY_LATENESS else 0.0)</field>
+    </record>
+    <record id="input_wahy_lateness" model="hr.rule.input">
+        <field name="name">Late Start</field>
+        <field name="code">WAHY_LATENESS</field>
+        <field name="input_id" ref="rule_wahy_lateness"/>
+    </record>
+    <record id="rule_wahy_absence" model="hr.salary.rule">
+        <field name="name">Teacher Absence</field>
+        <field name="code">WAHY_ABSENCE</field>
+        <field name="sequence">31</field>
+        <field name="category_id" ref="hr_payroll_community.DED"/>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -(inputs.WAHY_ABSENCE.amount if inputs.WAHY_ABSENCE else 0.0)</field>
+    </record>
+    <record id="input_wahy_absence" model="hr.rule.input">
+        <field name="name">Teacher Absence</field>
+        <field name="code">WAHY_ABSENCE</field>
+        <field name="input_id" ref="rule_wahy_absence"/>
+    </record>
+    <record id="rule_wahy_missed_report" model="hr.salary.rule">
+        <field name="name">Missed Monthly Report</field>
+        <field name="code">WAHY_MISSED_REPORT</field>
+        <field name="sequence">32</field>
+        <field name="category_id" ref="hr_payroll_community.DED"/>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -(inputs.WAHY_MISSED_REPORT.amount if inputs.WAHY_MISSED_REPORT else 0.0)</field>
+    </record>
+    <record id="input_wahy_missed_report" model="hr.rule.input">
+        <field name="name">Missed Monthly Report</field>
+        <field name="code">WAHY_MISSED_REPORT</field>
+        <field name="input_id" ref="rule_wahy_missed_report"/>
+    </record>
+    <record id="rule_wahy_penalty" model="hr.salary.rule">
+        <field name="name">Other Deduction</field>
+        <field name="code">WAHY_PENALTY</field>
+        <field name="sequence">33</field>
+        <field name="category_id" ref="hr_payroll_community.DED"/>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -(inputs.WAHY_PENALTY.amount if inputs.WAHY_PENALTY else 0.0)</field>
+    </record>
+    <record id="input_wahy_penalty" model="hr.rule.input">
+        <field name="name">Other Deduction</field>
+        <field name="code">WAHY_PENALTY</field>
+        <field name="input_id" ref="rule_wahy_penalty"/>
+    </record>
+    <record id="rule_gross" model="hr.salary.rule">
+        <field name="name">Gross</field>
+        <field name="code">GROSS</field>
+        <field name="sequence">100</field>
+        <field name="category_id" ref="hr_payroll_community.GROSS"/>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = categories.BASIC + categories.ALW</field>
+    </record>
+    <record id="rule_net" model="hr.salary.rule">
+        <field name="name">Net Pay</field>
+        <field name="code">NET</field>
+        <field name="sequence">200</field>
+        <field name="category_id" ref="hr_payroll_community.NET"/>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = categories.BASIC + categories.ALW + categories.DED</field>
+        <field name="register_id" ref="hr_payroll_community.contribution_register_employees"/>
+    </record>
+    <record id="structure_wahy" model="hr.payroll.structure">
+        <field name="name">Wahy Monthly Statement</field>
+        <field name="code">WAHY</field>
+        <field name="parent_id" eval="False"/>
+        <field name="rule_ids" eval="[Command.set([ref('rule_basic'), ref('rule_wahy_bonus'), ref('rule_wahy_extra_lessons'), ref('rule_wahy_other'), ref('rule_wahy_lateness'), ref('rule_wahy_absence'), ref('rule_wahy_missed_report'), ref('rule_wahy_penalty'), ref('rule_gross'), ref('rule_net')])]"/>
+    </record>
+</odoo>
