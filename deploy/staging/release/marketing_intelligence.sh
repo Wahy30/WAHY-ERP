@@ -33,6 +33,13 @@ git -C $REPO cat-file -e "$NEW:addons/$MODULE/__manifest__.py" || { echo "$MODUL
 docker compose run --rm -T --no-deps --entrypoint python3 odoo -c "import openpyxl, xlsxwriter, requests" \
   || { echo "python libraries missing in the image; stopping"; exit 1; }
 echo "code: $OLD -> $NEW"
+# Wahy modules changed by other commits since the last release are updated in the same run.
+CHANGED=$(git -C $REPO diff --name-only "$OLD" "$NEW" -- addons | cut -d/ -f2 | grep '^wahy_' | grep -vx $MODULE | sort -u | tr '\n' ' ' || true)
+INSTALLED=$(docker compose exec -T db psql -U odoo -d $DB -Atc "select name from ir_module_module where state='installed' and name like 'wahy%'" | tr -d '\r' || true)
+UPD=""
+for m in $CHANGED; do echo "$INSTALLED" | grep -qx "$m" && UPD="$UPD,$m"; done
+UPD=${UPD#,}
+echo "also updating: ${UPD:-nothing}"
 
 echo "== 2. stopping Odoo and taking a full backup to $B"
 install -d -m 700 "$B"
@@ -83,7 +90,7 @@ cmp -s "$B/Caddyfile" $STAGING/Caddyfile || cp -a "$B/Caddyfile" $STAGING/Caddyf
 git -C $REPO log --oneline -1
 
 echo "== 5. installing $MODULE (no ad account, token or credential is created)"
-docker compose run --rm -T --no-deps odoo odoo -d $DB -i $MODULE --stop-after-init --no-http > "$B/install.log" 2>&1
+docker compose run --rm -T --no-deps odoo odoo -d $DB -i $MODULE ${UPD:+-u $UPD} --stop-after-init --no-http > "$B/install.log" 2>&1
 grep -E "CRITICAL|ERROR|Traceback" "$B/install.log" | grep -v markdown2 | tail -15 || true
 if grep -q CRITICAL "$B/install.log"; then false; fi
 
