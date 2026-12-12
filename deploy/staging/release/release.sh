@@ -1,7 +1,7 @@
 #!/bin/bash
 # Staging release with a full backup and automatic rollback.
 # Run from the latest branch without changing the checkout first:
-#   sudo bash -c 'cd /opt/wahy-erp && git fetch -q origin feature/academy-management &&
+#   sudo bash -c 'cd /opt/wahy-erp && git fetch -q origin +refs/heads/feature/academy-management:refs/remotes/origin/feature/academy-management &&
 #     git show origin/feature/academy-management:deploy/staging/release/release.sh > /tmp/wahy-release.sh &&
 #     bash /tmp/wahy-release.sh'
 set -euo pipefail
@@ -43,7 +43,7 @@ fetch odoomates/odooapps 96aca80c9b9fd326f6059205079792b3d0899597 om_helpdesk
 fetch CybroOdoo/CybroAddons 5c33912a47821a21a6d43a0be2f8a5f528683ea8 odoo_zoom_meet_integration odoo_google_meet_integration survey_export_xlsx schedule_survey employee_documents_expiry schedule_activity_to_multiple_users
 fetch CybroOdoo/OpenHRMS 76f21727e336e263ab9f8d50cbae96c7365aec1c hr_payroll_community hr_payroll_account_community oh_appraisal
 fetch OCA/web b82554c118d201db00401c5ae6fa8b71404bc8f5 web_pivot_computed_measure
-git -C $REPO fetch -q origin $BRANCH
+git -C $REPO fetch -q origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
 OLD=$(git -C $REPO rev-parse HEAD)
 NEW=$(git -C $REPO rev-parse origin/$BRANCH)
 git -C $REPO merge-base --is-ancestor $OLD $NEW || { echo "server checkout is not behind $BRANCH; stopping"; exit 1; }
