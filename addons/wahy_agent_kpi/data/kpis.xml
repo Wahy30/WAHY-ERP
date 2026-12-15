@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="kpi_chat_qualified" model="wahy.decision.kpi"><field name="metric">chat_qualified_30d</field><field name="sequence">60</field></record>
+        <record id="kpi_chat_trial_bookings" model="wahy.decision.kpi"><field name="metric">chat_trial_bookings_30d</field><field name="sequence">61</field></record>
+        <record id="kpi_chat_trial_attendance" model="wahy.decision.kpi"><field name="metric">chat_trial_attendance_30d</field><field name="sequence">62</field></record>
+        <record id="kpi_chat_paid_subs" model="wahy.decision.kpi"><field name="metric">chat_paid_subs_30d</field><field name="sequence">63</field></record>
+        <record id="kpi_chat_revenue" model="wahy.decision.kpi"><field name="metric">chat_revenue_30d</field><field name="sequence">64</field></record>
+        <record id="kpi_agent_handoff" model="wahy.decision.kpi"><field name="metric">agent_handoff_rate_30d</field><field name="sequence">70</field></record>
+        <record id="kpi_agent_held" model="wahy.decision.kpi"><field name="metric">agent_held_rate_30d</field><field name="sequence">71</field></record>
+        <record id="kpi_agent_accuracy" model="wahy.decision.kpi"><field name="metric">agent_accuracy_30d</field><field name="sequence">72</field></record>
+    </data>
+</odoo>

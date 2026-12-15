@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.wahy.agent.kpi</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="wahy_decision_engine.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='wahy_decision']" position="inside">
+                <setting string="مدة نسبة الإيراد للمحادثة" help="الاشتراك المدفوع بيتحسب لمحادثة الواتساب لو المحادثة كانت خلال المدة دي قبل الاشتراك. القرار المعتمد: 30 يوم.">
+                    <div><field name="wahy_agent_kpi_attribution_days"/> يوم</div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
