@@ -750,6 +750,11 @@ class TestSignupPage(HttpCase):
                                                   "start_hour": 6.0, "end_hour": 23.0})
         page = self.url_open("/join")
         csrf = re.search(r'data-csrf="([^"]+)"', page.text).group(1)
+        # The form script is served as written, outside the minified site bundle.
+        self.assertIn("/wahy_signup/static/src/signup.js", page.text)
+        script = self.url_open("/wahy_signup/static/src/signup.js").text
+        self.assertIn('"wj-slot on"', script)
+        self.assertIn('data-range="${i}|${j}|from" aria-label=', script)
 
         def ask(prefs):
             res = self.url_open("/join/slots", data={"csrf_token": csrf, "subject_id": subject.id, "pref": "any",

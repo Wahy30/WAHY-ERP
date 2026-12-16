@@ -201,6 +201,12 @@
                     ${viewTimes(s, i)}
                 </div>`).join("");
         }
+        // Plain strings here: the site's script minifier drops the space in " on" inside nested templates.
+        function slotButton(s, t) {
+            const on = Boolean(s.slot && s.slot.startsAt === t.startsAt && s.slot.teacherId === t.teacherId);
+            return '<button type="button" class="' + (on ? "wj-slot on" : "wj-slot") + '" data-slot="'
+                + esc(t.teacherId) + "|" + esc(t.startsAt) + '" aria-pressed="' + on + '">' + esc(t.label) + "</button>";
+        }
         function viewTrial() {
             const head = `<div class="wj-zone">${zoneSelect("wj-tz-trial")}</div>`;
             return head + state.students.map((s, i) => {
@@ -214,10 +220,7 @@
                 } else if (!list.all.length) {
                     body = `<p class="wj-note">No free trial times right now. Tick below and we'll call you to find one.</p>`;
                 } else {
-                    const buttons = (items) => `<div class="wj-slots">${items.map((t) => {
-                        const on = s.slot && s.slot.startsAt === t.startsAt && s.slot.teacherId === t.teacherId;
-                        return `<button type="button" class="wj-slot${on ? " on" : ""}" data-slot="${esc(t.teacherId)}|${esc(t.startsAt)}" aria-pressed="${on}">${esc(t.label)}</button>`;
-                    }).join("")}</div>`;
+                    const buttons = (items) => `<div class="wj-slots">${items.map((t) => slotButton(s, t)).join("")}</div>`;
                     body = (list.recommended.length ? `<h4>Recommended times</h4><p class="wj-note">These fit the times you chose.</p>${buttons(list.recommended)}` : "")
                         + (!list.recommended.length && !s.flexible ? `<p class="wj-note wj-warn">None of the free times fit the days and times you chose. Here are other free times, or ask us to call you.</p>` : "")
                         + (list.other.length ? `<h4>${list.recommended.length ? "Other available times" : "Available times"}</h4>${buttons(list.other)}` : "");
