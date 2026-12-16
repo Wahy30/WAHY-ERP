@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_expire_holds" model="ir.cron">
+        <field name="name">Wahy sign-up: release trial times whose hold ran out</field>
+        <field name="model_id" ref="model_wahy_trial_hold"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_wahy_expire()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="mail_signup_received" model="mail.template">
+        <field name="name">Wahy sign-up: we received your request</field>
+        <field name="model_id" ref="model_wahy_signup"/>
+        <field name="subject">We received your registration · Wahy Academy</field>
+        <field name="email_from">{{ (object.env.company.email_formatted or '') }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#2a2116">
+    <p>Assalamu alaikum <t t-out="object.parent_name or ''"/>,</p>
+    <p>Thank you for registering with Wahy Academy. We received your details
+    <t t-if="object.student_ids.filtered(lambda s: not s.callback)">and the free trial time you chose</t>.</p>
+    <p>Our team will confirm the trial with you soon. Nothing is booked until you receive our confirmation.</p>
+    <p>Wahy Academy</p>
+</div>
+        </field>
+    </record>
+
+    <record id="mail_trial_confirmed" model="mail.template">
+        <field name="name">Wahy sign-up: free trial confirmed</field>
+        <field name="model_id" ref="wahy_inbox_agents.model_wahy_agent_booking_request"/>
+        <field name="subject">Your free trial is confirmed · Wahy Academy</field>
+        <field name="email_from">{{ (object.env.company.email_formatted or '') }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#2a2116">
+    <p>Assalamu alaikum,</p>
+    <p><t t-out="object._wahy_student_label()"/>'s free trial with Wahy Academy is confirmed for
+    <strong><t t-out="object._wahy_when_label()"/></strong> (your local time).</p>
+    <p>We'll send the class link before it starts, inshaAllah.</p>
+    <p>Wahy Academy</p>
+</div>
+        </field>
+    </record>
+</odoo>

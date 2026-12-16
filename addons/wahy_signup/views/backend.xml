@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Registrations -->
+    <record id="view_signup_list" model="ir.ui.view">
+        <field name="name">wahy.signup.list</field>
+        <field name="model">wahy.signup</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-warning="state == 'needs_review'" decoration-success="state == 'verified'"
+                  decoration-muted="state == 'superseded'">
+                <field name="create_date" string="وقت التسجيل"/>
+                <field name="name"/>
+                <field name="parent_name"/>
+                <field name="family_id"/>
+                <field name="source"/>
+                <field name="state"/>
+                <field name="review_reason" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_signup_form" model="ir.ui.view">
+        <field name="name">wahy.signup.form</field>
+        <field name="model">wahy.signup</field>
+        <field name="arch" type="xml">
+            <form create="0" class="o_wahy_view">
+                <header>
+                    <button name="action_wahy_staff_confirm" type="object" string="ضيف الطلاب للأسرة" class="btn-primary"
+                            invisible="state != 'draft' or source != 'staff'"/>
+                    <button name="action_wahy_link_family" type="object" string="اربط بالأسرة دي وكمّل" class="btn-primary"
+                            invisible="state != 'needs_review' or not family_id"
+                            confirm="هتتضاف الطلاب وطلبات التجربة على الأسرة المختارة. اتأكدت إنها نفس الأسرة؟"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,needs_review,verified"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <div class="alert alert-warning" role="alert" invisible="not review_reason">
+                        <field name="review_reason" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="ولي الأمر">
+                            <field name="parent_name" readonly="state not in ('draft', 'needs_review')"/>
+                            <field name="email" readonly="state not in ('draft', 'needs_review')"/>
+                            <field name="phone" readonly="1"/>
+                            <field name="timezone" readonly="state != 'draft'"/>
+                            <field name="family_id" readonly="state != 'needs_review'" options="{'no_create': True}"/>
+                            <field name="source" readonly="1"/>
+                            <field name="self_student" readonly="1"/>
+                        </group>
+                        <group string="الموافقات">
+                            <field name="consent_given"/>
+                            <field name="consent_at" invisible="not consent_given"/>
+                            <field name="consent_version" invisible="not consent_given"/>
+                            <field name="consent_text" invisible="not consent_given"/>
+                            <field name="marketing_opt_in"/>
+                            <field name="heard_from" readonly="1"/>
+                            <field name="heard_other" readonly="1" invisible="heard_from != 'other'"/>
+                            <field name="touchpoint_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="student_ids" readonly="state != 'draft'">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="age"/>
+                            <field name="subject_id"/>
+                            <field name="level"/>
+                            <field name="teacher_pref"/>
+                            <field name="per_week"/>
+                            <field name="preferred_times" optional="show"/>
+                            <field name="slot_starts_at" readonly="1"/>
+                            <field name="slot_teacher_id" readonly="1"/>
+                            <field name="callback"/>
+                            <field name="child_id" readonly="1"/>
+                            <field name="request_id" readonly="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_signup_search" model="ir.ui.view">
+        <field name="name">wahy.signup.search</field>
+        <field name="model">wahy.signup</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="parent_name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="family_id"/>
+                <filter name="review" string="محتاجة مراجعة" domain="[('state', '=', 'needs_review')]"/>
+                <filter name="drafts" string="مسودات الموظفين" domain="[('state', '=', 'draft')]"/>
+                <group>
+                    <filter name="by_source" string="المصدر" context="{'group_by': 'source'}"/>
+                    <filter name="by_state" string="الحالة" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_signups" model="ir.actions.act_window">
+        <field name="name">التسجيلات من الاستمارة</field>
+        <field name="res_model">wahy.signup</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_review': 1}</field>
+    </record>
+
+    <menuitem id="menu_signups" name="Registrations" parent="wahy_operations.menu_sales" action="action_signups"
+              sequence="15"
+              groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
+
+    <!-- Family: registration state and the staff button -->
+    <record id="view_family_form_signup" model="ir.ui.view">
+        <field name="name">wahy.family.form.signup</field>
+        <field name="model">wahy.family</field>
+        <field name="inherit_id" ref="wahy_operations.view_family_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_enroll_self']" position="after">
+                <button name="action_wahy_signup_draft" type="object" string="سجّل العيلة من الشات"
+                        invisible="not id or registration_state == 'verified'"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
+            </xpath>
+            <xpath expr="//field[@name='phone']" position="after">
+                <field name="registration_state" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Trial requests: source and held time -->
+    <record id="view_booking_request_list_signup" model="ir.ui.view">
+        <field name="name">wahy.agent.booking.request.list.signup</field>
+        <field name="model">wahy.agent.booking.request</field>
+        <field name="inherit_id" ref="wahy_inbox_agents.view_booking_request_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="source"/>
+                <field name="hold_expires_at" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_booking_request_form_signup" model="ir.ui.view">
+        <field name="name">wahy.agent.booking.request.form.signup</field>
+        <field name="model">wahy.agent.booking.request</field>
+        <field name="inherit_id" ref="wahy_inbox_agents.view_booking_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='starts_at']" position="after">
+                <field name="source"/>
+                <field name="subject_id" invisible="not subject_id"/>
+                <field name="teacher_gender" invisible="not teacher_gender"/>
+                <field name="hold_state"/>
+                <field name="hold_expires_at" invisible="hold_state != 'held'"/>
+                <field name="signup_student_id" invisible="not signup_student_id"/>
+            </xpath>
+            <xpath expr="//field[@name='confirm_note']" position="after">
+                <field name="email_state"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Settings, next to the trial booking settings -->
+    <record id="view_settings_signup" model="ir.ui.view">
+        <field name="name">res.config.settings.wahy.signup</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="wahy_inbox_agents.view_settings_agents_booking"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='wahy_ai_booking_confirm_en']/.." position="after">
+                <setting string="استمارة التسجيل" help="صفحة /join بالإنجليزي. بتعمل ملف الأسرة وطلبات تجربة مستنية موافقة موظف.">
+                    <field name="wahy_signup_closed"/>
+                    <button name="%(wahy_signup.action_signups)d" type="action" string="فتح التسجيلات" class="btn-link" icon="fa-id-card-o"/>
+                </setting>
+                <setting string="حجز الميعاد المؤقت" help="طلب التجربة المعلّق بيحجز الميعاد المدة دي. لو خلصت، الطلب بيفضل مفتوح والميعاد بيتفك.">
+                    <field name="wahy_signup_hold_hours"/>
+                </setting>
+                <setting string="رابط الشات وحماية الاستمارة" help="صلاحية الرابط اللي المساعد بيبعته، وأقصى عدد استمارات في الساعة لنفس الجهاز أو الرقم.">
+                    <field name="wahy_signup_link_days"/>
+                    <field name="wahy_signup_rate_limit"/>
+                    <field name="wahy_signup_whatsapp_number" placeholder="+20..."/>
+                </setting>
+                <setting string="نص موافقة ولي الأمر" help="بيظهر في الاستمارة لو فيه طفل أقل من 13 سنة، وبيتسجل بنسخته مع كل تسجيل. لازم الإدارة تعتمده قبل التشغيل الفعلي.">
+                    <field name="wahy_signup_consent_text" widget="text" class="w-100"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

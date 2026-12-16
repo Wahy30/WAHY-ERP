@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="page_join" name="Wahy Academy · Register">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Register for a free trial</t>
+            <div id="wrap" class="wj-wrap">
+                <section class="wj-hero">
+                    <div class="wj-inner">
+                        <h1>Start with a free trial class</h1>
+                        <p>Quran, tajweed and Islamic studies online, one to one, with teachers from Al-Azhar.
+                            Tell us about your family and pick a time. It takes about three minutes.</p>
+                    </div>
+                </section>
+                <section class="wj-inner">
+                    <div id="wahy-join" class="wj-card" t-att-data-config="wahy_config"
+                         t-att-data-csrf="request.csrf_token()">
+                        <noscript>Please turn on JavaScript to register, or message us on WhatsApp.</noscript>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <template id="page_closed" name="Wahy Academy · Registration closed">
+        <t t-call="website.layout">
+            <div id="wrap" class="wj-wrap">
+                <section class="wj-inner wj-closed">
+                    <h1>Registration is closed for now</h1>
+                    <p>Please message us on WhatsApp and we'll help you book a trial.</p>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

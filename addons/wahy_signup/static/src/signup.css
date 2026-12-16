@@ -1,0 +1,49 @@
+.wj-wrap{--wj-gold:#a87a22;--wj-gold-soft:#f3e4c2;--wj-cream:#fbf6ec;--wj-ink:#2a2116;--wj-soft:#6b5a43;--wj-line:#e3d3b0;background:var(--wj-cream);color:var(--wj-ink);padding-bottom:48px}
+.wj-wrap *{box-sizing:border-box;min-width:0}
+.wj-inner{max-width:760px;margin:0 auto;padding:0 16px}
+.wj-hero{background:#3b2f1e;color:#f6ead2;padding:40px 0 64px}
+.wj-hero h1{font-size:clamp(28px,5vw,42px);font-weight:800;line-height:1.1;margin:0 0 10px;color:#f6ead2}
+.wj-hero p{margin:0;max-width:60ch;color:#e5d4b2;font-size:16px}
+.wj-card{background:#fff;border:1px solid var(--wj-line);border-radius:16px;padding:22px;margin-top:-40px;box-shadow:0 10px 30px rgba(59,47,30,.08)}
+.wj-steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 18px;flex-wrap:wrap}
+.wj-steps li{flex:1 1 90px;font-size:13px;color:var(--wj-soft);border-top:4px solid var(--wj-line);padding-top:6px}
+.wj-steps li.done{border-color:var(--wj-gold-soft)}
+.wj-steps li.now{border-color:var(--wj-gold);color:var(--wj-ink);font-weight:700}
+.wj-card h2{font-size:24px;font-weight:800;margin:0 0 14px}
+.wj-card h3{font-size:17px;font-weight:700;margin:0 0 10px}
+.wj-card label{display:block;font-size:15px;font-weight:600;margin:0 0 14px}
+.wj-card input:not([type=checkbox]):not([type=radio]),.wj-card select{display:block;width:100%;margin-top:6px;font-size:16px;padding:11px 12px;border:1px solid var(--wj-line);border-radius:10px;background:#fff;color:var(--wj-ink);min-height:46px}
+.wj-card input:focus,.wj-card select:focus,.wj-card button:focus-visible{outline:3px solid var(--wj-gold-soft);border-color:var(--wj-gold)}
+.wj-row{display:flex;gap:8px}
+.wj-row select{flex:0 0 96px}
+.wj-row input{flex:1}
+.wj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 14px}
+.wj-wide{grid-column:1/-1}
+.wj-choice{border:0;padding:0;margin:0 0 14px}
+.wj-choice legend{font-size:15px;font-weight:700;margin-bottom:6px}
+.wj-choice label,.wj-check{display:flex;gap:10px;align-items:flex-start;font-weight:500;padding:10px 12px;border:1px solid var(--wj-line);border-radius:10px;margin-bottom:8px}
+.wj-check input,.wj-choice input{width:20px;height:20px;margin-top:2px;accent-color:var(--wj-gold);flex:none}
+.wj-consent{background:var(--wj-cream)}
+.wj-student{border:1px solid var(--wj-line);border-radius:12px;padding:14px;margin-bottom:14px}
+.wj-student-head{display:flex;justify-content:space-between;align-items:center}
+.wj-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin-bottom:12px}
+.wj-slot{min-height:48px;padding:10px;border:1px solid var(--wj-line);border-radius:10px;background:#fff;color:var(--wj-ink);font-size:15px;text-align:left;cursor:pointer}
+.wj-slot.on{background:var(--wj-gold);border-color:var(--wj-gold);color:#fff;font-weight:700}
+.wj-note{font-size:14px;color:var(--wj-soft);margin:4px 0 14px}
+.wj-warn{color:#8a4b12;background:#fdf1dc;padding:10px 12px;border-radius:10px}
+.wj-error{color:#9b2c1c;background:#fde8e4;padding:10px 12px;border-radius:10px;font-weight:600}
+.wj-summary{list-style:none;padding:0;margin:0 0 16px}
+.wj-summary li{padding:10px 0;border-bottom:1px solid var(--wj-line)}
+.wj-summary span{color:var(--wj-soft);font-size:14px}
+.wj-nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.wj-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--wj-gold);color:#fff;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
+.wj-btn[disabled]{opacity:.6;cursor:wait}
+.wj-ghost{background:transparent;color:var(--wj-ink);border:1px solid var(--wj-line)}
+.wj-add,.wj-link{background:none;border:0;color:var(--wj-gold);font-weight:700;padding:8px 0;cursor:pointer;font-size:15px}
+.wj-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.wj-done{text-align:center;padding:24px 8px}
+.wj-done h2{color:var(--wj-ink)}
+.wj-wa{background:#1f7a4d;margin-top:10px}
+.wj-closed{padding:60px 16px;text-align:center}
+@media (max-width:480px){.wj-card{padding:16px;border-radius:12px}.wj-hero{padding:28px 0 56px}.wj-btn{flex:1}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
