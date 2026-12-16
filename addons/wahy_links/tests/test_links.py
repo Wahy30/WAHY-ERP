@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from odoo import Command, fields
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import HttpCase, TransactionCase, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -152,3 +152,44 @@ class TestLinks(TransactionCase):
         package.with_user(manager).active = False
         self.assertNotIn(7, self.env["wahy.signup"]._wahy_per_week_options())
         self.assertTrue(self.env.ref("wahy_links.menu_packages"))
+
+
+@tagged("post_install", "-at_install")
+class TestChatterTopbar(TransactionCase):
+    def test_backend_bundle_carries_the_icon_only_rule(self):
+        bundle = self.env["ir.qweb"]._get_asset_bundle("web.assets_backend", debug_assets=False)
+        self.assertIn("/wahy_links/static/src/chatter_topbar.scss", [a.url for a in bundle.stylesheets])
+        self.assertIn("/wahy_links/static/src/chatter_topbar.js", [a.url for a in bundle.javascripts])
+        css = bundle.css()
+        text = bytes(css.raw).decode()
+        self.assertIn("o_ChatterTopbar_button", text)
+        self.assertNotIn("SassError", text)
+
+
+@tagged("post_install", "-at_install")
+class TestChatterTopbarBrowser(HttpCase):
+    """Opens a teacher in a real browser at a wide screen: the chat top bar must not scroll and View Activities, when
+    installed, must have its tooltip. Skipped where no browser is installed."""
+    browser_size = "1920x1080"
+
+    def test_teacher_form_chat_bar_fits(self):
+        teacher = self.env["wahy.teacher"].search([], limit=1)
+        if not teacher:
+            teacher = self.env["wahy.teacher"].create({"name": "Bar check"})
+        code = """
+            let tries = 100;
+            const look = () => {
+                const bar = document.querySelector('.o-mail-Chatter-topbar');
+                if (!bar) { if (--tries < 0) { console.error('no chat bar'); } else { setTimeout(look, 100); } return; }
+                setTimeout(() => {
+                    const view = bar.querySelector('.o_ChatterTopbar_button');
+                    if (view && !view.title) { console.error('View Activities has no tooltip'); return; }
+                    if (bar.scrollWidth > bar.clientWidth + 1) {
+                        console.error('chat bar scrolls: ' + bar.scrollWidth + ' > ' + bar.clientWidth); return;
+                    }
+                    console.log('test successful');
+                }, 500);
+            };
+            look();
+        """
+        self.browser_js("/web#model=wahy.teacher&view_type=form&id=%d" % teacher.id, code, login="admin")

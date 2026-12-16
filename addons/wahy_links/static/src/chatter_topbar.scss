@@ -1,0 +1,13 @@
+// The chat panel's top bar fits at 100% zoom: WhatsApp and View Activities show their icon only. Their names show
+// when the pointer rests on them (WhatsApp keeps its own tooltip; View Activities gets one from chatter_topbar.js).
+.o-mail-Chatter-topbar {
+    .o-mail-Chatter-whatsapp,
+    .o_ChatterTopbar_button {
+        font-size: 0;
+
+        > i {
+            font-size: $font-size-base;
+            margin: 0 !important;
+        }
+    }
+}
