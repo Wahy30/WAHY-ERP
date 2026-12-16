@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Subject: everything taught under it -->
+    <record id="view_subject_form_links" model="ir.ui.view">
+        <field name="name">wahy.subject.form.links</field>
+        <field name="model">wahy.subject</field>
+        <field name="inherit_id" ref="wahy_operations.view_subject_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_wahy_subscriptions" type="object" class="oe_stat_button" icon="group"
+                            groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination">
+                        <field name="wahy_subscription_count" widget="statinfo" string="Subscriptions"/>
+                    </button>
+                    <button name="action_wahy_lessons" type="object" class="oe_stat_button" icon="calendar_today"
+                            groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination">
+                        <field name="wahy_lesson_count" widget="statinfo" string="Lessons"/>
+                    </button>
+                    <button name="action_wahy_trials" type="object" class="oe_stat_button" icon="event_available"
+                            groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination">
+                        <field name="wahy_trial_count" widget="statinfo" string="Trials"/>
+                    </button>
+                    <button name="action_wahy_requests" type="object" class="oe_stat_button" icon="checklist"
+                            groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales">
+                        <field name="wahy_request_count" widget="statinfo" string="Trial Requests"/>
+                    </button>
+                    <button name="action_wahy_signups" type="object" class="oe_stat_button" icon="assignment"
+                            groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales">
+                        <field name="wahy_signup_count" widget="statinfo" string="Registrations"/>
+                    </button>
+                    <button name="action_wahy_teachers" type="object" class="oe_stat_button" icon="school"
+                            groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination">
+                        <field name="wahy_teacher_count" widget="statinfo" string="Teachers"/>
+                    </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Package: its subscriptions -->
+    <record id="view_package_form_links" model="ir.ui.view">
+        <field name="name">wahy.billing.package.form.links</field>
+        <field name="model">wahy.billing.package</field>
+        <field name="inherit_id" ref="wahy_billing.package_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_wahy_subscriptions" type="object" class="oe_stat_button" icon="group">
+                        <field name="wahy_subscription_count" widget="statinfo" string="Subscriptions"/>
+                    </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Lesson: carries its subject; a trial links back to its request -->
+    <record id="view_session_form_links" model="ir.ui.view">
+        <field name="name">wahy.session.form.links</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_wahy_requests" type="object" class="oe_stat_button" icon="checklist"
+                        string="Trial Request" invisible="kind != 'trial' or not wahy_request_ids"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
+            </div>
+            <xpath expr="//field[@name='subscription_id']" position="after">
+                <field name="subject_id" readonly="1"
+                       groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
+                <field name="wahy_request_ids" invisible="1"
+                       groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_session_list_links" model="ir.ui.view">
+        <field name="name">wahy.session.list.links</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_list"/>
+        <field name="arch" type="xml">
+            <field name="teacher_id" position="after">
+                <field name="subject_id" optional="show"
+                       groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_session_search_links" model="ir.ui.view">
+        <field name="name">wahy.session.search.links</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_search"/>
+        <field name="arch" type="xml">
+            <field name="subscription_id" position="after">
+                <field name="subject_id"
+                       groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
+            </field>
+            <filter name="group_teacher" position="after">
+                <filter name="group_subject" string="Subject" context="{'group_by': 'subject_id'}"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- Family and student: trials, registrations, trial requests -->
+    <record id="view_family_form_links" model="ir.ui.view">
+        <field name="name">wahy.family.form.links</field>
+        <field name="model">wahy.family</field>
+        <field name="inherit_id" ref="wahy_operations.view_family_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_wahy_trials" type="object" class="oe_stat_button" icon="event_available">
+                    <field name="wahy_trial_count" widget="statinfo" string="Trials"/>
+                </button>
+                <button name="action_wahy_requests" type="object" class="oe_stat_button" icon="checklist"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales">
+                    <field name="wahy_request_count" widget="statinfo" string="Trial Requests"/>
+                </button>
+                <button name="action_wahy_signups" type="object" class="oe_stat_button" icon="assignment"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales">
+                    <field name="wahy_signup_count" widget="statinfo" string="Registrations"/>
+                </button>
+            </div>
+        </field>
+    </record>
+    <record id="view_child_form_links" model="ir.ui.view">
+        <field name="name">wahy.child.form.links</field>
+        <field name="model">wahy.child</field>
+        <field name="inherit_id" ref="wahy_operations.view_child_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_wahy_trials" type="object" class="oe_stat_button" icon="event_available">
+                    <field name="wahy_trial_count" widget="statinfo" string="Trials"/>
+                </button>
+                <button name="action_wahy_requests" type="object" class="oe_stat_button" icon="checklist"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales">
+                    <field name="wahy_request_count" widget="statinfo" string="Trial Requests"/>
+                </button>
+                <button name="action_wahy_signups" type="object" class="oe_stat_button" icon="assignment"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales">
+                    <field name="wahy_signup_count" widget="statinfo" string="Registrations"/>
+                </button>
+            </div>
+        </field>
+    </record>
+
+    <!-- Teacher: trials and trial requests -->
+    <record id="view_teacher_form_links" model="ir.ui.view">
+        <field name="name">wahy.teacher.form.links</field>
+        <field name="model">wahy.teacher</field>
+        <field name="inherit_id" ref="wahy_operations.view_teacher_operations"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_wahy_trials" type="object" class="oe_stat_button" icon="event_available">
+                    <field name="wahy_trial_count" widget="statinfo" string="Trials"/>
+                </button>
+                <button name="action_wahy_requests" type="object" class="oe_stat_button" icon="checklist"
+                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales">
+                    <field name="wahy_request_count" widget="statinfo" string="Trial Requests"/>
+                </button>
+            </div>
+        </field>
+    </record>
+
+    <!-- Registration: its family, requests and trials -->
+    <record id="view_signup_form_links" model="ir.ui.view">
+        <field name="name">wahy.signup.form.links</field>
+        <field name="model">wahy.signup</field>
+        <field name="inherit_id" ref="wahy_signup.view_signup_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[hasclass('oe_title')]" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_wahy_family" type="object" class="oe_stat_button" icon="group"
+                            string="Family" invisible="not family_id"/>
+                    <button name="action_wahy_requests" type="object" class="oe_stat_button" icon="checklist">
+                        <field name="wahy_request_count" widget="statinfo" string="Trial Requests"/>
+                    </button>
+                    <button name="action_wahy_trials" type="object" class="oe_stat_button" icon="event_available">
+                        <field name="wahy_trial_count" widget="statinfo" string="Trials"/>
+                    </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Trial request: the trial it made, the family and the student -->
+    <record id="view_booking_request_form_links" model="ir.ui.view">
+        <field name="name">wahy.agent.booking.request.form.links</field>
+        <field name="model">wahy.agent.booking.request</field>
+        <field name="inherit_id" ref="wahy_inbox_agents.view_booking_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_wahy_session" type="object" class="oe_stat_button" icon="event_available"
+                            string="Trial" invisible="not session_id"/>
+                    <button name="action_wahy_family" type="object" class="oe_stat_button" icon="group"
+                            string="Family" invisible="not family_id"/>
+                    <button name="action_wahy_child" type="object" class="oe_stat_button" icon="person"
+                            string="Student" invisible="not child_id"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
