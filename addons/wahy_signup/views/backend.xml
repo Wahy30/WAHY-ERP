@@ -242,28 +242,67 @@
                     <button name="%(wahy_signup.action_signups)d" type="action" string="فتح التسجيلات" class="btn-link" icon="fa-id-card-o"/>
                 </setting>
                 <setting string="حجز الميعاد المؤقت" help="طلب التجربة المعلّق بيحجز الميعاد المدة دي. لو خلصت، الطلب بيفضل مفتوح والميعاد بيتفك.">
-                    <field name="wahy_signup_hold_hours"/>
+                    <div class="row mt-2">
+                        <label for="wahy_signup_hold_hours" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_signup_hold_hours" class="col-lg-4"/>
+                    </div>
                 </setting>
                 <setting string="رابط الشات وحماية الاستمارة" help="صلاحية الرابط اللي المساعد بيبعته، وأقصى عدد استمارات في الساعة لنفس الجهاز أو الرقم.">
-                    <field name="wahy_signup_link_days"/>
-                    <field name="wahy_signup_rate_limit"/>
-                    <field name="wahy_signup_whatsapp_number" placeholder="+20..."/>
+                    <div class="row mt-2">
+                        <label for="wahy_signup_link_days" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_signup_link_days" class="col-lg-4"/>
+                    </div>
+                    <div class="row mt-2">
+                        <label for="wahy_signup_rate_limit" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_signup_rate_limit" class="col-lg-4"/>
+                    </div>
+                    <div class="row mt-2">
+                        <label for="wahy_signup_whatsapp_number" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_signup_whatsapp_number" class="col-lg-4" placeholder="+20..."/>
+                    </div>
                 </setting>
                 <setting string="نص موافقة ولي الأمر" help="بيظهر في الاستمارة لو فيه طالب أصغر من السن اللي تحت، وبيتسجل بنسخته مع كل تسجيل. لازم الإدارة تعتمده قبل التشغيل الفعلي.">
                     <field name="wahy_signup_consent_text" widget="text" class="w-100"/>
-                    <field name="wahy_signup_consent_age"/>
+                    <div class="row mt-2">
+                        <label for="wahy_signup_consent_age" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_signup_consent_age" class="col-lg-4"/>
+                    </div>
                 </setting>
                 <setting string="الاستمارة: الدولة وعدد الطلاب" help="الدولة اللي بتظهر أول ما الاستمارة تتفتح، وأقصى عدد طلاب في التسجيل الواحد.">
-                    <field name="wahy_signup_default_country_id" options="{'no_create': True}"/>
-                    <field name="wahy_signup_max_students"/>
+                    <div class="row mt-2">
+                        <label for="wahy_signup_default_country_id" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_signup_default_country_id" class="col-lg-4" options="{'no_create': True}"/>
+                    </div>
+                    <div class="row mt-2">
+                        <label for="wahy_signup_max_students" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_signup_max_students" class="col-lg-4"/>
+                    </div>
                 </setting>
                 <setting string="مواعيد التجربة" help="مدة التجربة وأقل وقت قبلها بيمشوا على الاستمارة والشات مع بعض. الباقي للاستمارة: بتدور كام يوم قدام، وبتعرض كام ميعاد.">
-                    <field name="wahy_trial_minutes"/>
-                    <field name="wahy_trial_notice_hours"/>
-                    <field name="wahy_trial_days"/>
-                    <field name="wahy_trial_recommended"/>
-                    <field name="wahy_trial_other"/>
-                    <field name="wahy_trial_per_day"/>
+                    <div class="row mt-2">
+                        <label for="wahy_trial_minutes" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_trial_minutes" class="col-lg-4"/>
+                    </div>
+                    <div class="row mt-2">
+                        <label for="wahy_trial_notice_hours" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_trial_notice_hours" class="col-lg-4"/>
+                    </div>
+                    <div class="row mt-2">
+                        <label for="wahy_trial_days" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_trial_days" class="col-lg-4"/>
+                    </div>
+                    <div class="row mt-2">
+                        <label for="wahy_trial_recommended" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_trial_recommended" class="col-lg-4"/>
+                    </div>
+                    <div class="row mt-2">
+                        <label for="wahy_trial_other" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_trial_other" class="col-lg-4"/>
+                    </div>
+                    <div class="row mt-2">
+                        <label for="wahy_trial_per_day" class="col-lg-7 o_light_label"/>
+                        <field name="wahy_trial_per_day" class="col-lg-4"/>
+                    </div>
                 </setting>
                 <setting string="الاستمارة: الاختيارات" help="الاختيارات دي بتظهر في الاستمارة من السيستم مباشرة. المواد من قايمة المواد (خانة 'في استمارة التسجيل')، وعدد الحصص من الباقات الشغالة، وتوقيت الولايات من Contacts.">
                     <button name="%(wahy_signup.action_reading_levels)d" type="action" string="المستويات" class="btn-link" icon="fa-book"/>

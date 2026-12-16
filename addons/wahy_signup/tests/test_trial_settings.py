@@ -75,3 +75,10 @@ class TestTrialSettings(SignupCase):
         settings.execute()
         self.assertEqual(trial_setting(self.env, PARAM_TRIAL_MINUTES), 45)
         self.assertEqual(trial_setting(self.env, PARAM_TRIAL_DAYS), 14)
+
+    def test_settings_numbers_have_their_names(self):
+        arch = self.env["res.config.settings"].get_views([(False, "form")])["views"]["form"]["arch"]
+        for name in ("wahy_trial_minutes", "wahy_trial_notice_hours", "wahy_trial_days", "wahy_trial_recommended",
+                     "wahy_trial_other", "wahy_trial_per_day", "wahy_signup_link_days", "wahy_signup_rate_limit",
+                     "wahy_signup_hold_hours", "wahy_signup_max_students", "wahy_signup_consent_age"):
+            self.assertIn('for="%s"' % name, arch, name)
