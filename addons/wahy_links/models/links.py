@@ -93,6 +93,31 @@ class WahyBillingPackage(models.Model):
     _inherit = ["wahy.billing.package", "wahy.link.mixin"]
 
     wahy_subscription_count = fields.Integer(compute="_compute_wahy_links")
+    # Invoices use the package's service product and its price. A new package gets its own service product,
+    # and the price typed here is kept on that product, so the price has one home.
+    product_id = fields.Many2one(required=False)
+    wahy_list_price = fields.Float(string="Monthly price", compute="_compute_wahy_list_price",
+                                   inverse="_inverse_wahy_list_price")
+
+    @api.depends("product_id.list_price")
+    def _compute_wahy_list_price(self):
+        for package in self:
+            package.wahy_list_price = package.product_id.list_price
+
+    def _inverse_wahy_list_price(self):
+        self.check_access("write")
+        for package in self:
+            if package.product_id:
+                package.product_id.sudo().list_price = package.wahy_list_price
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get("product_id"):
+                vals["product_id"] = self.env["product.product"].sudo().create({
+                    "name": vals.get("name") or _("Package"), "type": "service", "sale_ok": True,
+                    "list_price": vals.get("wahy_list_price") or 0.0}).id
+        return super().create(vals_list)
 
     def _compute_wahy_links(self):
         subs = self._wahy_count("wahy.subscription", "billing_package_id")

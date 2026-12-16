@@ -134,3 +134,21 @@ class TestLinks(TransactionCase):
                 views = as_user.get_views([(False, "form")])
                 readable = views["models"][record._name]["fields"]
                 as_user.web_read({name: {} for name in readable if not as_user._fields[name].relational})
+
+    def test_packages_screen_and_form_follow_new_package(self):
+        manager = self.env["res.users"].create({
+            "name": "Links manager", "login": "links_manager_pkg",
+            "group_ids": [Command.set([self.env.ref("base.group_user").id,
+                                       self.env.ref("wahy_core.group_wahy_management").id])]})
+        package = self.env["wahy.billing.package"].with_user(manager).create({
+            "name": "Seven a week", "wahy_list_price": 90.0, "duration_minutes": 30,
+            "lessons_per_week": 7, "lessons_per_month": 28})
+        product = package.product_id
+        self.assertEqual(product.type, "service")
+        self.assertEqual(package.price, 90.0)
+        package.with_user(manager).wahy_list_price = 95.0
+        self.assertEqual(product.list_price, 95.0)
+        self.assertIn(7, self.env["wahy.signup"]._wahy_per_week_options())
+        package.with_user(manager).active = False
+        self.assertNotIn(7, self.env["wahy.signup"]._wahy_per_week_options())
+        self.assertTrue(self.env.ref("wahy_links.menu_packages"))

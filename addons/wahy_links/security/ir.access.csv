@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_package_admin,Packages admin,wahy.billing.package,base.group_system,cru,
+access_package_owner,Packages owner,wahy.billing.package,wahy_core.group_wahy_owner,cru,
+access_package_management,Packages management,wahy.billing.package,wahy_core.group_wahy_management,cru,

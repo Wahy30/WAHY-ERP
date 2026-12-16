@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Packages: what the academy sells. The sign-up form reads "classes a week" from the active ones,
+         and invoices use each package's service product and its price. -->
+    <record id="view_package_list" model="ir.ui.view">
+        <field name="name">wahy.billing.package.list.links</field>
+        <field name="model">wahy.billing.package</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="duration_minutes" string="Minutes"/>
+                <field name="lessons_per_week" string="Classes a week"/>
+                <field name="lessons_per_month" string="Classes a month"/>
+                <field name="wahy_list_price"/>
+                <field name="currency_id" optional="hide"/>
+                <field name="wahy_subscription_count" string="Subscriptions"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_package_form_price" model="ir.ui.view">
+        <field name="name">wahy.billing.package.form.price</field>
+        <field name="model">wahy.billing.package</field>
+        <field name="inherit_id" ref="wahy_billing.package_form"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="attributes">
+                <attribute name="string">Invoice service</attribute>
+                <attribute name="domain">[('type', '=', 'service')]</attribute>
+                <attribute name="required">id</attribute>
+                <attribute name="placeholder">Made automatically for a new package</attribute>
+                <attribute name="options">{'no_create': True}</attribute>
+            </field>
+            <field name="lessons_per_week" position="attributes">
+                <attribute name="string">Classes a week</attribute>
+            </field>
+            <field name="lessons_per_month" position="attributes">
+                <attribute name="string">Classes a month</attribute>
+            </field>
+            <field name="price" position="replace">
+                <field name="wahy_list_price"/>
+            </field>
+        </field>
+    </record>
+    <record id="action_packages" model="ir.actions.act_window">
+        <field name="name">Packages</field>
+        <field name="res_model">wahy.billing.package</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_package_list"/>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <menuitem id="menu_packages" name="Packages" parent="wahy_operations.menu_settings" action="action_packages"
+              sequence="25" groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management"/>
+</odoo>
