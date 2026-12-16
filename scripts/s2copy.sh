@@ -38,13 +38,19 @@ docker compose exec -T db sh -c "pg_dump -U odoo wahy_staging | psql -q -U odoo 
 Q $COPY "update ir_mail_server set active=false; update ir_cron set active=false" >/dev/null
 $FS "rm -rf /var/lib/odoo/filestore/$COPY && cp -a /var/lib/odoo/filestore/wahy_staging /var/lib/odoo/filestore/$COPY"
 echo "== 2. install wahy_geo, update wahy_signup, run the tests and the browser journey (sending off)"
-$RUN "set -e
-  apt-get update -qq >/dev/null 2>&1
-  curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq /tmp/chrome.deb python3-websocket >/dev/null 2>&1
-  echo \"browser: \$(google-chrome --version)\"
+$RUN "
+  # Chrome for the browser tests, tried up to 3 times. If it can't be fetched, the other tests still run.
+  for n in 1 2 3; do
+    apt-get update -qq > /tmp/apt.log 2>&1
+    curl -fsSL --retry 3 -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \\
+      && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq /tmp/chrome.deb python3-websocket >> /tmp/apt.log 2>&1 \\
+      && break
+    echo \"browser download try \$n failed\"; tail -3 /tmp/apt.log; sleep 15
+  done
+  echo \"browser: \$(google-chrome --version 2>/dev/null || echo NOT INSTALLED, browser tests will be skipped)\"
   runuser -u odoo -- /entrypoint.sh odoo $OPTS -i wahy_geo -u wahy_signup --test-enable --test-tags $TAGS --stop-after-init" > $W/tests.log 2>&1
-grep -E "^browser:|CRITICAL|FAIL:|ERROR: Test|odoo.tests.stats|tests when loading|skipped" $W/tests.log | cut -c1-200 | tail -30
+grep -E "^browser|browser download" $W/tests.log | head -8
+grep -E "CRITICAL|FAIL:|ERROR: Test|odoo.tests.stats|tests when loading|skipped" $W/tests.log | cut -c1-200 | tail -30
 grep -E "^(\w+Error|AssertionError|odoo\.exceptions)" $W/tests.log | sort | uniq -c | sort -rn | cut -c1-200 | head -10
 echo "== 3. what the copy has after the update"
 Q $COPY "select name, latest_version, state from ir_module_module where name in ('wahy_signup','wahy_geo') order by name"
