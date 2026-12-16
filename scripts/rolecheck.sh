@@ -3,7 +3,7 @@
 # on staging and reports any field a role can't read. Uses a temporary user and rolls
 # everything back, so nothing is saved.
 cd /opt/wahy-erp/deploy/staging || exit 1
-docker compose exec -T odoo odoo shell -d wahy_staging --no-http --log-level=warn > /tmp/rolecheck.log 2>&1 <<'PY'
+docker compose exec -T odoo /entrypoint.sh odoo shell -d wahy_staging --no-http --log-level=warn > /tmp/rolecheck.log 2>&1 <<'PY'
 from odoo import Command
 roles = {
     "coordination": "wahy_core.group_wahy_coordination",
