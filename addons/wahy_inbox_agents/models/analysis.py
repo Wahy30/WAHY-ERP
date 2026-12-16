@@ -104,6 +104,33 @@ def contains(text, words):
     return bool(body) and any(w and w in body for w in words)
 
 
+# Words that make a number an age, right after a child's name ("Omar is 8", "Omar (8)", "عمر عمره 8").
+AGE_BEFORE = r"(?:\s*(?:,|\(|-|:)\s*|\s+)(?:(?:who\s+)?is\s+|aged?\s+|turned\s+|just\s+turned\s+|عمره\s*|عمرها\s*|سنه\s*|سنها\s*)?"
+AGE_UNIT = r"(?:\s*(?:years?(?:\s*old)?|yrs?(?:\s*old)?|y/?o|سنين|سنوات|سنة|سنه|سنتين))"
+# What turns the same number into something else: a time, a count of lessons, a date.
+NOT_AGE = r"(?!\s*(?:[:.]\d|am\b|pm\b|a\.m|p\.m|o'?clock|classes|class|lessons?|sessions?|times?|days?|hours?|minutes?|mins?|weeks?|months?|\$|usd|dollars?|حصص|حصة|حصه|مرات|ساعة|ساعات|دقيقة|يوم|ايام|أيام|الصبح|بالليل|مساء|صباحا|ص\b|م\b))"
+
+
+def _age_stated(text, name, age):
+    """True only when the message plainly says this child is that age; in any doubt the age is left out."""
+    text = text.translate(ARABIC_DIGITS)
+    n = re.escape(name)
+    a = rf"(?<!\d){age}(?!\d)"
+    marked = (
+        # Omar is 8 / Omar, 8 years old / Omar (8) / Omar aged 8 / عمر عمره 8 سنين
+        rf"(?<!\w){n}(?!\w){AGE_BEFORE}{a}{AGE_UNIT}?\)?{NOT_AGE}",
+        # 8 year old Omar / 8-year-old son Omar / 8 years old named Omar
+        rf"{a}{AGE_UNIT}(?:\s*-?\s*old)?\s+(?:(?:son|daughter|boy|girl|child|kid)\s+)?(?:(?:named|called)\s+)?{n}(?!\w)",
+    )
+    for pattern in marked:
+        for found in re.finditer(pattern, text, re.IGNORECASE):
+            piece = found.group(0)
+            # A bare "Omar 8" with no age word, unit or bracket is not enough.
+            if re.search(r"\(|is\b|aged?\b|turned\b|عمر|سن|years?|yrs?|y/?o|سنين|سنوات|سنة", piece, re.IGNORECASE):
+                return True
+    return False
+
+
 class Analysis(models.Model):
     _name = "wahy.agent.analysis"
     _description = "Wahy unified message analysis"
@@ -297,8 +324,8 @@ class Analysis(models.Model):
                 age = int(item.get("age"))
             except (TypeError, ValueError):
                 age = 0
-            # An age counts only when its number is written in the message, in Western or Arabic digits.
-            if 3 <= age <= 99 and re.search(rf"(?<!\d){age}(?!\d)", text.translate(ARABIC_DIGITS)):
+            # An age counts only when the message ties that number to this child's name as an age.
+            if 3 <= age <= 25 and _age_stated(text, student, age):
                 row["age"] = age
             students.append(row)
         if students:

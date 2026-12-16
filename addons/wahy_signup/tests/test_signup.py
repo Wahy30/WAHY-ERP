@@ -665,6 +665,24 @@ class TestSignup(SignupCase):
         self.assertNotIn("age", kept["students"][1], "an age not in the message is dropped")
         self.assertEqual(Analysis._wahy_declared({"parent_name": "Guess Name"}, msg), {})
 
+    def test_a_number_is_not_an_age_unless_tied_to_the_child(self):
+        Analysis = self.env["wahy.agent.analysis"]
+        doubtful = [
+            "Omar needs 3 classes a week, trial at 7 please",
+            "Omar's sister is 8",
+            "Omar is free at 7pm",
+            "Omar and Ali are 8 and 10",
+            "Omar is 7:30 ok",
+        ]
+        for i, text in enumerate(doubtful):
+            msg = self.say(self.peer("19%d" % (5 + i)), text)
+            age = 8 if "8" in text else 7
+            kept = Analysis._wahy_declared({"students": [{"name": "Omar", "age": age}]}, msg)
+            self.assertEqual(kept["students"][0], {"name": "Omar"}, "age must stay empty for: %s" % text)
+        sure = self.say(self.peer("199"), "Assalamu alaikum, a 6 year old boy named Omar")
+        kept = Analysis._wahy_declared({"students": [{"name": "Omar", "age": 6}]}, sure)
+        self.assertEqual(kept["students"][0], {"name": "Omar", "age": 6})
+
     def test_link_prefills_what_the_family_wrote_and_nothing_saved(self):
         msg = self.say(self.peer("192"), "Hi, I'm Sara. My daughter Huda is 7. sara@example.com")
         family = msg.family_id
