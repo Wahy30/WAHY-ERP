@@ -63,13 +63,35 @@ class SignupLink(models.Model):
         return list(dict.fromkeys(" ".join(n.split())[:80] for n in requests.mapped("student_name") if n))
 
     def _wahy_prefill(self):
-        """What the form may fill in from this chat: only details the family gave in the chat itself."""
+        """What the form may fill in from this chat: only details the family wrote in the chat itself (the unified
+        analysis keeps each one only when it is in the message text, and the trial requests keep the names the
+        family gave). Nothing saved on the family's file is sent to the page."""
         self.ensure_one()
         link = self.sudo()
+        conv = link.conversation_id
         family = link.family_id
         known = {" ".join((c.name or "").split()).lower() for c in family.child_ids}
-        names = [n for n in self._wahy_chat_names(link.conversation_id) if n.lower() not in known]
-        return {"students": [{"name": n} for n in names[:5]]}
+        result, students = {}, {}
+        thread = conv.search(conv._thread_domain()) if conv and hasattr(conv, "_thread_domain") else conv
+        if thread and "wahy_analysis_ids" in thread._fields:
+            analyses = self.env["wahy.agent.analysis"].sudo().search(
+                [("message_id", "in", thread.ids), ("declared", "!=", False)], order="id")
+            for analysis in analyses:
+                said = analysis.declared or {}
+                for key in ("parent_name", "email"):
+                    if said.get(key):
+                        result[key] = said[key]
+                for item in said.get("students") or []:
+                    name = " ".join(str(item.get("name") or "").split())[:80]
+                    if name and name.lower() not in known:
+                        row = students.setdefault(name.lower(), {"name": name})
+                        if item.get("age"):
+                            row["age"] = item["age"]
+        for name in self._wahy_chat_names(conv):
+            if name.lower() not in known:
+                students.setdefault(name.lower(), {"name": name})
+        result["students"] = list(students.values())[:5]
+        return result
 
     @api.model
     def _wahy_from_token(self, token):

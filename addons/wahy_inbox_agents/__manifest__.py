@@ -3,7 +3,7 @@
     "summary": "Reception, sales and after-sales agents that route and hand a chat to each other by the family's "
                "state, draft replies from the records through the Wahy AI Hub, and suggest free trial times",
     "author": "Wahy Academy",
-    "version": "20.0.1.10.0",
+    "version": "20.0.1.11.0",
     "category": "Education",
     "depends": ["wahy_inbox_plus", "wahy_ai_hub", "mail"],
     "data": ["security/agents.xml", "security/ir.access.csv", "data/roles.xml", "views/roles.xml", "views/knowledge.xml", "views/context_log.xml",

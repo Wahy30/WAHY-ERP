@@ -91,6 +91,13 @@ class SignupCase(TransactionCase):
         row.family_id.phone = "+" + peer
         return row
 
+    def say(self, peer, text):
+        """A WhatsApp message from this number; returns that message."""
+        account = ENV["WAHY_META_WHATSAPP_ID"]
+        conv = self.env["wahy.conversation"]
+        conv._meta_receive("whatsapp", account, peer, str(uuid.uuid4()), fields.Datetime.now(), text, None, None)
+        return conv.search([("inbox_route", "=", account + "/" + peer)], order="id desc", limit=1)
+
     def read_link(self, row, role):
         return self.env["wahy.agent.context"]._wahy_read(row, "signup_link", role, self.env["wahy.child"], "none")
 
@@ -636,6 +643,68 @@ class TestSignup(SignupCase):
                                                        prefs=[{"day": "0", "from": "19:00", "to": "17:00"}])],
                                                  phone=self.ph("181")))
 
+    # A time or an explicit call request, for every student ----------------------------------------------
+    def test_no_time_and_no_call_request_is_refused(self):
+        student = dict(self.student("Yusuf", 9, callback=True), callback=False)
+        with self.assertRaises(SignupError):
+            self.Signup.wahy_submit(self.payload([student], phone=self.ph("190")))
+        self.assertFalse(self.families(self.ph("190")))
+
+    # Prefill from what the family wrote in the chat -----------------------------------------------------
+    def test_analysis_keeps_only_what_the_message_says(self):
+        msg = self.say(self.peer("191"), "Assalamu alaikum, I'm Sara Ahmed. My son Omar is ٨ and my email is "
+                                         "Sara@Example.com")
+        Analysis = self.env["wahy.agent.analysis"]
+        kept = Analysis._wahy_declared({
+            "parent_name": "Sara Ahmed", "email": "sara@example.com",
+            "students": [{"name": "Omar", "age": 8}, {"name": "Ali", "age": 10}, {"name": "Omar", "age": 12}]}, msg)
+        self.assertEqual(kept["parent_name"], "Sara Ahmed")
+        self.assertEqual(kept["email"], "sara@example.com")
+        self.assertEqual(kept["students"][0], {"name": "Omar", "age": 8}, "Arabic digits count")
+        self.assertNotIn("Ali", [x["name"] for x in kept["students"]], "a name not in the message is dropped")
+        self.assertNotIn("age", kept["students"][1], "an age not in the message is dropped")
+        self.assertEqual(Analysis._wahy_declared({"parent_name": "Guess Name"}, msg), {})
+
+    def test_link_prefills_what_the_family_wrote_and_nothing_saved(self):
+        msg = self.say(self.peer("192"), "Hi, I'm Sara. My daughter Huda is 7. sara@example.com")
+        family = msg.family_id
+        family.email = "saved@example.com"
+        self.env["wahy.child"].create({"name": "Saved Child", "family_id": family.id})
+        analysis = msg.wahy_analysis_ids[:1]
+        values = {"message_id": msg.id, "family_id": family.id, "declared": {
+            "parent_name": "Sara", "email": "sara@example.com", "students": [{"name": "Huda", "age": 7}]}}
+        Analysis = self.env["wahy.agent.analysis"].sudo().with_context(wahy_analysis_write=True)
+        if analysis:
+            analysis.with_context(wahy_analysis_write=True).sudo().write({"declared": values["declared"]})
+        else:
+            Analysis.create(values)
+        link = self.env["wahy.signup.link"]._wahy_for_conversation(msg)
+        prefill = link._wahy_prefill()
+        self.assertEqual(prefill, {"parent_name": "Sara", "email": "sara@example.com",
+                                   "students": [{"name": "Huda", "age": 7}]})
+        self.assertNotIn("saved@example.com", str(prefill))
+        self.assertNotIn("Saved Child", str(prefill))
+
+    # The time zone chosen in the form is the one the confirmations use -----------------------------------
+    def test_confirmations_use_the_zone_chosen_in_the_form(self):
+        row = self.chat_family(self.peer("193"))
+        family = row.family_id
+        family.timezone = "Africa/Cairo"
+        link = self.env["wahy.signup.link"]._wahy_for_conversation(row)
+        free = self.slots(self.quran, tz="America/Chicago")
+        signup = self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0])], phone="",
+                                                      email="yusuf.parent@example.com"), link=link)
+        request = signup.student_ids.request_id
+        self.assertEqual(request.timezone, "America/Chicago")
+        self.assertEqual(family.timezone, "Africa/Cairo", "the family file keeps its own zone")
+        request.with_user(self.sales).action_approve()
+        chicago = english_label(request.starts_at, "America/Chicago")
+        self.assertNotEqual(chicago, english_label(request.starts_at, "Africa/Cairo"))
+        self.assertIn(chicago, request.email_mail_id.body_html)
+        whatsapp = self.env["wahy.conversation"].sudo().search([("inbox_plan", "=", f"booking:{request.id}")])
+        self.assertTrue(whatsapp, "the chat was open, so WhatsApp gets the confirmation too")
+        self.assertIn(chicago, whatsapp.body)
+
     # A close name goes to a person -------------------------------------------------------------------------
     def test_similar_child_name_goes_to_review(self):
         row = self.chat_family(self.peer("150"))
@@ -650,6 +719,32 @@ class TestSignup(SignupCase):
 
 @tagged("post_install", "-at_install")
 class TestSignupPage(HttpCase):
+    def test_page_matches_each_students_own_times(self):
+        """Through the real /join/slots route, the way the page calls it for each student."""
+        import json
+        self.env["ir.config_parameter"].sudo().set_bool("wahy_signup.closed", False)
+        self.env["wahy.teacher"].search([]).write({"active": False})
+        subject = self.env["wahy.subject"].create({"name": "Quran (page test)"})
+        teacher = self.env["wahy.teacher"].create({"name": "Page teacher", "timezone": "Africa/Cairo",
+                                                   "subject_ids": [(6, 0, subject.ids)]})
+        for day in range(7):
+            self.env["wahy.availability"].create({"teacher_id": teacher.id, "weekday": str(day),
+                                                  "start_hour": 6.0, "end_hour": 23.0})
+        page = self.url_open("/join")
+        csrf = re.search(r'data-csrf="([^"]+)"', page.text).group(1)
+
+        def ask(prefs):
+            res = self.url_open("/join/slots", data={"csrf_token": csrf, "subject_id": subject.id, "pref": "any",
+                                                     "tz": "America/Chicago", "prefs": json.dumps(prefs)})
+            return res.json()
+        days = [{"day": str(d), "from": "09:00", "to": "10:00"} for d in range(7)]
+        evenings = [{"day": str(d), "from": "13:00", "to": "14:00"} for d in range(7)]
+        morning, afternoon = ask(days), ask(evenings)
+        self.assertTrue(morning["recommended"] and afternoon["recommended"])
+        self.assertTrue(all(" 9:" in s["label"] for s in morning["recommended"]), morning["recommended"])
+        self.assertTrue(all(" 1:" in s["label"] for s in afternoon["recommended"]), afternoon["recommended"])
+        self.assertFalse({s["startsAt"] for s in morning["recommended"]} & {s["startsAt"] for s in afternoon["recommended"]})
+
     # S17 / S18 (server side): the page, the expired link page, the bot field and the closed page.
     def test_page_bot_field_expired_and_closed(self):
         self.env["ir.config_parameter"].sudo().set_bool("wahy_signup.closed", False)

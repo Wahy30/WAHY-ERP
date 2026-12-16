@@ -2,3 +2,4 @@
 a26c4fd095b3b5db0644b588c5d5b8ca wahy_inbox_agents/models/__init__.py
 54c20d94161c10a9bf679476ad9aa6d1 wahy_inbox_agents/models/agents.py
 90e2ed17884f3521831c9d49ca82b6fe wahy_inbox_agents/tests/test_booking.py
+181811fdb85b01a416c7da817fa59c00 wahy_inbox_agents/models/analysis.py

@@ -28,9 +28,11 @@
         const storeKey = "wahy-join:" + (cfg.token || "public");
         const steps = ["About you", "Students", "Learning", "Trial time", "Review"];
         const saved = load();
-        const prefilled = ((cfg.prefill || {}).students || []).map((p) => Object.assign(blank(), {name: p.name || ""}));
+        const prefill = cfg.prefill || {};
+        const prefilled = (prefill.students || []).map((p) => Object.assign(blank(), {name: p.name || "",
+            age: p.age ? String(p.age) : ""}));
         const state = Object.assign({
-            step: 0, self: false, parent: "", email: "", code: "+1", phone: "", tz: tz,
+            step: 0, self: false, parent: prefill.parent_name || "", email: prefill.email || "", code: "+1", phone: "", tz: tz,
             students: prefilled.length ? prefilled : [blank()], heard: "", heardOther: "", consent: false,
             marketing: false, key: (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
                 : String(Date.now()) + Math.random().toString(16).slice(2),
@@ -40,8 +42,14 @@
         if (!state.students.length) {
             state.students = [blank()];
         }
-        if (state.step === 3) {
-            state.step = 2;
+        // The chosen times aren't kept across a reload (they may be gone), so a family that was on the trial
+        // or review step comes back to the trial step and picks again.
+        const resumeTrial = state.step >= 3;
+        if (resumeTrial) {
+            state.step = 3;
+            state.students.forEach((s) => {
+                s.slot = null;
+            });
         }
 
         function load() {
@@ -204,7 +212,7 @@
                 } else if (list === undefined) {
                     body = `<p class="wj-note" aria-live="polite">Looking for free times…</p>`;
                 } else if (!list.all.length) {
-                    body = `<p class="wj-note">No free trial times right now. We'll call you to find one.</p>`;
+                    body = `<p class="wj-note">No free trial times right now. Tick below and we'll call you to find one.</p>`;
                 } else {
                     const buttons = (items) => `<div class="wj-slots">${items.map((t) => {
                         const on = s.slot && s.slot.startsAt === t.startsAt && s.slot.teacherId === t.teacherId;
@@ -215,7 +223,7 @@
                         + (list.other.length ? `<h4>${list.recommended.length ? "Other available times" : "Available times"}</h4>${buttons(list.other)}` : "");
                 }
                 return `<div class="wj-student" data-i="${i}"><h3>Free 30-minute trial for ${esc(s.name)}</h3>${body}
-                    <label class="wj-check"><input type="checkbox" data-f="callback"${s.callback || (list && !list.all.length) ? " checked" : ""}/> None of these times work. Please call me to find one.</label></div>`;
+                    <label class="wj-check"><input type="checkbox" data-f="callback"${s.callback ? " checked" : ""}/> None of these times work. Please call me to find one.</label></div>`;
             }).join("");
         }
         function viewReview() {
@@ -336,9 +344,15 @@
                 if (loading()) return "Still loading the free times. Please wait a moment.";
                 const failed = state.students.find((s, i) => state.slotsErr[i] && !s.callback);
                 if (failed) return `We couldn't load the times for ${failed.name}. Press Try again, or tick that you'd like a call.`;
-                if (state.students.some((s) => !s.callback && !s.slot && (state.slots[state.students.indexOf(s)] || []).length)) {
-                    return "Please pick a trial time for each student, or tick that none of the times work.";
+                const unpicked = state.students.find((s) => !s.callback && !s.slot);
+                if (unpicked) {
+                    return `Please pick a trial time for ${unpicked.name}, or tick that you'd like us to call you.`;
                 }
+            }
+            if (state.step === 4 && state.students.some((s) => !s.callback && !s.slot)) {
+                state.step = 3;
+                loadSlots();
+                return "Please pick the trial times again.";
             }
             if (state.step === 4 && anyMinor() && !state.consent) {
                 return "A parent or guardian must agree before we can register a student under 18.";
@@ -389,7 +403,7 @@
                 students: state.students.map((s) => ({
                     name: s.name.trim(), age: Number(s.age), subject_id: s.subject, level: s.level,
                     memorized: s.memorized, per_week: Number(s.perWeek), teacher_pref: s.pref,
-                    prefs: s.flexible ? [] : s.prefs, flexible: !!s.flexible, callback: !!s.callback || !s.slot,
+                    prefs: s.flexible ? [] : s.prefs, flexible: !!s.flexible, callback: !!s.callback,
                     slot: s.callback || !s.slot ? null : {teacherId: s.slot.teacherId, startsAt: s.slot.startsAt},
                 })),
             };
@@ -524,6 +538,9 @@
         }
 
         render();
+        if (resumeTrial) {
+            loadSlots();
+        }
     }
 
     if (document.readyState === "loading") {

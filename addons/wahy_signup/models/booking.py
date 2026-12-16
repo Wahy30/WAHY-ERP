@@ -37,6 +37,9 @@ class BookingRequest(models.Model):
     teacher_gender = fields.Selection([("male", "Male"), ("female", "Female")], string="نوع المعلم المطلوب",
                                       readonly=True)
     touchpoint_id = fields.Many2one("wahy.mi.touchpoint", string="مصدر الحملة", readonly=True, ondelete="set null")
+    timezone = fields.Char(string="توقيت الأسرة للطلب", readonly=True,
+                           help="المنطقة الزمنية اللي الأسرة اختارتها في الاستمارة. التأكيد بالإيميل والواتساب بيكتب "
+                                "الميعاد بيها، حتى لو ملف الأسرة فيه توقيت تاني.")
     hold_ids = fields.One2many("wahy.trial.hold", "request_id", string="حجز الميعاد المؤقت", readonly=True)
     hold_state = fields.Selection(related="hold_ids.state", string="حالة حجز الميعاد")
     hold_expires_at = fields.Datetime(related="hold_ids.expires_at", string="الحجز المؤقت لحد")
@@ -189,7 +192,7 @@ class BookingRequest(models.Model):
         params = self.env["ir.config_parameter"].sudo()
         template = (params.get_str(PARAM_CONFIRM_EN) or DEFAULT_CONFIRM_EN) if english else \
             (params.get_str(PARAM_CONFIRM_AR) or DEFAULT_CONFIRM_AR)
-        zone = family.timezone or "Africa/Cairo"
+        zone = request._wahy_zone()
         when = english_label(request.starts_at, zone) if english else arabic_label(request.starts_at, zone)
         try:
             text = template.format(student=request._wahy_student_label(), when=when)
@@ -245,9 +248,14 @@ class BookingRequest(models.Model):
             raise UserError(_("الإيميل مش فاشل، مفيش داعي لإعادة الإرسال"))
         return self._wahy_confirm_email()
 
+    def _wahy_zone(self):
+        """The zone the family chose for this request in the form, else the family's own."""
+        self.ensure_one()
+        return self.timezone or self.family_id.timezone or "Africa/Cairo"
+
     def _wahy_when_label(self):
         self.ensure_one()
-        return english_label(self.starts_at, self.family_id.timezone or "Africa/Cairo")
+        return english_label(self.starts_at, self._wahy_zone())
 
     def _wahy_student_label(self):
         self.ensure_one()

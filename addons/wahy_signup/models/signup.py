@@ -185,7 +185,9 @@ class Signup(models.Model):
             except ValueError:
                 raise SignupError(_("Please check the days and times for %s.") % name) from None
             slot = item.get("slot") if isinstance(item.get("slot"), dict) else {}
-            callback = bool(item.get("callback")) or not slot
+            callback = bool(item.get("callback"))
+            if not callback and not slot:
+                raise SignupError(_("Please choose a trial time for %s, or ask us to call you.") % name)
             row = {"name": name, "age": age, "subject_id": subject.id, "teacher_pref": pref, "level": level,
                    "memorized": str(item.get("memorized") or "")[:200], "per_week": per_week,
                    "preferred_times": describe(prefs, flexible) if (prefs or flexible)
@@ -461,14 +463,15 @@ class SignupStudent(models.Model):
         if not free:
             raise SignupError(_("Sorry, the time you chose for %s was just taken. Please choose another.")
                               % self.name, code="slot_taken")
-        zone = family.timezone or "America/New_York"
+        zone = self.signup_id.timezone or family.timezone or "America/New_York"
         try:
             request = Request._flow().create({
                 "name": f"تجربة · {self.child_id.name} · {arabic_label(self.slot_starts_at, 'Africa/Cairo')}",
                 "family_id": family.id, "child_id": self.child_id.id, "teacher_id": self.slot_teacher_id.id,
                 "starts_at": self.slot_starts_at, "minutes": 30, "role_code": "form", "source": "form",
                 "signup_student_id": self.id, "subject_id": self.subject_id.id,
-                "teacher_gender": self._wahy_gender(), "touchpoint_id": touch.id if touch else False})
+                "teacher_gender": self._wahy_gender(), "touchpoint_id": touch.id if touch else False,
+                "timezone": zone})
         except UserError as exc:
             raise SignupError(_("Sorry, the time you chose for %s was just taken. Please choose another.")
                               % self.name, code="slot_taken") from exc
