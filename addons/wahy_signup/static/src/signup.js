@@ -227,6 +227,7 @@
                     ${picker("dial", "Country code", pickItems.dial(), state.dial, "Code")}
                     <input id="wj-phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(state.phone)}"
                         aria-label="WhatsApp number" placeholder="Number"/></div>
+                    <p class="wj-note wj-warn" id="wj-phone-limit" role="status" hidden></p>
                     <p class="wj-note">You can paste the full number with its country code.</p></div>`;
             return `
                 ${cfg.expired ? `<p class="wj-note wj-warn">That link has expired or was already used. Please fill in the form below.</p>` : ""}
@@ -601,6 +602,45 @@
             if (hadPick) state.notice = "You changed the time zone, so the trial times were updated. Please pick the times again.";
             if (state.step === 3) loadSlots();
         }
+        // Stops the WhatsApp number at the most digits a mobile number has in the chosen country (from the
+        // server's phonenumbers data). A number typed with + or 00 brings its own country code, so it is only held
+        // to the world limit of 15 digits. A leading trunk prefix such as 0 (or 1 in the US) is allowed on top.
+        function phoneLimit(raw) {
+            const digits = raw.replace(/\D/g, "");
+            if (/^\s*(\+|00)/.test(raw)) return {limit: 15 + (/^\s*00/.test(raw) ? 2 : 0), digits, name: ""};
+            const c = country(state.dial);
+            if (!c || !c.phoneMax) return {limit: 0, digits, name: ""};
+            const trunk = c.trunk && digits.startsWith(c.trunk) ? c.trunk.length : 0;
+            return {limit: c.phoneMax + trunk, digits, name: c.name, max: c.phoneMax};
+        }
+        function limitPhone(box, trim) {
+            const note = root.querySelector("#wj-phone-limit");
+            const {limit, digits, name, max} = phoneLimit(box.value);
+            const over = limit && digits.length > limit;
+            if (over && trim) {
+                // Drop the extra digits from the end, keeping spaces or dashes the parent typed.
+                let keep = limit;
+                let out = "";
+                for (const ch of box.value) {
+                    if (/\d/.test(ch)) {
+                        if (keep === 0) continue;
+                        keep -= 1;
+                    }
+                    out += ch;
+                }
+                box.value = out;
+            }
+            if (note) {
+                if (over) {
+                    note.textContent = name
+                        ? `WhatsApp numbers in ${name} have ${max} digits. Please check the number and the country code.`
+                        : "That's more digits than a phone number can have.";
+                    note.hidden = false;
+                } else if (!limit || phoneLimit(box.value).digits.length < limit) {
+                    note.hidden = true;
+                }
+            }
+        }
         function checkPhone(fromPaste) {
             const raw = state.phone.trim();
             const intl = /^(\+|00)/.test(raw);
@@ -831,6 +871,10 @@
             }));
             root.querySelectorAll("[data-pick]").forEach(bindPicker);
             const phoneBox = root.querySelector("#wj-phone");
+            if (phoneBox) {
+                phoneBox.addEventListener("input", () => limitPhone(phoneBox, true));
+                limitPhone(phoneBox, false);
+            }
             if (phoneBox) phoneBox.addEventListener("blur", () => {
                 const raw = phoneBox.value.trim();
                 // A pasted international number brings its own country code.

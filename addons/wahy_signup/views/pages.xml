@@ -17,7 +17,7 @@
                         <noscript>Please turn on JavaScript to register, or message us on WhatsApp.</noscript>
                     </div>
                     <!-- Loaded on its own, not in the site bundle: the bundle's minifier breaks nested template strings. -->
-                    <script type="text/javascript" src="/wahy_signup/static/src/signup.js?v=20.0.1.3.0" defer="defer"></script>
+                    <script type="text/javascript" src="/wahy_signup/static/src/signup.js?v=20.0.1.3.2" defer="defer"></script>
                 </section>
             </div>
         </t>

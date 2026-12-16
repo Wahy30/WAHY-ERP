@@ -92,6 +92,16 @@ registry.category("web_tour.tours").add("wahy_signup_journey", {
                 if (value !== "1001234567") fail(`The number box shows "${value}"`);
             },
         },
+        {content: "Type too many digits for an Egyptian number", trigger: "#wj-phone", run: "edit 100123456789"},
+        {content: "The extra digits are stopped and the reason shows", trigger: "#wj-phone-limit:not([hidden]):contains('10 digits')"},
+        {
+            content: "The number box holds the most digits Egypt allows",
+            trigger: "#wj-phone",
+            run: () => {
+                const value = document.querySelector("#wj-phone").value;
+                if (value !== "1001234567") fail(`The number box shows "${value}"`);
+            },
+        },
         ...pick("tz", "Denver", "Mountain Time"),
         {content: "The local time is shown", trigger: ".wj-clock strong"},
         shot("2_contact_filled"),

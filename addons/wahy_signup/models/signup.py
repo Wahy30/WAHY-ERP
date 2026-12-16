@@ -67,6 +67,22 @@ EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[A-Za-z]{2,}$")
 _logger = logging.getLogger(__name__)
 
 
+
+def phone_lengths(region):
+    """(most digits a mobile number has in this country, its trunk prefix such as "0"), from phonenumbers' own
+    country data, so the form never keeps a list of its own. (0, "") when phonenumbers has no data."""
+    if not (phonenumbers and region):
+        return 0, ""
+    try:
+        meta = phonenumbers.PhoneMetadata.metadata_for_region(region.upper())
+    except Exception:  # noqa: BLE001 - an unknown region just means no limit
+        meta = None
+    if not meta:
+        return 0, ""
+    lengths = [n for n in (meta.mobile.possible_length if meta.mobile else ()) if n > 0] or \
+        [n for n in (meta.general_desc.possible_length if meta.general_desc else ()) if n > 0]
+    return (max(lengths) if lengths else 0), (meta.national_prefix or "")
+
 class SignupError(UserError):
     """A problem the family fixes on the form. code tells the page what to show."""
 
@@ -179,6 +195,7 @@ class Signup(models.Model):
         levels = env["wahy.reading.level"].with_context(lang="en_US").search([])
         return {
             "countries": [{"id": c.id, "name": c.name, "code": c.code, "dial": c.phone_code or 0,
+                           "phoneMax": phone_lengths(c.code)[0], "trunk": phone_lengths(c.code)[1],
                            "flag": c.image_url or "", "states": bool(c.state_ids),
                            "stateRequired": bool(c.state_required and c.state_ids),
                            "stateLabel": c.wahy_state_label or "State / Province"} for c in countries],

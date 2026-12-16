@@ -83,3 +83,14 @@ class TestTrialSettings(SignupCase):
                      "wahy_trial_other", "wahy_trial_per_day", "wahy_signup_link_days", "wahy_signup_rate_limit",
                      "wahy_signup_hold_hours", "wahy_signup_max_students", "wahy_signup_consent_age"):
             self.assertIn('for="%s"' % name, arch, name)
+
+
+    def test_form_knows_each_countrys_whatsapp_length(self):
+        from ..models.signup import phone_lengths
+        self.assertEqual(phone_lengths("US"), (10, "1"))
+        self.assertEqual(phone_lengths("EG"), (10, "0"))
+        self.assertEqual(phone_lengths("SA"), (9, "0"))
+        self.assertEqual(phone_lengths("ZZ"), (0, ""))
+        countries = {c["code"]: c for c in self.Signup._wahy_form_choices()["countries"]}
+        self.assertEqual(countries["US"]["phoneMax"], 10)
+        self.assertEqual(countries["EG"]["trunk"], "0")
