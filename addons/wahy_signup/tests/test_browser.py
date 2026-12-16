@@ -90,3 +90,20 @@ class TestSignupBrowser(HttpCase):
     def test_journey_phone_360(self):
         self.browser_size = "360x740"
         self._journey()
+
+    def test_slots_route_sees_the_test_teachers(self):
+        """Same data as the journey, through the route the page calls (runs without Chrome)."""
+        import json
+        page = self.url_open("/join")
+        csrf = re.search(r'data-csrf="([^"]+)"', page.text).group(1)
+        prefs = [{"day": "0", "from": "16:00", "to": "19:00"}]
+        res = self.url_open("/join/slots", data={"csrf_token": csrf, "subject_id": self.subject.id, "pref": "any",
+                                                 "tz": "America/Denver", "prefs": json.dumps(prefs)}).json()
+        Finder = self.env["wahy.trial.finder"]
+        found = Finder._wahy_teachers(self.subject, None)
+        teachers = self.env["wahy.teacher"].with_context(active_test=False).search([("name", "like", "% Tour")])
+        detail = [(t.name, t.active, len(t.availability_ids), t.subject_ids.ids, t.gender, t.timezone,
+                   t.max_weekly_minutes) for t in teachers]
+        self.assertTrue(res["recommended"], f"route={res} finder_teachers={found.ids} subject={self.subject.id} "
+                                            f"teachers={detail}")
+        self.assertTrue(all(s["label"].startswith("Monday") for s in res["recommended"]), res["recommended"])

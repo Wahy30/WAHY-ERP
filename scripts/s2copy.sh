@@ -27,7 +27,7 @@ cp -a $SRC/addons/. $W/addons/
 grep -h '"version"' $W/addons/wahy_signup/__manifest__.py $W/addons/wahy_geo/__manifest__.py
 CONF=$(docker compose exec -T odoo sh -c 'cat "${ODOO_RC:-/etc/odoo/odoo.conf}"')
 AP=$(echo "$CONF" | grep -E '^\s*addons_path' | head -1 | cut -d= -f2 | tr -d ' \r')
-TAGS=/wahy_signup,/wahy_geo,/wahy_inbox_agents,/wahy_decision_engine,/wahy_agent_kpi,/wahy_inbox,/wahy_respondio
+TAGS=${TAGS:-/wahy_signup,/wahy_geo,/wahy_inbox_agents,/wahy_decision_engine,/wahy_agent_kpi,/wahy_inbox,/wahy_respondio}
 OPTS="-d $COPY --db-filter=^${COPY}\$ --addons-path=/mnt/s2,$AP --http-port=8099 --max-cron-threads=0 --screenshots=/mnt/shots"
 RUN="docker compose run --rm -T --no-deps -u root -e WAHY_META_SEND_ENABLED=0 -e WAHY_INBOX_AUTOMATION=0 -v $W/addons:/mnt/s2:ro -v $W/shots:/mnt/shots --entrypoint bash odoo -c"
 FS="docker compose run --rm -T --no-deps --entrypoint sh odoo -c"
