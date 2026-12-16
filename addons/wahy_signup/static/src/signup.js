@@ -255,14 +255,26 @@
                 </div>`).join("") + (state.self || state.students.length >= maxStudents ? "" :
                 `<button type="button" class="wj-add" id="wj-add">Add another child</button>`);
         }
+        // Level and the memorised question follow the subject, as set on each subject and level in Odoo.
+        function subjectOf(s) {
+            return (cfg.subjects || []).find((x) => String(x.id) === String(s.subject)) || {};
+        }
+        function levelsFor(s) {
+            return (cfg.levels || []).filter((l) => !(l.subjects || []).length ||
+                l.subjects.map(String).includes(String(s.subject)));
+        }
+        function fitToSubject(s) {
+            if (s.level && !levelsFor(s).some((l) => String(l.id) === String(s.level))) s.level = "";
+            if (!subjectOf(s).memorized) s.memorized = "";
+        }
         function viewLearning() {
             return state.students.map((s, i) => `
                 <div class="wj-student" data-i="${i}">
                     <h3>${esc(s.name || "Student " + (i + 1))}</h3>
                     <div class="wj-grid">
                         <label>What to learn<select data-f="subject">${options(cfg.subjects || [], s.subject, "Choose")}</select></label>
-                        <label>Reading level<select data-f="level">${options(cfg.levels || [], s.level, "Choose")}</select></label>
-                        <label>Already memorised (optional)<input data-f="memorized" value="${esc(s.memorized)}" placeholder="e.g. Juz Amma"/></label>
+                        ${s.subject && levelsFor(s).length ? `<label>Level<select data-f="level">${options(levelsFor(s), s.level, "Choose")}</select></label>` : ""}
+                        ${subjectOf(s).memorized ? `<label>${esc(subjectOf(s).memorized)}<input data-f="memorized" value="${esc(s.memorized)}" placeholder="${esc(subjectOf(s).memorizedHint || "")}"/></label>` : ""}
                         <label>Classes a week<select data-f="perWeek">${perWeekOptions.map((n) =>
                             `<option${n === String(s.perWeek) ? " selected" : ""}>${n}</option>`).join("")}</select></label>
                         <label>Teacher<select data-f="pref">${options(cfg.prefs || [], s.pref)}</select></label>
@@ -320,6 +332,7 @@
                 return `<li><strong>${esc(s.name)}</strong>, age ${esc(s.age)}
                     <dl class="wj-dl">
                         <dt>Learning</dt><dd>${esc(name(cfg.subjects, s.subject))}${s.level ? " · " + esc(name(cfg.levels, s.level)) : ""}</dd>
+                        ${s.memorized ? `<dt>${esc(subjectOf(s).memorized || "Memorised")}</dt><dd>${esc(s.memorized)}</dd>` : ""}
                         <dt>Classes a week</dt><dd>${esc(s.perWeek)}</dd>
                         <dt>Teacher</dt><dd>${esc(name(cfg.prefs, s.pref) || "No preference")}</dd>
                         <dt>Lesson times</dt><dd>${esc(prefsText(s))}</dd>
@@ -489,8 +502,9 @@
                 timezone: state.tz, self_student: state.self, heard_source_id: state.heard, heard_other: state.heardOther,
                 consent: state.consent, marketing: state.marketing, landing_page: window.location.pathname,
                 students: state.students.map((s) => ({
-                    name: s.name.trim(), age: Number(s.age), subject_id: s.subject, level: s.level,
-                    memorized: s.memorized, per_week: Number(s.perWeek), teacher_pref: s.pref,
+                    name: s.name.trim(), age: Number(s.age), subject_id: s.subject,
+                    level: levelsFor(s).some((l) => String(l.id) === String(s.level)) ? s.level : "",
+                    memorized: subjectOf(s).memorized ? s.memorized : "", per_week: Number(s.perWeek), teacher_pref: s.pref,
                     prefs: s.flexible ? [] : s.prefs, flexible: !!s.flexible, callback: !!s.callback,
                     slot: s.callback || !s.slot ? null : {teacherId: s.slot.teacherId, startsAt: s.slot.startsAt},
                 })),
@@ -768,6 +782,11 @@
                 const t = state.slots[i].all.find((x) => String(x.teacherId) === teacherId && x.startsAt === startsAt);
                 state.students[i].slot = t;
                 state.students[i].callback = false;
+                render();
+            }));
+            root.querySelectorAll('[data-f="subject"]').forEach((el) => el.addEventListener("change", () => {
+                readInputs();
+                state.students.forEach(fitToSubject);
                 render();
             }));
             root.querySelectorAll("[data-day]").forEach((b) => b.addEventListener("click", () => {

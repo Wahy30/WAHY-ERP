@@ -16,6 +16,14 @@ class ReadingLevel(models.Model):
     code = fields.Char(string="Code", required=True, help="Kept on old registrations; don't change it once used.")
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
+    subject_ids = fields.Many2many("wahy.subject", "wahy_reading_level_subject_rel", "level_id", "subject_id",
+                                   string="Subjects",
+                                   help="The form shows this level only for these subjects. Empty: every subject.")
+
+    def wahy_fits(self, subject):
+        """True when this level may be picked for ``subject``."""
+        self.ensure_one()
+        return not self.subject_ids or subject in self.subject_ids
 
     _code_unique = models.Constraint("UNIQUE(code)", "This reading level code is already used.")
 
@@ -36,3 +44,9 @@ class Subject(models.Model):
     wahy_signup_visible = fields.Boolean(string="On the sign-up form", default=True,
                                          help="New families can choose it. Turning it off keeps it on existing "
                                               "students and lessons.")
+    wahy_signup_memorized_label = fields.Char(
+        string="Ask what's memorised", translate=True,
+        help="The question the form asks about what the student has memorised, like 'Already memorised "
+             "(optional)'. Empty: the form doesn't ask it for this subject.")
+    wahy_signup_memorized_hint = fields.Char(string="Example in the box", translate=True,
+                                             help="Grey example text inside the box, like 'e.g. Juz Amma'.")

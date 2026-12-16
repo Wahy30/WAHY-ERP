@@ -14,6 +14,8 @@ import hashlib
 import re
 
 
+import logging
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
@@ -52,7 +54,8 @@ PREFS = [("any", "No preference"), ("male", "Male teacher"), ("female", "Female 
 
 def _pref_selection(model):
     """'No preference' plus one entry for each teacher gender the system knows (wahy.teacher.gender)."""
-    genders = model.env["wahy.teacher"]._fields["gender"]._description_selection(model.env)
+    env = model.with_context(lang="en_US").env
+    genders = env["wahy.teacher"]._fields["gender"]._description_selection(env)
     return [("any", "No preference")] + [(key, f"{label} teacher") for key, label in genders]
 STATES = [("draft", "مسودة موظف"), ("submitted", "اتبعتت"), ("needs_review", "محتاجة مراجعة"),
           ("verified", "مؤكَّدة"), ("superseded", "اتلغت باستمارة أحدث")]
@@ -60,6 +63,8 @@ SOURCES = [("public", "الاستمارة العامة"), ("chat_link", "راب�
 UTM_KEYS = ("utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "campaign_id", "adset_id",
             "ad_id", "fbclid", "gclid", "gbraid", "wbraid", "ttclid", "sccid", "landing_page")
 EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[A-Za-z]{2,}$")
+
+_logger = logging.getLogger(__name__)
 
 
 class SignupError(UserError):
@@ -178,8 +183,9 @@ class Signup(models.Model):
                            "stateRequired": bool(c.state_required and c.state_ids),
                            "stateLabel": c.wahy_state_label or "State / Province"} for c in countries],
             "defaultCountry": self._wahy_default_country().id or False,
-            "subjects": [{"id": s.id, "name": s.name} for s in subjects],
-            "levels": [{"id": lv.id, "name": lv.name} for lv in levels],
+            "subjects": [{"id": s.id, "name": s.name, "memorized": s.wahy_signup_memorized_label or "",
+                          "memorizedHint": s.wahy_signup_memorized_hint or ""} for s in subjects],
+            "levels": [{"id": lv.id, "name": lv.name, "subjects": lv.subject_ids.ids} for lv in levels],
             "prefs": [{"id": k, "name": v} for k, v in _pref_selection(self)],
             "heard": [{"id": src.id, "name": src.name, "detail": src.wahy_signup_detail} for src in sources],
             "perWeek": self._wahy_per_week_options(),
@@ -229,6 +235,14 @@ class Signup(models.Model):
         """Families already on this number, however it was typed on their contact (E.164 match)."""
         return self.env["wahy.family"].sudo().with_context(active_test=False).search(
             ["|", ("respondio_phone", "=", e164), ("partner_id.phone_sanitized", "=", e164)], limit=2)
+
+    @api.model
+    def _wahy_families_with_email(self, email):
+        """Active families already on this email (the same rule that stops a second family with it)."""
+        email = (email or "").strip()
+        if not email:
+            return self.env["wahy.family"]
+        return self.env["wahy.family"].sudo().search([("email", "=ilike", email)], limit=2)
 
     @api.model
     def _wahy_consent_text(self):
@@ -316,6 +330,8 @@ class Signup(models.Model):
             pref = item.get("teacher_pref") if item.get("teacher_pref") in prefs_ok else "any"
             level = Level.browse(int(item.get("level"))).exists() if str(item.get("level") or "").isdigit() \
                 else Level
+            if level and not level.wahy_fits(subject):
+                level = Level
             try:
                 per_week = int(item.get("per_week") or 0)
             except (TypeError, ValueError):
@@ -336,7 +352,8 @@ class Signup(models.Model):
                                   % name)
             row = {"name": name, "age": age, "subject_id": subject.id, "teacher_pref": pref,
                    "level_id": level.id or False, "level": level.code if level.code in dict(LEVELS) else False,
-                   "memorized": str(item.get("memorized") or "")[:200], "per_week": per_week,
+                   "memorized": str(item.get("memorized") or "")[:200] if subject.wahy_signup_memorized_label
+                   else "", "per_week": per_week,
                    "preferred_times": describe(prefs, flexible) if (prefs or flexible)
                    else str(item.get("preferred_times") or "")[:300],
                    "flexible": flexible, "callback": callback,
@@ -393,12 +410,18 @@ class Signup(models.Model):
             source = "chat_link"
             values["phone"] = family.respondio_phone or family.phone or False
         else:
+            # Never change or show an existing family from the public form: a match goes to staff review.
             matches = self._wahy_families_with_phone(values["phone"])
             if matches:
-                # Never change or show an existing family from the public form.
-                family = matches if len(matches) == 1 else self.env["wahy.family"]
                 state, reason = "needs_review", _("الرقم ده تبع أسرة موجودة، والاستمارة جت من الرابط العام")
-        try:
+            else:
+                matches = self._wahy_families_with_email(values.get("email"))
+                if matches:
+                    state, reason = "needs_review", _("الإيميل ده تبع أسرة موجودة، والاستمارة جت من الرابط العام")
+            if matches:
+                family = matches if len(matches) == 1 else self.env["wahy.family"]
+
+        def save(family, state, reason):
             with self.env.cr.savepoint():
                 signup = Signup.create(dict(values, family_id=family.id or False, source=source, state=state,
                                             review_reason=reason, submission_key=key, ip_hash=ip_hash,
@@ -413,6 +436,19 @@ class Signup(models.Model):
                     signup._wahy_apply(family)
                 if link:
                     link.sudo().write({"used_at": fields.Datetime.now(), "signup_id": signup.id})
+            return signup
+
+        try:
+            try:
+                signup = save(family, state, reason)
+            except ValidationError as exc:
+                if family or state != "verified":
+                    raise
+                # The new family clashes with one already in the system (a duplicate phone or email that the
+                # checks above didn't catch): keep the form and let staff match it, rather than lose it.
+                _logger.info("Wahy sign-up sent to review instead of a new family: %s", exc)
+                signup = save(self.env["wahy.family"], "needs_review",
+                              _("بيانات التواصل دي تبع أسرة موجودة: %s") % str(exc)[:300])
         except SignupError:
             raise
         except ValidationError as exc:

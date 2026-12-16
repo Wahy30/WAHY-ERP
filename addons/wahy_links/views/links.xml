@@ -65,7 +65,7 @@
                         groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
             </div>
             <xpath expr="//field[@name='subscription_id']" position="after">
-                <field name="subject_id" readonly="1"
+                <field name="subject_id" readonly="kind == 'lesson'" options="{'no_create': True}"
                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_coordination"/>
                 <field name="wahy_request_ids" invisible="1"
                        groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>

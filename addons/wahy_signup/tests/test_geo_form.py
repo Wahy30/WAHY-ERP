@@ -225,6 +225,16 @@ class TestGeoForm(SignupCase):
 
 @tagged("post_install", "-at_install")
 class TestGeoRoutes(HttpCase):
+    def test_form_error_reply_is_json(self):
+        """Ahmed's phone test, Dec 16: a form error came back as a server error ('Something went wrong')."""
+        page = self.url_open("/join")
+        csrf = re.search(r'data-csrf="([^"]+)"', page.text).group(1)
+        payload = json.dumps({"parent_name": "Sarah", "email": "bad-email", "students": []})
+        res = self.url_open("/join/submit", data={"csrf_token": csrf, "payload": payload})
+        self.assertEqual(res.status_code, 422)
+        self.assertEqual(res.json()["status"], "invalid")
+        self.assertTrue(res.json()["message"])
+
     """The public routes the page calls: only reference data, checked on the server."""
 
     def test_geo_and_phone_routes(self):
@@ -251,4 +261,52 @@ class TestGeoRoutes(HttpCase):
         script = self.url_open("/wahy_signup/static/src/signup.js").text
         self.assertNotIn('"+44", "+61"', script)
         self.assertNotIn("[1, 2, 3, 4, 5].map", script)
-        self.assertIn("signup.js?v=20.0.1.1.0", page.text)
+        self.assertIn("signup.js?v=20.0.1.2.0", page.text)
+
+
+@tagged("post_install", "-at_install")
+class TestSubjectFollowUps(SignupCase):
+    """Ahmed, Dec 16: Level and the memorised question follow the chosen subject; teacher choices read in English."""
+
+    def test_level_and_memorised_follow_the_subject(self):
+        other = self.env["wahy.subject"].create({"name": "Follow-up Arabic " + self.run_code})
+        only_other = self.env["wahy.reading.level"].create(
+            {"name": "Knows the alphabet " + self.run_code, "code": "fu_" + self.run_code,
+             "subject_ids": [(6, 0, other.ids)]})
+        self.quran.write({"wahy_signup_memorized_label": "Already memorised (optional)",
+                            "wahy_signup_memorized_hint": "e.g. Juz Amma"})
+        other.wahy_signup_memorized_label = False
+        choices = self.Signup._wahy_form_choices()
+        level_row = next(lv for lv in choices["levels"] if lv["id"] == only_other.id)
+        self.assertEqual(level_row["subjects"], other.ids)
+        subject_row = next(s for s in choices["subjects"] if s["id"] == self.quran.id)
+        self.assertEqual((subject_row["memorized"], subject_row["memorizedHint"]),
+                         ("Already memorised (optional)", "e.g. Juz Amma"))
+        self.assertEqual(next(s for s in choices["subjects"] if s["id"] == other.id)["memorized"], "")
+        # A level meant for another subject is not saved; a fitting one is.
+        row = self.student(callback=True)
+        row.update(level=only_other.id, memorized="Juz Amma")
+        signup = self.Signup.wahy_submit(self.payload([row], phone=self.ph("161"), email="fu161@example.com"))
+        self.assertFalse(signup.student_ids.level_id)
+        self.assertEqual(signup.student_ids.memorized, "Juz Amma")
+        row = self.student(subject=other, callback=True)
+        row.update(level=only_other.id, memorized="Juz Amma")
+        signup = self.Signup.wahy_submit(self.payload([row], phone=self.ph("162"), email="fu162@example.com"))
+        self.assertEqual(signup.student_ids.level_id, only_other)
+        self.assertFalse(signup.student_ids.memorized)
+
+    def test_teacher_choices_read_in_english(self):
+        Signup = self.Signup.with_context(lang="ar_001")
+        labels = dict((p["id"], p["name"]) for p in Signup._wahy_form_choices()["prefs"])
+        for key, label in labels.items():
+            self.assertTrue(label.isascii(), label)
+
+    def test_known_email_goes_to_review_not_an_error(self):
+        """Ahmed's phone test, Dec 16: a new number with an email a family already has failed with an error."""
+        known = self.env["wahy.family"].create({"name": "Known by email " + self.run_code,
+                                                "email": f"known{self.run_code}@example.com"})
+        signup = self.Signup.wahy_submit(self.payload([self.student(callback=True)], phone=self.ph("163"),
+                                                      email=f"Known{self.run_code}@example.com"))
+        self.assertEqual(signup.state, "needs_review")
+        self.assertEqual(signup.family_id, known)
+        self.assertFalse(self.families(self.ph("163")))

@@ -44,6 +44,7 @@ class SignupCase(TransactionCase):
         self.us = self.env.ref("base.us")
         self.illinois = self.env["res.country.state"].search([("country_id", "=", self.us.id), ("code", "=", "IL")])
         self.reads_help = self.env.ref("wahy_signup.level_reads_help")
+        self.reads_help.subject_ids = False
         self.facebook = self.env.ref("utm.utm_source_facebook")
         self.facebook.wahy_signup_visible = True
         weeks = self.Signup._wahy_per_week_options()
@@ -246,7 +247,7 @@ class TestSignup(SignupCase):
                                              phone=self.ph("121")))
         with self.assertRaises(SignupError):
             self.Signup.wahy_submit(self.payload([self.student("Second", 9, slot=free[0], pref="female")],
-                                                 phone=self.ph("122")))
+                                                 phone=self.ph("122"), email="second.family@example.com"))
         self.assertFalse(self.families(self.ph("122")))
 
     def test_s21_database_refuses_a_second_hold_on_the_same_time(self):

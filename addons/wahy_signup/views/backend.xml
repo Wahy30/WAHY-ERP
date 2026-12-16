@@ -9,12 +9,13 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="code"/>
+                <field name="subject_ids" widget="many2many_tags" placeholder="Every subject"/>
                 <field name="active" widget="boolean_toggle"/>
             </list>
         </field>
     </record>
     <record id="action_reading_levels" model="ir.actions.act_window">
-        <field name="name">مستويات القراءة في الاستمارة</field>
+        <field name="name">المستويات في الاستمارة</field>
         <field name="res_model">wahy.reading.level</field>
         <field name="view_mode">list</field>
         <field name="context">{'active_test': False}</field>
@@ -55,6 +56,10 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="after">
                 <field name="wahy_signup_visible"/>
+                <field name="wahy_signup_memorized_label" placeholder="Already memorised (optional)"
+                       invisible="not wahy_signup_visible"/>
+                <field name="wahy_signup_memorized_hint" placeholder="e.g. Juz Amma"
+                       invisible="not wahy_signup_visible or not wahy_signup_memorized_label"/>
             </xpath>
         </field>
     </record>
@@ -253,7 +258,7 @@
                     <field name="wahy_signup_max_students"/>
                 </setting>
                 <setting string="الاستمارة: الاختيارات" help="الاختيارات دي بتظهر في الاستمارة من السيستم مباشرة. المواد من قايمة المواد (خانة 'في استمارة التسجيل')، وعدد الحصص من الباقات الشغالة، وتوقيت الولايات من Contacts.">
-                    <button name="%(wahy_signup.action_reading_levels)d" type="action" string="مستويات القراءة" class="btn-link" icon="fa-book"/>
+                    <button name="%(wahy_signup.action_reading_levels)d" type="action" string="المستويات" class="btn-link" icon="fa-book"/>
                     <button name="%(wahy_signup.action_signup_sources)d" type="action" string="عرفونا منين" class="btn-link" icon="fa-bullhorn"/>
                     <button name="%(wahy_geo.action_state_timezone)d" type="action" string="توقيت الولايات" class="btn-link" icon="fa-clock-o"/>
                 </setting>

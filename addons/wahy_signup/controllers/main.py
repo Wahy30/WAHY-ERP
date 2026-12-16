@@ -123,13 +123,13 @@ class SignupController(http.Controller):
         if website_url:
             return request.make_json_response({"status": "ok"})
         if not payload or len(payload) > MAX_BODY:
-            return request.make_json_response({"status": "invalid", "message": "Please check the form."}, 400)
+            return request.make_json_response({"status": "invalid", "message": "Please check the form."}, status=400)
         try:
             data = json.loads(payload)
         except ValueError:
-            return request.make_json_response({"status": "invalid", "message": "Please check the form."}, 400)
+            return request.make_json_response({"status": "invalid", "message": "Please check the form."}, status=400)
         if not isinstance(data, dict):
-            return request.make_json_response({"status": "invalid", "message": "Please check the form."}, 400)
+            return request.make_json_response({"status": "invalid", "message": "Please check the form."}, status=400)
         link = None
         if data.get("token"):
             link = env["wahy.signup.link"]._wahy_from_token(str(data["token"]))
@@ -148,16 +148,16 @@ class SignupController(http.Controller):
         if not Signup._wahy_rate_ok(ip_hash, phone):
             return request.make_json_response(
                 {"status": "busy", "message": "We received several forms already. Please try again in an hour, "
-                                              "or message us on WhatsApp."}, 429)
+                                              "or message us on WhatsApp."}, status=429)
         try:
             Signup.wahy_submit(data, ip_hash=ip_hash, link=link)
         except SignupError as exc:
             result = {"status": exc.code, "message": str(exc.args[0]) if exc.args else "Please check the form."}
             if exc.code == "slot_taken":
                 result["message"] = exc.args[0]
-            return request.make_json_response(result, 409 if exc.code == "slot_taken" else 422)
+            return request.make_json_response(result, status=409 if exc.code == "slot_taken" else 422)
         except Exception:  # noqa: BLE001 - the family sees a plain message, the log keeps the detail
             _logger.exception("Wahy sign-up failed")
             return request.make_json_response(
-                {"status": "error", "message": "Something went wrong on our side. Please try again."}, 500)
+                {"status": "error", "message": "Something went wrong on our side. Please try again."}, status=500)
         return request.make_json_response({"status": "ok", "at": fields.Datetime.to_string(fields.Datetime.now())})

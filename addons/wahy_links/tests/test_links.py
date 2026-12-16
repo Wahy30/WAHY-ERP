@@ -59,6 +59,14 @@ class TestLinks(TransactionCase):
         self.sub.subject_id = self.quran
         self.request.sudo().subject_id = self.quran
         self.assertEqual(self.trial.subject_id, self.quran)
+        old_trial = self.env["wahy.session"].create({
+            "name": "Old trial", "kind": "trial", "state": "attended", "teacher_id": self.teacher.id,
+            "child_id": self.child.id, "duration_minutes": 30,
+            "starts_at": fields.Datetime.now() - timedelta(days=40)})
+        self.assertFalse(old_trial.subject_id)
+        old_trial.subject_id = self.arabic
+        self.sub.subject_id = self.arabic
+        self.assertEqual(old_trial.subject_id, self.arabic)
 
     def test_subject_opens_everything_taught_under_it(self):
         self.assertEqual(self.quran.wahy_subscription_count, 1)
@@ -123,6 +131,6 @@ class TestLinks(TransactionCase):
                 as_user = record.with_user(user)
                 if not as_user.has_access("read"):
                     continue
-                view = as_user.get_views([(False, "form")])["views"]["form"]["arch"]
-                fields_in_view = [name for name in as_user._fields if f'name="{name}"' in view]
-                as_user.web_read({name: {} for name in fields_in_view if not as_user._fields[name].relational})
+                views = as_user.get_views([(False, "form")])
+                readable = views["models"][record._name]["fields"]
+                as_user.web_read({name: {} for name in readable if not as_user._fields[name].relational})

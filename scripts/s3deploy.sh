@@ -1,6 +1,7 @@
 #!/bin/bash
-# Staging (only after Ahmed approves): install wahy_links 20.0.1.0.0, after a backup. It adds buttons and the lesson's
-# subject only; it sends nothing.
+# Staging (only after Ahmed approves), after a backup: install wahy_links 20.0.1.0.0 (buttons and the lesson's
+# subject) and update wahy_signup to 20.0.1.2.0 (level and memorised question by subject, error replies, known
+# email to staff review). Neither sends anything.
 #   sudo bash /tmp/sgsrc/scripts/s3deploy.sh
 set -euo pipefail
 STAGING=/opt/wahy-erp/deploy/staging
@@ -25,17 +26,22 @@ login_ok() {
   done
   return 1
 }
+[ "$(Q "select latest_version from ir_module_module where name='wahy_signup'")" = "20.0.1.1.0" ] || { echo "!! wahy_signup is not at 20.0.1.1.0, nothing was done"; exit 1; }
+grep -q '"version": "20.0.1.2.0"' $SRC/addons/wahy_signup/__manifest__.py
 install -d -m 700 "$B"
+rm -rf /tmp/wahy_signup.prev; cp -a $ADD/wahy_signup /tmp/wahy_signup.prev
 echo "== 1. stopping Odoo and backing up to $B"
 docker compose stop odoo
 trap 'echo "!! backup failed; starting Odoo again, nothing changed"; docker compose start odoo' ERR
 docker compose exec -T db pg_dump -U odoo -Fc $DB > "$B/database.dump"
 test -s "$B/database.dump"
+cp -a /tmp/wahy_signup.prev "$B/wahy_signup-before"
 ln -sfn "$B" $ROOT/links-last
 rollback() {
   set +e
-  echo "!! FAILED: putting the database back from $B and removing wahy_links"
+  echo "!! FAILED: putting the database and wahy_signup back from $B and removing wahy_links"
   rm -rf $ADD/wahy_links
+  rm -rf $ADD/wahy_signup; cp -a /tmp/wahy_signup.prev $ADD/wahy_signup
   docker compose exec -T db psql -U odoo -d postgres -qc "select pg_terminate_backend(pid) from pg_stat_activity where datname='$DB' and pid <> pg_backend_pid()" >/dev/null
   docker compose exec -T db dropdb -U odoo $DB
   docker compose exec -T db createdb -U odoo -O odoo $DB
@@ -45,14 +51,16 @@ rollback() {
   exit 1
 }
 trap rollback ERR
-echo "== 2. putting the module in place and installing"
+echo "== 2. putting the modules in place, installing and updating"
+rm -rf $ADD/wahy_signup; cp -a $SRC/addons/wahy_signup $ADD/wahy_signup
 cp -a $SRC/addons/wahy_links $ADD/wahy_links
-chown -R --reference=$ADD/wahy_signup $ADD/wahy_links
-find $ADD/wahy_links -name __pycache__ -prune -exec rm -rf {} +
-docker compose run --rm -T --no-deps odoo odoo -d $DB -i wahy_links --stop-after-init --no-http > "$B/install.log" 2>&1
+chown -R --reference=/tmp/wahy_signup.prev $ADD/wahy_signup $ADD/wahy_links
+find $ADD/wahy_signup $ADD/wahy_links -name __pycache__ -prune -exec rm -rf {} +
+docker compose run --rm -T --no-deps odoo odoo -d $DB -i wahy_links -u wahy_signup --stop-after-init --no-http > "$B/install.log" 2>&1
 grep -E "CRITICAL|ERROR|Traceback" "$B/install.log" | grep -v markdown2 | tail -15 || true
 if grep -q CRITICAL "$B/install.log"; then false; fi
-Q "select name, latest_version, state from ir_module_module where name='wahy_links'"
+Q "select name, latest_version, state from ir_module_module where name in ('wahy_links','wahy_signup') order by name"
+Q "select 'levels tied to a subject: ' || count(distinct level_id) from wahy_reading_level_subject_rel"
 Q "select 'lessons with a subject: ' || count(subject_id) || ' of ' || count(*) from wahy_session"
 echo "== 3. starting Odoo"
 docker compose start odoo

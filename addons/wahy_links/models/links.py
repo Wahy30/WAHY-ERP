@@ -109,16 +109,19 @@ class WahySession(models.Model):
 
     wahy_request_ids = fields.One2many("wahy.agent.booking.request", "session_id", string="Trial requests")
     subject_id = fields.Many2one(
-        "wahy.subject", string="Subject", compute="_compute_subject_id", store=True, index=True,
-        help="Read from the subscription. A trial takes it from the trial request it was booked from.")
+        "wahy.subject", string="Subject", compute="_compute_subject_id", store=True, readonly=False, index=True,
+        help="A lesson reads it from its subscription. A trial takes it from the trial request it was booked "
+             "from; an older trial with no request can have it set by hand.")
 
     @api.depends("subscription_id.subject_id", "wahy_request_ids.subject_id")
     def _compute_subject_id(self):
         for session in self:
             if session.subscription_id:
                 session.subject_id = session.subscription_id.subject_id
-            else:
+            elif session.sudo().wahy_request_ids.subject_id:
                 session.subject_id = session.sudo().wahy_request_ids.subject_id[:1]
+            else:
+                session.subject_id = session.subject_id
 
     def action_wahy_requests(self):
         self.ensure_one()
