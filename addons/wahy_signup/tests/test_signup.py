@@ -38,6 +38,14 @@ class SignupCase(TransactionCase):
         params.set_bool("wahy_ai.auto_booking", False)
         params.set_bool("wahy_signup.closed", False)
         params.set_int("wahy_signup.rate_limit", 5)
+        # Numbers under +999 belong to no country, so a real database can't already hold them.
+        self.run_code = str(uuid.uuid4().int % 9000 + 1000)
+
+    def ph(self, code):
+        return f"+999{self.run_code}{code}"
+
+    def peer(self, code):
+        return self.ph(code)[1:]
 
     def user(self, name, group):
         return self.env["res.users"].create({
@@ -63,7 +71,8 @@ class SignupCase(TransactionCase):
             row["slot"] = {"teacherId": slot["teacherId"], "startsAt": slot["startsAt"]}
         return row
 
-    def payload(self, students, phone="+12025550101", consent=True, **extra):
+    def payload(self, students, phone=None, consent=True, **extra):
+        phone = self.ph("101") if phone is None else phone
         data = {"parent_name": "Sarah Carter", "email": "sarah.carter@example.com", "phone": phone,
                 "timezone": "America/Chicago", "students": students, "consent": consent,
                 "submission_key": str(uuid.uuid4()), "heard_from": "facebook"}
@@ -86,7 +95,7 @@ class SignupCase(TransactionCase):
         return self.env["wahy.agent.context"]._wahy_read(row, "signup_link", role, self.env["wahy.child"], "none")
 
     def book(self, teacher, starts_at, name="Busy"):
-        family = self.env["wahy.family"].create({"name": name, "phone": f"+1202555{uuid.uuid4().int % 9000 + 1000}"})
+        family = self.env["wahy.family"].create({"name": name, "phone": self.ph(str(uuid.uuid4().int % 9000 + 1000))})
         kid = self.env["wahy.child"].create({"name": name + " kid", "family_id": family.id})
         return self.env["wahy.session"].create({"name": name, "kind": "trial", "state": "booked",
                                                 "starts_at": starts_at, "duration_minutes": 30,
@@ -101,7 +110,7 @@ class TestSignup(SignupCase):
         free = self.slots(self.quran)
         signup = self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0]),
                                                        self.student("Maryam", 7, slot=free[1])]))
-        family = self.families("+12025550101")
+        family = self.families(self.ph("101"))
         self.assertEqual(len(family), 1)
         self.assertEqual(signup.family_id, family)
         self.assertEqual(signup.state, "verified")
@@ -116,23 +125,23 @@ class TestSignup(SignupCase):
 
     # S2 / S24: a number that already belongs to a family -------------------------------------------------------
     def test_s02_existing_number_goes_to_review_and_changes_nothing(self):
-        family = self.env["wahy.family"].create({"name": "Existing Family", "phone": "+12025550102",
+        family = self.env["wahy.family"].create({"name": "Existing Family", "phone": self.ph("102"),
                                                  "email": "old@example.com"})
         kid = self.env["wahy.child"].create({"name": "Ali", "family_id": family.id})
         free = self.slots(self.quran)
         signup = self.Signup.wahy_submit(self.payload([self.student("Hamza", 10, slot=free[0])],
-                                                      phone="+12025550102", parent_name="Someone Else"))
+                                                      phone=self.ph("102"), parent_name="Someone Else"))
         self.assertEqual(signup.state, "needs_review")
         self.assertEqual(family.child_ids, kid)
         self.assertEqual((family.name, family.email), ("Existing Family", "old@example.com"))
         self.assertFalse(signup.student_ids.request_id)
-        self.assertEqual(len(self.families("+12025550102")), 1)
+        self.assertEqual(len(self.families(self.ph("102"))), 1)
 
     def test_s24_wrong_number_is_reviewed_then_linked_by_staff(self):
-        family = self.env["wahy.family"].create({"name": "Another Family", "phone": "+12025550124"})
+        family = self.env["wahy.family"].create({"name": "Another Family", "phone": self.ph("124")})
         free = self.slots(self.quran)
         signup = self.Signup.wahy_submit(self.payload([self.student("Bilal", 11, slot=free[0])],
-                                                      phone="+12025550124"))
+                                                      phone=self.ph("124")))
         self.assertEqual(signup.state, "needs_review")
         self.assertFalse(family.child_ids)
         self.assertTrue(signup.activity_ids, "staff get a to-do to review it")
@@ -145,7 +154,7 @@ class TestSignup(SignupCase):
     def test_s03_adult_registers_self(self):
         free = self.slots(self.quran)
         signup = self.Signup.wahy_submit(self.payload([self.student("Ibrahim Johnson", 34, slot=free[0])],
-                                                      phone="+12025550103", self_student=True, consent=False,
+                                                      phone=self.ph("103"), self_student=True, consent=False,
                                                       parent_name="Ibrahim Johnson"))
         child = signup.student_ids.child_id
         self.assertTrue(child.is_self_paying)
@@ -154,12 +163,12 @@ class TestSignup(SignupCase):
 
     def test_s03_child_cannot_register_self(self):
         with self.assertRaises(SignupError):
-            self.Signup.wahy_submit(self.payload([self.student("Kid", 12)], phone="+12025550113", self_student=True))
-        self.assertFalse(self.families("+12025550113"))
+            self.Signup.wahy_submit(self.payload([self.student("Kid", 12)], phone=self.ph("113"), self_student=True))
+        self.assertFalse(self.families(self.ph("113")))
 
     # S4 / S6: the chat link completes that chat's family and nothing else -------------------------------------
     def test_s04_chat_link_completes_the_same_family(self):
-        row = self.chat_family("12025550104")
+        row = self.chat_family(self.peer("104"))
         family = row.family_id
         self.assertEqual(family.registration_state, "preliminary")
         link = self.env["wahy.signup.link"]._wahy_for_conversation(row)
@@ -173,12 +182,12 @@ class TestSignup(SignupCase):
         self.assertTrue(link.used_at)
 
     def test_s06_link_cannot_change_identity_or_touch_another_family(self):
-        row = self.chat_family("12025550106")
+        row = self.chat_family(self.peer("106"))
         family = row.family_id
         name, phone = family.name, family.phone
-        other = self.env["wahy.family"].create({"name": "Family B", "phone": "+12025550199"})
+        other = self.env["wahy.family"].create({"name": "Family B", "phone": self.ph("199")})
         link = self.env["wahy.signup.link"]._wahy_for_conversation(row)
-        self.Signup.wahy_submit(self.payload([self.student("Zaid", 8, callback=True)], phone="+12025550199",
+        self.Signup.wahy_submit(self.payload([self.student("Zaid", 8, callback=True)], phone=self.ph("199"),
                                              parent_name="New Name"), link=link)
         self.assertEqual((family.name, family.phone), (name, phone), "the link can't rename or renumber")
         self.assertFalse(other.child_ids)
@@ -186,7 +195,7 @@ class TestSignup(SignupCase):
 
     # S5 / S25: expired or used links open nothing; opening a link doesn't use it --------------------------------
     def test_s05_expired_or_unknown_link_is_empty(self):
-        row = self.chat_family("12025550105")
+        row = self.chat_family(self.peer("105"))
         link = self.env["wahy.signup.link"]._wahy_for_conversation(row)
         token = link.sudo().token
         link.sudo().expires_at = fields.Datetime.now() - timedelta(minutes=1)
@@ -195,7 +204,7 @@ class TestSignup(SignupCase):
         self.assertFalse(Link._wahy_from_token("not-a-token"))
 
     def test_s25_link_preview_does_not_use_it_and_it_works_once(self):
-        row = self.chat_family("12025550125")
+        row = self.chat_family(self.peer("125"))
         link = self.env["wahy.signup.link"]._wahy_for_conversation(row)
         token = link.sudo().token
         Link = self.env["wahy.signup.link"]
@@ -210,24 +219,24 @@ class TestSignup(SignupCase):
         self.book(self.female, fields.Datetime.to_datetime(free[0]["startsAt"]))
         with self.assertRaises(SignupError) as caught:
             self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0], pref="female")],
-                                                 phone="+12025550107"))
+                                                 phone=self.ph("107")))
         self.assertEqual(caught.exception.code, "slot_taken")
-        self.assertFalse(self.families("+12025550107"))
-        self.assertFalse(self.Signup.search([("phone", "=", "+12025550107")]))
+        self.assertFalse(self.families(self.ph("107")))
+        self.assertFalse(self.Signup.search([("phone", "=", self.ph("107"))]))
 
     def test_s21_two_families_same_time(self):
         free = self.slots(self.quran, gender="female")
         self.Signup.wahy_submit(self.payload([self.student("First", 9, slot=free[0], pref="female")],
-                                             phone="+12025550121"))
+                                             phone=self.ph("121")))
         with self.assertRaises(SignupError):
             self.Signup.wahy_submit(self.payload([self.student("Second", 9, slot=free[0], pref="female")],
-                                                 phone="+12025550122"))
-        self.assertFalse(self.families("+12025550122"))
+                                                 phone=self.ph("122")))
+        self.assertFalse(self.families(self.ph("122")))
 
     def test_s21_database_refuses_a_second_hold_on_the_same_time(self):
         free = self.slots(self.quran, gender="female")
         signup = self.Signup.wahy_submit(self.payload([self.student("First", 9, slot=free[0], pref="female")],
-                                                      phone="+12025550131"))
+                                                      phone=self.ph("131")))
         hold = signup.student_ids.request_id.hold_ids
         with self.assertRaises(Exception), self.env.cr.savepoint():
             self.env["wahy.trial.hold"].sudo().create({
@@ -239,13 +248,13 @@ class TestSignup(SignupCase):
     def test_s08_under_13_without_consent_is_refused(self):
         with self.assertRaises(SignupError) as caught:
             self.Signup.wahy_submit(self.payload([self.student("Small", 6, callback=True)],
-                                                 phone="+12025550108", consent=False))
+                                                 phone=self.ph("108"), consent=False))
         self.assertEqual(caught.exception.code, "consent")
-        self.assertFalse(self.families("+12025550108"))
+        self.assertFalse(self.families(self.ph("108")))
 
     def test_s08_consent_saved_with_text_version_and_time(self):
         signup = self.Signup.wahy_submit(self.payload([self.student("Small", 6, callback=True)],
-                                                      phone="+12025550118", marketing=False))
+                                                      phone=self.ph("118"), marketing=False))
         self.assertTrue(signup.consent_given)
         self.assertTrue(signup.consent_text and signup.consent_version and signup.consent_at)
         self.assertFalse(signup.marketing_opt_in, "marketing consent is a separate choice")
@@ -255,7 +264,7 @@ class TestSignup(SignupCase):
     def test_s09_approval_books_then_confirms_by_email(self):
         free = self.slots(self.quran)
         signup = self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0])],
-                                                      phone="+12025550109"))
+                                                      phone=self.ph("109")))
         request = signup.student_ids.request_id
         self.assertTrue(request.with_user(self.sales).action_approve())
         self.assertEqual(request.state, "booked")
@@ -269,7 +278,7 @@ class TestSignup(SignupCase):
     def test_s10_reject_books_nothing_and_frees_the_time(self):
         free = self.slots(self.quran)
         signup = self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0])],
-                                                      phone="+12025550110"))
+                                                      phone=self.ph("110")))
         request = signup.student_ids.request_id
         request.with_user(self.sales).action_reject()
         self.assertEqual(request.state, "rejected")
@@ -281,7 +290,7 @@ class TestSignup(SignupCase):
     def test_s22_two_staff_approve_the_same_request(self):
         free = self.slots(self.quran)
         signup = self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0])],
-                                                      phone="+12025550120"))
+                                                      phone=self.ph("120")))
         request = signup.student_ids.request_id
         request.with_user(self.sales).action_approve()
         with self.assertRaises(UserError):
@@ -292,7 +301,7 @@ class TestSignup(SignupCase):
         self.env["ir.config_parameter"].sudo().set_bool("wahy_ai.auto_booking", True)
         free = self.slots(self.quran)
         signup = self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0])],
-                                                      phone="+12025550140"))
+                                                      phone=self.ph("140")))
         request = signup.student_ids.request_id
         self.assertEqual(request.state, "pending")
         with self.assertRaises(AccessError):
@@ -303,7 +312,7 @@ class TestSignup(SignupCase):
     def test_s11_campaign_source_reaches_registration_and_request(self):
         free = self.slots(self.quran)
         signup = self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0])],
-                                                      phone="+12025550111", utm_source="facebook",
+                                                      phone=self.ph("111"), utm_source="facebook",
                                                       utm_campaign="Adults Tajweed", fbclid="abc123"))
         self.assertTrue(signup.touchpoint_id)
         self.assertEqual(signup.touchpoint_id.family_id, signup.family_id)
@@ -313,18 +322,18 @@ class TestSignup(SignupCase):
     # S12 / S23: too many forms, and double clicks ---------------------------------------------------------
     def test_s12_rate_limit(self):
         for _index in range(5):
-            self.Signup.sudo().create({"parent_name": "Spam", "phone": "+12025550112", "ip_hash": "abc",
+            self.Signup.sudo().create({"parent_name": "Spam", "phone": self.ph("112"), "ip_hash": "abc",
                                        "state": "needs_review"})
-        self.assertFalse(self.Signup._wahy_rate_ok("abc", "+19999999999"))
-        self.assertFalse(self.Signup._wahy_rate_ok("other", "+12025550112"))
-        self.assertTrue(self.Signup._wahy_rate_ok("other", "+19999999999"))
+        self.assertFalse(self.Signup._wahy_rate_ok("abc", self.ph("999")))
+        self.assertFalse(self.Signup._wahy_rate_ok("other", self.ph("112")))
+        self.assertTrue(self.Signup._wahy_rate_ok("other", self.ph("999")))
 
     def test_s23_double_submit_makes_one_registration(self):
-        data = self.payload([self.student("Yusuf", 9, callback=True)], phone="+12025550123")
+        data = self.payload([self.student("Yusuf", 9, callback=True)], phone=self.ph("123"))
         first = self.Signup.wahy_submit(data)
         second = self.Signup.wahy_submit(dict(data))
         self.assertEqual(first, second)
-        self.assertEqual(len(self.families("+12025550123").child_ids), 1)
+        self.assertEqual(len(self.families(self.ph("123")).child_ids), 1)
 
     # S13 / S28: time zones ---------------------------------------------------------------------------------
     def test_s13_times_shown_in_family_zone_and_stored_in_utc(self):
@@ -367,7 +376,7 @@ class TestSignup(SignupCase):
 
     # S15 / S31: who can send the link --------------------------------------------------------------------
     def test_s15_only_reception_and_sales_read_the_link(self):
-        row = self.chat_family("12025550115")
+        row = self.chat_family(self.peer("115"))
         reception = self.read_link(row, "reception")
         self.assertEqual(reception["status"], ctx.OK)
         self.assertIn("/join/t/", reception["value"]["url"])
@@ -375,7 +384,7 @@ class TestSignup(SignupCase):
         self.assertEqual(self.read_link(row, "aftersales")["status"], ctx.DENIED)
 
     def test_s31_subscribed_family_adds_a_child_through_staff(self):
-        row = self.chat_family("12025550131")
+        row = self.chat_family(self.peer("131"))
         family = row.family_id
         family.registration_state = "verified"
         self.assertEqual(self.read_link(row, "aftersales")["status"], ctx.DENIED)
@@ -389,7 +398,7 @@ class TestSignup(SignupCase):
 
     # S16 / S30: staff drafts ----------------------------------------------------------------------------
     def test_s16_staff_draft_needs_the_parent_to_confirm(self):
-        row = self.chat_family("12025550116")
+        row = self.chat_family(self.peer("116"))
         family = row.family_id
         with self.assertRaises(AccessError):
             family.with_user(self.coordinator).action_wahy_signup_draft()
@@ -406,7 +415,7 @@ class TestSignup(SignupCase):
         self.assertFalse(self.env["wahy.agent.booking.request"].search([("family_id", "=", family.id)]))
 
     def test_s30_form_replaces_an_open_staff_draft(self):
-        row = self.chat_family("12025550130")
+        row = self.chat_family(self.peer("130"))
         family = row.family_id
         family.with_user(self.sales).action_wahy_signup_draft()
         draft = self.Signup.search([("family_id", "=", family.id), ("state", "=", "draft")])
@@ -419,11 +428,11 @@ class TestSignup(SignupCase):
     def test_s17_closed_switch(self):
         self.env["ir.config_parameter"].sudo().set_bool("wahy_signup.closed", True)
         self.assertFalse(self.Signup._wahy_enabled())
-        self.assertEqual(self.read_link(self.chat_family("12025550117"), "reception")["status"], ctx.EMPTY)
+        self.assertEqual(self.read_link(self.chat_family(self.peer("117")), "reception")["status"], ctx.EMPTY)
 
     # S20: a first WhatsApp message before any form -------------------------------------------------------
     def test_s20_first_message_makes_a_preliminary_family(self):
-        row = self.chat_family("12025550220")
+        row = self.chat_family(self.peer("220"))
         self.assertEqual(row.family_id.registration_state, "preliminary")
         self.assertEqual(self.read_link(row, "reception")["status"], ctx.OK)
 
@@ -433,7 +442,7 @@ class TestSignup(SignupCase):
         tajweed = self.slots(self.tajweed)
         signup = self.Signup.wahy_submit(self.payload([
             self.student("Yusuf", 9, subject=self.quran, slot=quran[0], pref="female"),
-            self.student("Maryam", 14, subject=self.tajweed, slot=tajweed[0])], phone="+12025550126"))
+            self.student("Maryam", 14, subject=self.tajweed, slot=tajweed[0])], phone=self.ph("126")))
         by_name = {line.name: line.request_id for line in signup.student_ids}
         self.assertEqual((by_name["Yusuf"].subject_id, by_name["Yusuf"].teacher_id), (self.quran, self.female))
         self.assertEqual((by_name["Maryam"].subject_id, by_name["Maryam"].teacher_id), (self.tajweed, self.male))
@@ -441,7 +450,7 @@ class TestSignup(SignupCase):
     # S27: no time suits them -----------------------------------------------------------------------------
     def test_s27_no_time_makes_a_call_back_task(self):
         signup = self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, callback=True)],
-                                                      phone="+12025550127"))
+                                                      phone=self.ph("127")))
         line = signup.student_ids
         self.assertFalse(line.request_id)
         self.assertTrue(line.followup_id)
@@ -451,7 +460,7 @@ class TestSignup(SignupCase):
     def test_s29_confirmation_failure_keeps_the_booking_and_tells_staff(self):
         free = self.slots(self.quran)
         signup = self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0])],
-                                                      phone="+12025550129"))
+                                                      phone=self.ph("129")))
         family = signup.family_id
         family.email = False
         request = signup.student_ids.request_id
@@ -463,7 +472,7 @@ class TestSignup(SignupCase):
     # Held times: manual booking can't take them; when the hold runs out the request stays ----------------
     def test_hold_blocks_manual_booking_and_other_offers(self):
         free = self.slots(self.quran)
-        self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0])], phone="+12025550141"))
+        self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0])], phone=self.ph("141")))
         teacher = self.env["wahy.teacher"].browse(free[0]["teacherId"])
         with self.assertRaises(ValidationError):
             self.book(teacher, fields.Datetime.to_datetime(free[0]["startsAt"]), name="Manual")
@@ -473,7 +482,7 @@ class TestSignup(SignupCase):
     def test_hold_expiry_keeps_the_request(self):
         free = self.slots(self.quran)
         signup = self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0])],
-                                                      phone="+12025550143"))
+                                                      phone=self.ph("143")))
         request = signup.student_ids.request_id
         request.hold_ids.sudo().write({"expires_at": fields.Datetime.now() - timedelta(minutes=1)})
         self.env["wahy.trial.hold"]._cron_wahy_expire()
@@ -483,7 +492,7 @@ class TestSignup(SignupCase):
 
     # A close name goes to a person -------------------------------------------------------------------------
     def test_similar_child_name_goes_to_review(self):
-        row = self.chat_family("12025550150")
+        row = self.chat_family(self.peer("150"))
         family = row.family_id
         self.env["wahy.child"].create({"name": "Yusuf Ahmed", "family_id": family.id})
         link = self.env["wahy.signup.link"]._wahy_for_conversation(row)
