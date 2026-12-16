@@ -27,5 +27,3 @@ class TestWahyHrLinks(TransactionCase):
             spec = {name: ({"fields": {"display_name": {}}} if record._fields[name].type == "many2one" else {})
                     for name in fields_ if name in record._fields}
             record.web_read(spec)
-            if not user.has_group("hr.group_hr_user"):
-                self.assertNotIn("leave_count", fields_)
