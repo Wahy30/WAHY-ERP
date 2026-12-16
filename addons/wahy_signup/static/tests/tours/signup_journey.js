@@ -36,7 +36,7 @@ function pick(key, search, label) {
 function recommendedFit(i, day, fromHour, toHour) {
     return {
         content: `Student ${i + 1}'s recommended times fit their own ${day}`,
-        trigger: `.wj-student[data-i=${i}] h4:contains("Recommended times")`,
+        trigger: `.wj-student[data-i="${i}"] h4:contains("Recommended times")`,
         run: () => {
             const box = document.querySelector(`.wj-student[data-i="${i}"] .wj-slots`);
             const labels = [...box.querySelectorAll(".wj-slot")].map((b) => b.textContent.trim());
@@ -53,7 +53,7 @@ function recommendedFit(i, day, fromHour, toHour) {
     };
 }
 
-const studentField = (i, f) => `.wj-student[data-i=${i}] [data-f=${f}]`;
+const studentField = (i, f) => `.wj-student[data-i="${i}"] [data-f=${f}]`;
 const next = {content: "Next", trigger: "#wahy-join button[type=submit]:enabled", run: "click"};
 
 registry.category("web_tour.tours").add("wahy_signup_journey", {
@@ -97,34 +97,34 @@ registry.category("web_tour.tours").add("wahy_signup_journey", {
         {content: "Learning step", trigger: "h2:contains('Learning')"},
         {content: "First child's subject", trigger: studentField(0, "subject"), run: "selectByLabel Quran (tour)"},
         {content: "Second child's subject", trigger: studentField(1, "subject"), run: "selectByLabel Quran (tour)"},
-        {content: "First child: Mondays", trigger: ".wj-student[data-i=0] [data-day='0|0']", run: "click"},
-        {content: "Monday's hours appear", trigger: ".wj-student[data-i=0] [data-range='0|0|from']"},
-        {content: "Second child: Wednesdays", trigger: ".wj-student[data-i=1] [data-day='1|2']", run: "click"},
-        {content: "Wednesday from 9 AM", trigger: ".wj-student[data-i=1] [data-range='1|0|from']", run: "select 09:00"},
-        {content: "Wednesday to 12 PM", trigger: ".wj-student[data-i=1] [data-range='1|0|to']", run: "select 12:00"},
+        {content: "First child: Mondays", trigger: ".wj-student[data-i="0"] [data-day='0|0']", run: "click"},
+        {content: "Monday's hours appear", trigger: ".wj-student[data-i="0"] [data-range='0|0|from']"},
+        {content: "Second child: Wednesdays", trigger: ".wj-student[data-i="1"] [data-day='1|2']", run: "click"},
+        {content: "Wednesday from 9 AM", trigger: ".wj-student[data-i="1"] [data-range='1|0|from']", run: "select 09:00"},
+        {content: "Wednesday to 12 PM", trigger: ".wj-student[data-i="1"] [data-range='1|0|to']", run: "select 12:00"},
         shot("4_learning"),
         next,
         // Trial times, matched to each child separately
         {content: "Trial step", trigger: "h2:contains('Trial time')"},
         recommendedFit(0, "Monday", 16, 19),
         recommendedFit(1, "Wednesday", 9, 12),
-        {content: "Pick the first child's first time", trigger: ".wj-student[data-i=0] .wj-slot:eq(0)", run: "click"},
-        {content: "It is marked", trigger: ".wj-student[data-i=0] .wj-slot.on"},
-        {content: "Pick the second child's first time", trigger: ".wj-student[data-i=1] .wj-slot:eq(0)", run: "click"},
+        {content: "Pick the first child's first time", trigger: ".wj-student[data-i="0"] .wj-slot:eq(0)", run: "click"},
+        {content: "It is marked", trigger: ".wj-student[data-i="0"] .wj-slot.on"},
+        {content: "Pick the second child's first time", trigger: ".wj-student[data-i="1"] .wj-slot:eq(0)", run: "click"},
         {content: "Ask for a call instead", trigger: studentField(1, "callback"), run: "check"},
-        {content: "The picked time is cleared", trigger: ".wj-student[data-i=1]:not(:has(.wj-slot.on))"},
+        {content: "The picked time is cleared", trigger: ".wj-student[data-i="1"]:not(:has(.wj-slot.on))"},
         {content: "Take the call request back", trigger: studentField(1, "callback"), run: "uncheck"},
-        {content: "Pick the second child's time again", trigger: ".wj-student[data-i=1] .wj-slot:eq(0)", run: "click"},
-        {content: "It is marked", trigger: ".wj-student[data-i=1] .wj-slot.on"},
+        {content: "Pick the second child's time again", trigger: ".wj-student[data-i="1"] .wj-slot:eq(0)", run: "click"},
+        {content: "It is marked", trigger: ".wj-student[data-i="1"] .wj-slot.on"},
         // Changing the zone after picking clears the picks and reloads the times.
         ...pick("tz-trial", "Chicago", "Central Time"),
         {content: "The parent is told to pick again", trigger: ".wj-warn:contains('pick the times again')"},
         {content: "No time stays picked", trigger: "#wahy-join:not(:has(.wj-slot.on))"},
         recommendedFit(0, "Monday", 16, 19),
         recommendedFit(1, "Wednesday", 9, 12),
-        {content: "Pick the first child's time", trigger: ".wj-student[data-i=0] .wj-slot:eq(0)", run: "click"},
-        {content: "Pick the second child's time", trigger: ".wj-student[data-i=1] .wj-slot:eq(0)", run: "click"},
-        {content: "Both are marked", trigger: ".wj-student[data-i=1] .wj-slot.on"},
+        {content: "Pick the first child's time", trigger: ".wj-student[data-i="0"] .wj-slot:eq(0)", run: "click"},
+        {content: "Pick the second child's time", trigger: ".wj-student[data-i="1"] .wj-slot:eq(0)", run: "click"},
+        {content: "Both are marked", trigger: ".wj-student[data-i="1"] .wj-slot.on"},
         shot("5_trial"),
         next,
         // Review shows the new details, then send.

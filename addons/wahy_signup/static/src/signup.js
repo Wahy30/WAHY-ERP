@@ -160,8 +160,7 @@
             const chosen = items.find((x) => String(x.id) === String(value));
             return `<div class="wj-pick" data-pick="${key}"><span class="wj-pick-label" id="wj-${key}-label">${esc(label)}</span>
                 <button type="button" class="wj-pick-btn" id="wj-${key}" aria-haspopup="listbox" aria-expanded="false"
-                    aria-labelledby="wj-${key}-label wj-${key}">${chosen ? (chosen.flagHtml || "") + "<span>" + esc(chosen.name)
-                    + (chosen.sub ? ' <span class="wj-soft">' + esc(chosen.sub) + "</span>" : "") + "</span>"
+                    aria-labelledby="wj-${key}-label wj-${key}">${chosen ? (chosen.flagHtml || "") + "<span>" + esc(chosen.name) + "</span>"
                     : '<span class="wj-soft">' + esc(emptyText || "Choose") + "</span>"}</button>
                 <div class="wj-pick-pop" hidden><input type="search" class="wj-pick-search" placeholder="Search"
                     aria-label="Search ${esc(label)}" autocomplete="off"/><ul class="wj-pick-list" role="listbox"
