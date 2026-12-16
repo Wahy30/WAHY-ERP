@@ -2,15 +2,13 @@ import hashlib
 import json
 import logging
 
-import pytz
-
 from odoo import fields, http
 from odoo.http import request
 
 from odoo.addons.wahy_inbox_agents.models.booking_request import english_label
 
 from ..models.preferred import clean_prefs
-from ..models.signup import CONSENT_AGE, HEARD, LEVELS, PREFS, SignupError
+from ..models.signup import SignupError
 
 _logger = logging.getLogger(__name__)
 MAX_BODY = 64 * 1024
@@ -22,27 +20,6 @@ def _ip_hash():
     return hashlib.sha256((secret + "|" + ip).encode()).hexdigest()[:32]
 
 
-# Time zones offered in the form, families' usual places first. The browser's own zone is added when it isn't here.
-ZONES = [
-    ("America/New_York", "US Eastern (New York)"), ("America/Chicago", "US Central (Chicago, Houston)"),
-    ("America/Denver", "US Mountain (Denver)"), ("America/Phoenix", "Arizona (Phoenix)"),
-    ("America/Los_Angeles", "US Pacific (Los Angeles)"), ("America/Anchorage", "Alaska"),
-    ("Pacific/Honolulu", "Hawaii"), ("America/Toronto", "Canada Eastern (Toronto)"),
-    ("America/Vancouver", "Canada Pacific (Vancouver)"), ("Europe/London", "UK (London)"),
-    ("Europe/Dublin", "Ireland (Dublin)"), ("Europe/Paris", "Central Europe (Paris, Berlin)"),
-    ("Europe/Istanbul", "Turkey (Istanbul)"), ("Africa/Cairo", "Egypt (Cairo)"),
-    ("Asia/Riyadh", "Saudi Arabia, Kuwait, Qatar"), ("Asia/Dubai", "UAE (Dubai)"),
-    ("Asia/Karachi", "Pakistan (Karachi)"), ("Asia/Kolkata", "India"),
-    ("Asia/Kuala_Lumpur", "Malaysia, Singapore"), ("Australia/Sydney", "Australia Eastern (Sydney)"),
-    ("Australia/Perth", "Australia Western (Perth)"), ("Pacific/Auckland", "New Zealand"),
-    ("Africa/Johannesburg", "South Africa"), ("Africa/Lagos", "Nigeria"),
-]
-
-
-def _zone(name):
-    return name if name in pytz.all_timezones_set else "America/New_York"
-
-
 class SignupController(http.Controller):
 
     def _page(self, link=None, expired=False):
@@ -50,26 +27,20 @@ class SignupController(http.Controller):
         Signup = env["wahy.signup"]
         if not Signup._wahy_enabled():
             return request.render("wahy_signup.page_closed")
-        subjects = env["wahy.subject"].search([("active", "=", True)])
         masked = False
         if link:
             phone = link.family_id.respondio_phone or link.family_id.phone or ""
             masked = ("•••• " + phone[-4:]) if len(phone) >= 4 else False
-        config = {
-            "subjects": [{"id": s.id, "name": s.with_context(lang="en_US").name} for s in subjects],
-            "levels": [{"id": k, "name": v} for k, v in LEVELS],
-            "prefs": [{"id": k, "name": v} for k, v in PREFS],
-            "heard": [{"id": k, "name": v} for k, v in HEARD],
+        # Every choice comes from the system each time the page opens (countries, states, zones, subjects...).
+        config = dict(Signup._wahy_form_choices(), **{
             "token": link.sudo().token if link else False,
             "maskedPhone": masked,
             "expired": expired,
-            "zones": [{"id": k, "name": v} for k, v in ZONES],
             "prefill": link._wahy_prefill() if link else {},
-            "consentAge": CONSENT_AGE,
             "consent": Signup._wahy_consent_text(),
             "whatsapp": "".join(ch for ch in (env["ir.config_parameter"].get_str("wahy_signup.whatsapp_number") or "")
                                 if ch.isdigit())[:15] or False,
-        }
+        })
         return request.render("wahy_signup.page_join", {"wahy_config": json.dumps(config)})
 
     @http.route("/join", type="http", auth="public", website=True, methods=["GET"], sitemap=True)
@@ -89,7 +60,11 @@ class SignupController(http.Controller):
             return request.make_json_response({"status": "closed", "slots": []})
         subject = env["wahy.subject"].browse(int(subject_id)).exists() if str(subject_id or "").isdigit() \
             else env["wahy.subject"]
-        zone = _zone(tz)
+        zone = tz if env["wahy.state.timezone"].wahy_is_zone(tz) else False
+        if not zone:
+            # No quiet fall back: the times shown depend on the zone.
+            return request.make_json_response({"status": "timezone", "message": "Please choose your time zone.",
+                                               "slots": []})
         gender = pref if pref in ("male", "female") else None
         try:
             ranges = clean_prefs(json.loads(prefs)) if prefs and len(prefs) < 4096 else []
@@ -104,6 +79,39 @@ class SignupController(http.Controller):
         return request.make_json_response({"status": "ok", "recommended": out(found["recommended"]),
                                            "other": out(found["other"]), "matched": found["matched"],
                                            "slots": out(found["recommended"] + found["other"])})
+
+    @http.route("/join/geo", type="http", auth="public", website=True, methods=["POST"], csrf=True)
+    def geo(self, country_id=None, state_id=None, device=None, **kw):
+        """States of a country and the time zones that fit, with the one to suggest. Public reference data only."""
+        env = request.env(su=True)
+        country = env["res.country"].browse(int(country_id)).exists() if str(country_id or "").isdigit() \
+            else env["res.country"]
+        state = env["res.country.state"].browse(int(state_id)).exists() if str(state_id or "").isdigit() \
+            else env["res.country.state"]
+        if state and state.country_id != country:
+            state = state.browse()
+        Zone = env["wahy.state.timezone"]
+        found = Zone.wahy_zones_for(country, state)
+        pick, why = Zone.wahy_pick_zone(country, state, str(device or "")[:64] or None)
+        states = env["res.country.state"].with_context(lang="en_US").search(
+            [("country_id", "=", country.id)], order="name") if country else []
+        return request.make_json_response({
+            "status": "ok", "states": [{"id": st.id, "name": st.name, "code": st.code} for st in states],
+            "stateLabel": (country.wahy_state_label or "State / Province") if country else "State / Province",
+            "stateRequired": bool(country and country.state_required and states),
+            "scope": found["scope"], "zones": found["zones"], "pick": pick or False, "why": why or False})
+
+    @http.route("/join/phone", type="http", auth="public", website=True, methods=["POST"], csrf=True)
+    def phone(self, phone=None, phone_country_id=None, **kw):
+        """Check the number's format (not who owns it) and answer the international form."""
+        env = request.env(su=True)
+        dial = env["res.country"].browse(int(phone_country_id)).exists() if str(phone_country_id or "").isdigit() \
+            else env["res.country"]
+        try:
+            e164, country = env["wahy.signup"].wahy_parse_phone(str(phone or "")[:40], dial)
+        except SignupError as exc:
+            return request.make_json_response({"status": "invalid", "message": str(exc.args[0])})
+        return request.make_json_response({"status": "ok", "e164": e164, "countryId": country.id or False})
 
     @http.route("/join/submit", type="http", auth="public", website=True, methods=["POST"], csrf=True)
     def submit(self, payload=None, website_url=None, **kw):
@@ -129,8 +137,14 @@ class SignupController(http.Controller):
                 return request.make_json_response(
                     {"status": "expired", "message": "This link has expired. Please fill in the form below."})
         ip_hash = _ip_hash()
-        from odoo.addons.wahy_respondio.models.conversation import normalized_phone
-        phone = normalized_phone(str(data.get("phone") or "")) if not link else False
+        phone = False
+        if not link:
+            try:
+                dial = str(data.get("phone_country_id") or "")
+                phone = Signup.wahy_parse_phone(str(data.get("phone") or "")[:40], env["res.country"].browse(
+                    int(dial)).exists() if dial.isdigit() else env["res.country"])[0]
+            except SignupError:
+                phone = False
         if not Signup._wahy_rate_ok(ip_hash, phone):
             return request.make_json_response(
                 {"status": "busy", "message": "We received several forms already. Please try again in an hour, "

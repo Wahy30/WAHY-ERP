@@ -15,3 +15,7 @@ access_preferred_time_owner,Preferred time owner,wahy.preferred.time,wahy_core.g
 access_preferred_time_management,Preferred time management,wahy.preferred.time,wahy_core.group_wahy_management,crud,
 access_preferred_time_sales,Preferred time sales,wahy.preferred.time,wahy_core.group_wahy_sales,crud,
 access_preferred_time_coordination,Preferred time coordination,wahy.preferred.time,wahy_core.group_wahy_coordination,crud,
+access_reading_level_user,Reading level read,wahy.reading.level,base.group_user,r,
+access_reading_level_system,Reading level system,wahy.reading.level,base.group_system,crud,
+access_reading_level_owner,Reading level owner,wahy.reading.level,wahy_core.group_wahy_owner,crud,
+access_reading_level_management,Reading level management,wahy.reading.level,wahy_core.group_wahy_management,crud,

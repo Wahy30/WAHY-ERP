@@ -38,11 +38,19 @@ class SignupCase(TransactionCase):
         params.set_bool("wahy_ai.auto_booking", False)
         params.set_bool("wahy_signup.closed", False)
         params.set_int("wahy_signup.rate_limit", 5)
-        # Numbers under +999 belong to no country, so a real database can't already hold them.
-        self.run_code = str(uuid.uuid4().int % 9000 + 1000)
+        # Real-looking Chicago numbers (+1 312) with a random part, so phonenumbers accepts them and a
+        # real database is very unlikely to hold them already.
+        self.run_code = str(uuid.uuid4().int % 8000 + 2000)
+        self.us = self.env.ref("base.us")
+        self.illinois = self.env["res.country.state"].search([("country_id", "=", self.us.id), ("code", "=", "IL")])
+        self.reads_help = self.env.ref("wahy_signup.level_reads_help")
+        self.facebook = self.env.ref("utm.utm_source_facebook")
+        self.facebook.wahy_signup_visible = True
+        weeks = self.Signup._wahy_per_week_options()
+        self.per_week = 2 if 2 in weeks else weeks[0]
 
     def ph(self, code):
-        return f"+999{self.run_code}{code}"
+        return f"+1312{self.run_code}{code}"
 
     def peer(self, code):
         return self.ph(code)[1:]
@@ -66,7 +74,7 @@ class SignupCase(TransactionCase):
 
     def student(self, name="Yusuf", age=9, subject=None, slot=None, pref="any", callback=False):
         row = {"name": name, "age": age, "subject_id": (subject or self.quran).id, "teacher_pref": pref,
-               "level": "reads_help", "per_week": 2, "callback": callback or not slot}
+               "level": self.reads_help.id, "per_week": self.per_week, "callback": callback or not slot}
         if slot:
             row["slot"] = {"teacherId": slot["teacherId"], "startsAt": slot["startsAt"]}
         return row
@@ -75,7 +83,8 @@ class SignupCase(TransactionCase):
         phone = self.ph("101") if phone is None else phone
         data = {"parent_name": "Sarah Carter", "email": "sarah.carter@example.com", "phone": phone,
                 "timezone": "America/Chicago", "students": students, "consent": consent,
-                "submission_key": str(uuid.uuid4()), "heard_from": "facebook"}
+                "submission_key": str(uuid.uuid4()), "heard_source_id": self.facebook.id,
+                "country_id": self.us.id, "state_id": self.illinois.id, "phone_country_id": self.us.id}
         data.update(extra)
         return data
 

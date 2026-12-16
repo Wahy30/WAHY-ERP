@@ -3,6 +3,7 @@ from . import hold
 from . import session
 from . import booking
 from . import link
+from . import options
 from . import preferred
 from . import signup
 from . import context

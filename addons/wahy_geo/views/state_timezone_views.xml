@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_state_timezone_list" model="ir.ui.view">
+        <field name="name">wahy.state.timezone.list</field>
+        <field name="model">wahy.state.timezone</field>
+        <field name="arch" type="xml">
+            <list string="State time zones" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="country_id" readonly="1" optional="show"/>
+                <field name="state_id"/>
+                <field name="tz"/>
+                <field name="display_label"/>
+                <field name="label" optional="hide"/>
+                <field name="area"/>
+                <field name="has_dst"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_state_timezone_search" model="ir.ui.view">
+        <field name="name">wahy.state.timezone.search</field>
+        <field name="model">wahy.state.timezone</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="state_id"/>
+                <field name="country_id"/>
+                <field name="tz"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_country" string="Country" context="{'group_by': 'country_id'}"/>
+                    <filter name="by_state" string="State" context="{'group_by': 'state_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_state_timezone" model="ir.actions.act_window">
+        <field name="name">State time zones</field>
+        <field name="res_model">wahy.state.timezone</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_by_country': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Link a state or province to the time zones it uses</p>
+            <p>A state can have several zones; the first one is its usual zone. Forms suggest these zones when
+                someone picks the state.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_state_timezone" name="State Time Zones" parent="contacts.menu_localisation"
+              action="action_state_timezone" sequence="30" groups="base.group_system"/>
+
+    <!-- Also from the state itself -->
+    <record id="view_country_state_form_tz" model="ir.ui.view">
+        <field name="name">res.country.state.form.wahy.tz</field>
+        <field name="model">res.country.state</field>
+        <field name="inherit_id" ref="base.view_country_state_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group" position="after">
+                <field name="wahy_timezone_ids" groups="base.group_system">
+                    <list editable="bottom">
+                        <field name="sequence" widget="handle"/>
+                        <field name="tz"/>
+                        <field name="display_label"/>
+                        <field name="area"/>
+                        <field name="active" widget="boolean_toggle"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_country_form_state_label" model="ir.ui.view">
+        <field name="name">res.country.form.wahy.state.label</field>
+        <field name="model">res.country</field>
+        <field name="inherit_id" ref="base.view_country_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="wahy_state_label"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,5 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Choices the form offers, managed here -->
+    <record id="view_reading_level_list" model="ir.ui.view">
+        <field name="name">wahy.reading.level.list</field>
+        <field name="model">wahy.reading.level</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_reading_levels" model="ir.actions.act_window">
+        <field name="name">مستويات القراءة في الاستمارة</field>
+        <field name="res_model">wahy.reading.level</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <record id="view_utm_source_list_signup" model="ir.ui.view">
+        <field name="name">utm.source.list.wahy.signup</field>
+        <field name="model">utm.source</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" default_order="wahy_signup_sequence, id">
+                <field name="wahy_signup_sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="wahy_signup_visible" widget="boolean_toggle"/>
+                <field name="wahy_signup_detail" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_signup_sources" model="ir.actions.act_window">
+        <field name="name">عرفونا منين: الاختيارات في الاستمارة</field>
+        <field name="res_model">utm.source</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_utm_source_list_signup"/>
+    </record>
+    <record id="view_subject_form_signup" model="ir.ui.view">
+        <field name="name">wahy.subject.signup.visible</field>
+        <field name="model">wahy.subject</field>
+        <field name="inherit_id" ref="wahy_operations.view_subject_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="wahy_signup_visible" widget="boolean_toggle"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_subject_form_signup_visible" model="ir.ui.view">
+        <field name="name">wahy.subject.form.signup.visible</field>
+        <field name="model">wahy.subject</field>
+        <field name="inherit_id" ref="wahy_operations.view_subject_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="wahy_signup_visible"/>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Registrations -->
     <record id="view_signup_list" model="ir.ui.view">
         <field name="name">wahy.signup.list</field>
@@ -41,7 +100,11 @@
                             <field name="parent_name" readonly="state not in ('draft', 'needs_review')"/>
                             <field name="email" readonly="state not in ('draft', 'needs_review')"/>
                             <field name="phone" readonly="1"/>
+                            <field name="phone_country_id" readonly="1" invisible="not phone_country_id"/>
+                            <field name="country_id" readonly="state != 'draft'"/>
+                            <field name="state_id" readonly="state != 'draft'"/>
                             <field name="timezone" readonly="state != 'draft'"/>
+                            <field name="conflict_note" invisible="not conflict_note" class="text-warning"/>
                             <field name="family_id" readonly="state != 'needs_review'" options="{'no_create': True}"/>
                             <field name="source" readonly="1"/>
                             <field name="self_student" readonly="1"/>
@@ -52,8 +115,9 @@
                             <field name="consent_version" invisible="not consent_given"/>
                             <field name="consent_text" invisible="not consent_given"/>
                             <field name="marketing_opt_in"/>
-                            <field name="heard_from" readonly="1"/>
-                            <field name="heard_other" readonly="1" invisible="heard_from != 'other'"/>
+                            <field name="heard_source_id" readonly="1"/>
+                            <field name="heard_from" readonly="1" invisible="not heard_from"/>
+                            <field name="heard_other" readonly="1" invisible="not heard_other"/>
                             <field name="touchpoint_id" readonly="1"/>
                         </group>
                     </group>
@@ -62,7 +126,8 @@
                             <field name="name"/>
                             <field name="age"/>
                             <field name="subject_id"/>
-                            <field name="level"/>
+                            <field name="level_id"/>
+                            <field name="level" optional="hide"/>
                             <field name="teacher_pref"/>
                             <field name="per_week"/>
                             <field name="preferred_times" optional="show"/>
@@ -179,8 +244,18 @@
                     <field name="wahy_signup_rate_limit"/>
                     <field name="wahy_signup_whatsapp_number" placeholder="+20..."/>
                 </setting>
-                <setting string="نص موافقة ولي الأمر" help="بيظهر في الاستمارة لو فيه طفل أقل من 13 سنة، وبيتسجل بنسخته مع كل تسجيل. لازم الإدارة تعتمده قبل التشغيل الفعلي.">
+                <setting string="نص موافقة ولي الأمر" help="بيظهر في الاستمارة لو فيه طالب أصغر من السن اللي تحت، وبيتسجل بنسخته مع كل تسجيل. لازم الإدارة تعتمده قبل التشغيل الفعلي.">
                     <field name="wahy_signup_consent_text" widget="text" class="w-100"/>
+                    <field name="wahy_signup_consent_age"/>
+                </setting>
+                <setting string="الاستمارة: الدولة وعدد الطلاب" help="الدولة اللي بتظهر أول ما الاستمارة تتفتح، وأقصى عدد طلاب في التسجيل الواحد.">
+                    <field name="wahy_signup_default_country_id" options="{'no_create': True}"/>
+                    <field name="wahy_signup_max_students"/>
+                </setting>
+                <setting string="الاستمارة: الاختيارات" help="الاختيارات دي بتظهر في الاستمارة من السيستم مباشرة. المواد من قايمة المواد (خانة 'في استمارة التسجيل')، وعدد الحصص من الباقات الشغالة، وتوقيت الولايات من Contacts.">
+                    <button name="%(wahy_signup.action_reading_levels)d" type="action" string="مستويات القراءة" class="btn-link" icon="fa-book"/>
+                    <button name="%(wahy_signup.action_signup_sources)d" type="action" string="عرفونا منين" class="btn-link" icon="fa-bullhorn"/>
+                    <button name="%(wahy_geo.action_state_timezone)d" type="action" string="توقيت الولايات" class="btn-link" icon="fa-clock-o"/>
                 </setting>
             </xpath>
         </field>

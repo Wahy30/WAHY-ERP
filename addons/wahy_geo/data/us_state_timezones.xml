@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- US states and territories and the IANA zones they use. Sources: IANA tz database (zone1970.tab, US
+     entries) and the US DOT time zone boundaries (49 CFR part 71). Loaded once: edits made in Odoo are kept on update.
+     Military mail codes (AA, AE, AP) have no time zone of their own and are left out. -->
+<odoo noupdate="1">
+    <record id="us_1_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_1"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_2_anchorage" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_2"/>
+        <field name="tz">America/Anchorage</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of Alaska</field>
+    </record>
+    <record id="us_2_juneau" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_2"/>
+        <field name="tz">America/Juneau</field>
+        <field name="sequence">20</field>
+        <field name="area">Juneau area</field>
+    </record>
+    <record id="us_2_sitka" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_2"/>
+        <field name="tz">America/Sitka</field>
+        <field name="sequence">30</field>
+        <field name="area">Sitka area</field>
+    </record>
+    <record id="us_2_metlakatla" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_2"/>
+        <field name="tz">America/Metlakatla</field>
+        <field name="sequence">40</field>
+        <field name="area">Annette Island</field>
+    </record>
+    <record id="us_2_yakutat" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_2"/>
+        <field name="tz">America/Yakutat</field>
+        <field name="sequence">50</field>
+        <field name="area">Yakutat</field>
+    </record>
+    <record id="us_2_nome" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_2"/>
+        <field name="tz">America/Nome</field>
+        <field name="sequence">60</field>
+        <field name="area">Western Alaska</field>
+    </record>
+    <record id="us_2_adak" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_2"/>
+        <field name="tz">America/Adak</field>
+        <field name="sequence">70</field>
+        <field name="area">Aleutian Islands west of 169.5W</field>
+    </record>
+    <record id="us_3_phoenix" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_3"/>
+        <field name="tz">America/Phoenix</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of Arizona, no daylight saving</field>
+    </record>
+    <record id="us_3_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_3"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">20</field>
+        <field name="area">Navajo Nation</field>
+    </record>
+    <record id="us_4_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_4"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_5_los_angeles" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_5"/>
+        <field name="tz">America/Los_Angeles</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_6_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_6"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_7_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_7"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_8_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_8"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_9_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_9"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_10_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_10"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of Florida</field>
+    </record>
+    <record id="us_10_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_10"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">20</field>
+        <field name="area">Panhandle west of the Apalachicola River</field>
+    </record>
+    <record id="us_11_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_11"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_12_honolulu" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_12"/>
+        <field name="tz">Pacific/Honolulu</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_13_boise" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_13"/>
+        <field name="tz">America/Boise</field>
+        <field name="sequence">10</field>
+        <field name="area">Southern Idaho</field>
+    </record>
+    <record id="us_13_los_angeles" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_13"/>
+        <field name="tz">America/Los_Angeles</field>
+        <field name="sequence">20</field>
+        <field name="area">Northern Idaho (panhandle)</field>
+    </record>
+    <record id="us_14_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_14"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_15_indianapolis" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_15"/>
+        <field name="tz">America/Indiana/Indianapolis</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of Indiana</field>
+    </record>
+    <record id="us_15_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_15"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">20</field>
+        <field name="area">Northwest and southwest corners</field>
+    </record>
+    <record id="us_16_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_16"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_17_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_17"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of Kansas</field>
+    </record>
+    <record id="us_17_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_17"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">20</field>
+        <field name="area">Four western counties</field>
+    </record>
+    <record id="us_18_louisville" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_18"/>
+        <field name="tz">America/Kentucky/Louisville</field>
+        <field name="sequence">10</field>
+        <field name="area">Eastern Kentucky</field>
+    </record>
+    <record id="us_18_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_18"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">20</field>
+        <field name="area">Western Kentucky</field>
+    </record>
+    <record id="us_19_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_19"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_20_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_20"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_21_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_21"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_22_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_22"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of Nebraska</field>
+    </record>
+    <record id="us_22_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_22"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">20</field>
+        <field name="area">Western Nebraska</field>
+    </record>
+    <record id="us_23_los_angeles" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_23"/>
+        <field name="tz">America/Los_Angeles</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of Nevada</field>
+    </record>
+    <record id="us_23_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_23"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">20</field>
+        <field name="area">West Wendover</field>
+    </record>
+    <record id="us_24_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_24"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_25_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_25"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_26_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_26"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_27_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_27"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_28_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_28"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_29_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_29"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of North Dakota</field>
+    </record>
+    <record id="us_29_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_29"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">20</field>
+        <field name="area">Southwest North Dakota</field>
+    </record>
+    <record id="us_30_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_30"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_31_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_31"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_32_los_angeles" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_32"/>
+        <field name="tz">America/Los_Angeles</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of Oregon</field>
+    </record>
+    <record id="us_32_boise" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_32"/>
+        <field name="tz">America/Boise</field>
+        <field name="sequence">20</field>
+        <field name="area">Malheur County</field>
+    </record>
+    <record id="us_33_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_33"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_34_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_34"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_35_detroit" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_35"/>
+        <field name="tz">America/Detroit</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of Michigan</field>
+    </record>
+    <record id="us_35_menominee" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_35"/>
+        <field name="tz">America/Menominee</field>
+        <field name="sequence">20</field>
+        <field name="area">Four counties on the Wisconsin border</field>
+    </record>
+    <record id="us_36_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_36"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_37_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_37"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_38_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_38"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_39_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_39"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_40_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_40"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_41_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_41"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_42_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_42"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+        <field name="area">Eastern South Dakota</field>
+    </record>
+    <record id="us_42_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_42"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">20</field>
+        <field name="area">Western South Dakota</field>
+    </record>
+    <record id="us_43_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_43"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+        <field name="area">Middle and West Tennessee</field>
+    </record>
+    <record id="us_43_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_43"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">20</field>
+        <field name="area">East Tennessee</field>
+    </record>
+    <record id="us_44_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_44"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of Texas</field>
+    </record>
+    <record id="us_44_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_44"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">20</field>
+        <field name="area">El Paso and Hudspeth counties</field>
+    </record>
+    <record id="us_45_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_45"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_46_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_46"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_47_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_47"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_48_los_angeles" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_48"/>
+        <field name="tz">America/Los_Angeles</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_49_new_york" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_49"/>
+        <field name="tz">America/New_York</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_50_chicago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_50"/>
+        <field name="tz">America/Chicago</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_51_denver" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_51"/>
+        <field name="tz">America/Denver</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_pr_puerto_rico" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_pr"/>
+        <field name="tz">America/Puerto_Rico</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_vi_st_thomas" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_vi"/>
+        <field name="tz">America/St_Thomas</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_gu_guam" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_gu"/>
+        <field name="tz">Pacific/Guam</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_mp_saipan" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_mp"/>
+        <field name="tz">Pacific/Saipan</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_as_pago_pago" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_as"/>
+        <field name="tz">Pacific/Pago_Pago</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="us_fm_chuuk" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_fm"/>
+        <field name="tz">Pacific/Chuuk</field>
+        <field name="sequence">10</field>
+        <field name="area">Chuuk and Yap</field>
+    </record>
+    <record id="us_fm_pohnpei" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_fm"/>
+        <field name="tz">Pacific/Pohnpei</field>
+        <field name="sequence">20</field>
+        <field name="area">Pohnpei</field>
+    </record>
+    <record id="us_fm_kosrae" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_fm"/>
+        <field name="tz">Pacific/Kosrae</field>
+        <field name="sequence">30</field>
+        <field name="area">Kosrae</field>
+    </record>
+    <record id="us_mh_majuro" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_mh"/>
+        <field name="tz">Pacific/Majuro</field>
+        <field name="sequence">10</field>
+        <field name="area">Most of the Marshall Islands</field>
+    </record>
+    <record id="us_mh_kwajalein" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_mh"/>
+        <field name="tz">Pacific/Kwajalein</field>
+        <field name="sequence">20</field>
+        <field name="area">Kwajalein</field>
+    </record>
+    <record id="us_pw_palau" model="wahy.state.timezone">
+        <field name="state_id" ref="base.state_us_pw"/>
+        <field name="tz">Pacific/Palau</field>
+        <field name="sequence">10</field>
+    </record>
+</odoo>

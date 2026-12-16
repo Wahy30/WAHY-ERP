@@ -13,7 +13,6 @@ family is, which students are new, and which times are requested:
 import hashlib
 import re
 
-import pytz
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -22,24 +21,39 @@ from odoo.addons.wahy_inbox.advice import clean
 from odoo.addons.wahy_inbox_agents.models.agents import arabic_label
 from odoo.addons.wahy_respondio.models.conversation import normalized_phone
 
+try:  # Odoo's own phone tools, built on the phonenumbers library
+    from odoo.addons.phone_validation.tools.phone_validation import phone_parse, phonenumbers
+except ImportError:  # pragma: no cover
+    phone_parse = phonenumbers = None
+
 from .preferred import clean_prefs, describe
 
 PARAM_CLOSED = "wahy_signup.closed"
 PARAM_RATE = "wahy_signup.rate_limit"
 PARAM_CONSENT = "wahy_signup.consent_text"
+PARAM_COUNTRY = "wahy_signup.default_country_id"
+PARAM_MAX_STUDENTS = "wahy_signup.max_students"
+PARAM_CONSENT_AGE = "wahy_signup.consent_age"
 DEFAULT_CONSENT = ("I am the parent or legal guardian of the students under 18 listed above. I agree that Wahy "
                    "Academy may "
                    "use these details to arrange and run their lessons, as described in the academy's privacy "
                    "policy.")
-# Academy policy: a parent or guardian agrees for every student under 18.
+# Academy policy: a parent or guardian agrees for every student under 18 (changeable in Settings).
 CONSENT_AGE = 18
 ADULT_AGE = 18
 MAX_STUDENTS = 5
+# Old registrations only: the form now takes reading levels from wahy.reading.level and sources from utm.source.
 LEVELS = [("new", "Just starting"), ("letters", "Knows the letters"), ("reads_help", "Reads with help"),
           ("reads", "Reads well"), ("fluent", "Fluent, wants tajweed or memorisation")]
 HEARD = [("facebook", "Facebook"), ("instagram", "Instagram"), ("google", "Google"), ("youtube", "YouTube"),
          ("tiktok", "TikTok"), ("friend", "A friend or family"), ("other", "Other")]
 PREFS = [("any", "No preference"), ("male", "Male teacher"), ("female", "Female teacher")]
+
+
+def _pref_selection(model):
+    """'No preference' plus one entry for each teacher gender the system knows (wahy.teacher.gender)."""
+    genders = model.env["wahy.teacher"]._fields["gender"]._description_selection(model.env)
+    return [("any", "No preference")] + [(key, f"{label} teacher") for key, label in genders]
 STATES = [("draft", "مسودة موظف"), ("submitted", "اتبعتت"), ("needs_review", "محتاجة مراجعة"),
           ("verified", "مؤكَّدة"), ("superseded", "اتلغت باستمارة أحدث")]
 SOURCES = [("public", "الاستمارة العامة"), ("chat_link", "رابط من الشات"), ("staff", "موظف من الشات")]
@@ -73,9 +87,15 @@ class Signup(models.Model):
 
     parent_name = fields.Char(string="الاسم", required=True)
     email = fields.Char(string="الإيميل")
-    phone = fields.Char(string="رقم الواتساب", help="بالصيغة الدولية، زي +12025550123")
+    phone = fields.Char(string="رقم الواتساب", help="بالصيغة الدولية E.164، زي +12025550123")
+    phone_country_id = fields.Many2one("res.country", string="دولة مفتاح الرقم", readonly=True)
+    country_id = fields.Many2one("res.country", string="الدولة")
+    state_id = fields.Many2one("res.country.state", string="الولاية / المحافظة",
+                               domain="[('country_id', '=?', country_id)]")
     timezone = fields.Char(string="المنطقة الزمنية")
-    heard_from = fields.Selection(HEARD, string="عرفونا منين")
+    heard_source_id = fields.Many2one("utm.source", string="عرفونا منين", readonly=True)
+    heard_from = fields.Selection(HEARD, string="عرفونا منين (قديم)")
+    conflict_note = fields.Text(string="اختلافات مع ملف الأسرة", readonly=True)
     heard_other = fields.Char(string="منين بالظبط")
     self_student = fields.Boolean(string="الطالب بيسجّل لنفسه")
 
@@ -94,6 +114,12 @@ class Signup(models.Model):
 
     _key_unique = models.Constraint("UNIQUE(submission_key)", "This form was already sent.")
 
+    @api.constrains("country_id", "state_id")
+    def _check_state_country(self):
+        for signup in self:
+            if signup.state_id and signup.state_id.country_id != signup.country_id:
+                raise ValidationError(_("The state must belong to the chosen country."))
+
     def _compute_requests(self):
         for signup in self:
             signup.request_ids = signup.student_ids.request_id
@@ -109,6 +135,100 @@ class Signup(models.Model):
     @api.model
     def _wahy_enabled(self):
         return not self.env["ir.config_parameter"].sudo().get_bool(PARAM_CLOSED)
+
+    @api.model
+    def _wahy_param_int(self, key, default):
+        value = self.env["ir.config_parameter"].sudo().get_int(key)
+        return value if value > 0 else default
+
+    @api.model
+    def _wahy_max_students(self):
+        return self._wahy_param_int(PARAM_MAX_STUDENTS, MAX_STUDENTS)
+
+    @api.model
+    def _wahy_consent_age(self):
+        return self._wahy_param_int(PARAM_CONSENT_AGE, CONSENT_AGE)
+
+    @api.model
+    def _wahy_default_country(self):
+        country = self.env["res.country"].sudo().browse(
+            self.env["ir.config_parameter"].sudo().get_int(PARAM_COUNTRY)).exists()
+        return country or self.env.ref("base.us", raise_if_not_found=False) or self.env["res.country"]
+
+    @api.model
+    def _wahy_per_week_options(self):
+        """Lessons a week the academy sells: the active packages' numbers (wahy.billing.package)."""
+        packages = self.env["wahy.billing.package"].sudo().search([("active", "=", True)])
+        return sorted({n for n in packages.mapped("lessons_per_week") if n and n > 0}) or list(range(1, 8))
+
+    @api.model
+    def _wahy_form_choices(self):
+        """Everything the form offers, read from the system each time the page opens."""
+        env = self.env(su=True)
+        Country = env["res.country"].with_context(lang="en_US")
+        countries = Country.search([])
+        subjects = env["wahy.subject"].with_context(lang="en_US").search(
+            [("active", "=", True), ("wahy_signup_visible", "=", True)])
+        sources = env["utm.source"].with_context(lang="en_US").search(
+            [("wahy_signup_visible", "=", True)], order="wahy_signup_sequence, id")
+        levels = env["wahy.reading.level"].with_context(lang="en_US").search([])
+        return {
+            "countries": [{"id": c.id, "name": c.name, "code": c.code, "dial": c.phone_code or 0,
+                           "flag": c.image_url or "", "states": bool(c.state_ids),
+                           "stateRequired": bool(c.state_required and c.state_ids),
+                           "stateLabel": c.wahy_state_label or "State / Province"} for c in countries],
+            "defaultCountry": self._wahy_default_country().id or False,
+            "subjects": [{"id": s.id, "name": s.name} for s in subjects],
+            "levels": [{"id": lv.id, "name": lv.name} for lv in levels],
+            "prefs": [{"id": k, "name": v} for k, v in _pref_selection(self)],
+            "heard": [{"id": src.id, "name": src.name, "detail": src.wahy_signup_detail} for src in sources],
+            "perWeek": self._wahy_per_week_options(),
+            "maxStudents": self._wahy_max_students(),
+            "consentAge": self._wahy_consent_age(),
+            "zones": env["wahy.state.timezone"].wahy_all_zones(),
+        }
+
+    @api.model
+    def wahy_parse_phone(self, number, dial_country=None):
+        """(E.164 number, country of its dialing code) or raises SignupError.
+
+        A number pasted with its + or 00 code is read as written; otherwise the chosen dialing code is used.
+        Checked with Odoo's phone tools (phonenumbers). This checks the format only, not who owns the number.
+        """
+        raw = " ".join(str(number or "").split())[:40]
+        digits = re.sub(r"[^\d+]", "", raw)
+        if digits.startswith("00"):
+            digits = "+" + digits[2:]
+        if not re.search(r"\d{4}", digits):
+            raise SignupError(_("Please enter your WhatsApp number."), code="phone")
+        Country = self.env["res.country"].sudo()
+        if phone_parse and phonenumbers:
+            region = dial_country.code if dial_country and not digits.startswith("+") else None
+            try:
+                parsed = phone_parse(digits, region)
+            except UserError:
+                parsed = None
+            if not parsed or not phonenumbers.is_valid_number(parsed):
+                raise SignupError(_("This WhatsApp number doesn't look right. Please check it and the country "
+                                    "code."), code="phone")
+            e164 = phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
+            code = phonenumbers.region_code_for_number(parsed)
+            country = Country.search([("code", "=", code)], limit=1) if code else Country
+            if dial_country and dial_country.phone_code == parsed.country_code:
+                country = dial_country
+            return e164, country
+        prefix = "" if digits.startswith("+") else f"+{dial_country.phone_code}" if dial_country else ""
+        e164 = normalized_phone(prefix + digits)
+        if not e164:
+            raise SignupError(_("This WhatsApp number doesn't look right. Please check it and the country "
+                                "code."), code="phone")
+        return e164, dial_country or Country
+
+    @api.model
+    def _wahy_families_with_phone(self, e164):
+        """Families already on this number, however it was typed on their contact (E.164 match)."""
+        return self.env["wahy.family"].sudo().with_context(active_test=False).search(
+            ["|", ("respondio_phone", "=", e164), ("partner_id.phone_sanitized", "=", e164)], limit=2)
 
     @api.model
     def _wahy_consent_text(self):
@@ -141,18 +261,38 @@ class Signup(models.Model):
         email = text("email", 120).lower()
         if not EMAIL.match(email):
             raise SignupError(_("Please enter a valid email address."))
-        phone = False
+        Country = self.env["res.country"].sudo()
+
+        def record(model, key):
+            value = payload.get(key)
+            return self.env[model].sudo().browse(int(value)).exists() if str(value or "").isdigit() \
+                else self.env[model].sudo()
+        country = record("res.country", "country_id")
+        if not country:
+            raise SignupError(_("Please choose the country you live in."), code="country")
+        state = record("res.country.state", "state_id")
+        if state and state.country_id != country:
+            raise SignupError(_("Please choose a state or province in %s.") % country.name, code="state")
+        if not state and country.state_required and country.state_ids:
+            raise SignupError(_("Please choose your %s.") % (country.wahy_state_label or "state").lower(),
+                              code="state")
+        phone, dial = False, Country
         if not link:
-            phone = normalized_phone(text("phone", 30))
-            if not phone:
-                raise SignupError(_("Please enter your WhatsApp number with the country code, like +1 202 555 0123."))
+            phone, dial = self.wahy_parse_phone(text("phone", 40), record("res.country", "phone_country_id")
+                                                or country)
         zone = text("timezone", 64)
-        if zone not in pytz.all_timezones_set:
-            zone = "America/New_York"
+        if not self.env["wahy.state.timezone"].wahy_is_zone(zone):
+            # Never fall back quietly to another zone: the trial times depend on it.
+            raise SignupError(_("Please choose your time zone."), code="timezone")
         self_student = bool(payload.get("self_student"))
         students = payload.get("students") or []
-        if not isinstance(students, list) or not 1 <= len(students) <= MAX_STUDENTS:
-            raise SignupError(_("Please add between one and five students."))
+        most = self._wahy_max_students()
+        if not isinstance(students, list) or not 1 <= len(students) <= most:
+            raise SignupError(_("Please add between one and %s students.") % most)
+        consent_age = self._wahy_consent_age()
+        per_week_ok = self._wahy_per_week_options()
+        prefs_ok = dict(_pref_selection(self))
+        Level = self.env["wahy.reading.level"].sudo()
         Subject = self.env["wahy.subject"].sudo()
         rows, minors = [], False
         for index, item in enumerate(students):
@@ -171,14 +311,17 @@ class Signup(models.Model):
             minors = minors or age < ADULT_AGE
             subject = Subject.browse(int(item.get("subject_id") or 0)).exists() if str(
                 item.get("subject_id") or "").isdigit() else Subject.browse()
-            if not subject or not subject.active:
+            if not subject or not subject.active or not subject.wahy_signup_visible:
                 raise SignupError(_("Please choose what %s wants to learn.") % name)
-            pref = item.get("teacher_pref") if item.get("teacher_pref") in dict(PREFS) else "any"
-            level = item.get("level") if item.get("level") in dict(LEVELS) else False
+            pref = item.get("teacher_pref") if item.get("teacher_pref") in prefs_ok else "any"
+            level = Level.browse(int(item.get("level"))).exists() if str(item.get("level") or "").isdigit() \
+                else Level
             try:
-                per_week = min(max(int(item.get("per_week") or 2), 1), 7)
+                per_week = int(item.get("per_week") or 0)
             except (TypeError, ValueError):
-                per_week = 2
+                per_week = 0
+            if per_week not in per_week_ok:
+                raise SignupError(_("Please choose how many classes a week %s would like.") % name)
             flexible = bool(item.get("flexible"))
             try:
                 prefs = [] if flexible else clean_prefs(item.get("prefs") or [])
@@ -188,7 +331,11 @@ class Signup(models.Model):
             callback = bool(item.get("callback"))
             if not callback and not slot:
                 raise SignupError(_("Please choose a trial time for %s, or ask us to call you.") % name)
-            row = {"name": name, "age": age, "subject_id": subject.id, "teacher_pref": pref, "level": level,
+            if callback and slot:
+                raise SignupError(_("For %s, please either pick a trial time or ask us to call you, not both.")
+                                  % name)
+            row = {"name": name, "age": age, "subject_id": subject.id, "teacher_pref": pref,
+                   "level_id": level.id or False, "level": level.code if level.code in dict(LEVELS) else False,
                    "memorized": str(item.get("memorized") or "")[:200], "per_week": per_week,
                    "preferred_times": describe(prefs, flexible) if (prefs or flexible)
                    else str(item.get("preferred_times") or "")[:300],
@@ -205,16 +352,20 @@ class Signup(models.Model):
                     raise SignupError(_("Please choose a trial time again."))
                 row.update(slot_teacher_id=teacher_id, slot_starts_at=starts_at)
             rows.append(row)
-        consent_needed = any(r["age"] < CONSENT_AGE for r in rows)
+        consent_needed = any(r["age"] < consent_age for r in rows)
         if consent_needed and not payload.get("consent"):
-            raise SignupError(_("A parent or guardian must agree before we can register a student under 18."),
-                              code="consent")
-        heard = payload.get("heard_from") if payload.get("heard_from") in dict(HEARD) else False
+            raise SignupError(_("A parent or guardian must agree before we can register a student under %s.")
+                              % consent_age, code="consent")
+        heard = record("utm.source", "heard_source_id")
+        if heard and not heard.wahy_signup_visible:
+            heard = heard.browse()
         utm = {key: str(payload.get(key))[:300] for key in UTM_KEYS if payload.get(key)}
         consent_text = self._wahy_consent_text() if payload.get("consent") else False
         return {
-            "parent_name": parent, "email": email, "phone": phone, "timezone": zone, "heard_from": heard,
-            "heard_other": text("heard_other", 120) if heard == "other" else False,
+            "parent_name": parent, "email": email, "phone": phone, "timezone": zone,
+            "country_id": country.id, "state_id": state.id or False, "phone_country_id": dial.id or False,
+            "heard_source_id": heard.id or False,
+            "heard_other": text("heard_other", 120) if heard.wahy_signup_detail else False,
             "self_student": self_student, "students": rows, "utm": utm or False,
             "consent_given": bool(payload.get("consent")), "consent_text": consent_text,
             "consent_version": self._wahy_consent_version(consent_text) if consent_text else False,
@@ -242,8 +393,7 @@ class Signup(models.Model):
             source = "chat_link"
             values["phone"] = family.respondio_phone or family.phone or False
         else:
-            matches = self.env["wahy.family"].sudo().with_context(active_test=False).search(
-                [("respondio_phone", "=", values["phone"])], limit=2)
+            matches = self._wahy_families_with_phone(values["phone"])
             if matches:
                 # Never change or show an existing family from the public form.
                 family = matches if len(matches) == 1 else self.env["wahy.family"]
@@ -274,8 +424,10 @@ class Signup(models.Model):
         self.ensure_one()
         family = self.env["wahy.family"].sudo().create({
             "name": self.parent_name, "phone": self.phone, "email": self.email, "language": "en",
-            "timezone": self.timezone, "registration_state": "verified",
+            "timezone": self.timezone, "country_id": self.country_id.id or False, "registration_state": "verified",
             "marketing_opt_out": not self.marketing_opt_in, "notes": _("Sign-up form %s") % self.name})
+        if self.state_id:
+            family.partner_id.state_id = self.state_id
         return family
 
     def _wahy_apply(self, family, from_staff=False):
@@ -283,15 +435,31 @@ class Signup(models.Model):
         self.ensure_one()
         family = family.sudo()
         # Fill only what the family record doesn't have; never its number or name.
-        fill = {}
-        if not family.email and self.email:
-            fill["email"] = self.email
-        if not family.timezone and self.timezone:
-            fill["timezone"] = self.timezone
+        fill, differ = {}, []
+        partner = family.partner_id
+        for label, mine, theirs, key in (
+                (_("الإيميل"), self.email, family.email, "email"),
+                (_("المنطقة الزمنية"), self.timezone, family.timezone, "timezone"),
+                (_("الدولة"), self.country_id, family.country_id, "country_id")):
+            if mine and not theirs:
+                fill[key] = mine.id if hasattr(mine, "id") else mine
+            elif mine and theirs and mine != theirs and not (key == "email" and mine.lower() == theirs.lower()):
+                differ.append(f"{label}: {getattr(theirs, 'name', theirs)} ← {getattr(mine, 'name', mine)}")
         if not family.language:
             fill["language"] = "en"
         if fill:
             family.write(fill)
+        if self.state_id and not partner.state_id and (partner.country_id or self.country_id) == self.country_id:
+            partner.state_id = self.state_id
+        elif self.state_id and partner.state_id and partner.state_id != self.state_id:
+            differ.append(f"{_('الولاية')}: {partner.state_id.name} ← {self.state_id.name}")
+        if differ and not from_staff:
+            # The family's file stays as it is; staff decide which is right.
+            self.conflict_note = "\n".join(differ)
+            owner = family.owner_id or self.env.ref("base.user_admin")
+            text = _("%(reg)s: بيانات في الاستمارة مختلفة عن ملف الأسرة، والملف ما اتغيرش.\n%(diff)s",
+                     reg=self.name, diff=self.conflict_note)
+            self.activity_schedule("mail.mail_activity_data_todo", summary=text[:120], note=text, user_id=owner.id)
         # A newer form replaces any open staff draft for this family.
         drafts = self.sudo().search([("family_id", "=", family.id), ("state", "=", "draft"), ("id", "!=", self.id)])
         if drafts and not from_staff:
@@ -310,8 +478,8 @@ class Signup(models.Model):
             line.child_id = child
             if line.preferred_time_ids or line.flexible:
                 child._wahy_set_preferences([(t.weekday, t.start_hour, t.end_hour) for t in line.preferred_time_ids],
-                                            line.preferred_time_ids[:1].timezone or self.timezone or family.timezone
-                                            or "America/New_York", line.flexible)
+                                            line.preferred_time_ids[:1].timezone or self.timezone or family.timezone,
+                                            line.flexible)
             if line.callback or from_staff:
                 if line.callback:
                     line.followup_id = self.env["wahy.followup"]._wahy_callback(
@@ -324,10 +492,10 @@ class Signup(models.Model):
             self._wahy_ask_review()
         if from_staff:
             # Staff can't give the parent's agreement: a student under 18 added by staff waits for the parent.
-            minors = any(line.age < CONSENT_AGE for line in self.student_ids)
+            minors = any(line.age < self._wahy_consent_age() for line in self.student_ids)
             family.registration_state = "pending" if minors or family.registration_state != "verified" \
                 else "verified"
-        elif self.consent_given or not any(line.age < CONSENT_AGE for line in self.student_ids):
+        elif self.consent_given or not any(line.age < self._wahy_consent_age() for line in self.student_ids):
             family.registration_state = "verified"
         else:
             family.registration_state = "pending"
@@ -416,10 +584,11 @@ class SignupStudent(models.Model):
     name = fields.Char(required=True, string="الاسم")
     age = fields.Integer(string="السن")
     subject_id = fields.Many2one("wahy.subject", string="المادة")
-    level = fields.Selection(LEVELS, string="المستوى")
+    level_id = fields.Many2one("wahy.reading.level", string="مستوى القراءة")
+    level = fields.Selection(LEVELS, string="المستوى (قديم)")
     memorized = fields.Char(string="المحفوظ")
     per_week = fields.Integer(string="حصص في الأسبوع", default=2)
-    teacher_pref = fields.Selection(PREFS, string="المعلم", default="any")
+    teacher_pref = fields.Selection(_pref_selection, string="المعلم", default="any")
     preferred_times = fields.Char(string="أوقات مناسبة")
     flexible = fields.Boolean(string="أي وقت مناسب")
     preferred_time_ids = fields.One2many("wahy.preferred.time", "signup_student_id", string="الأوقات المناسبة")
@@ -463,7 +632,9 @@ class SignupStudent(models.Model):
         if not free:
             raise SignupError(_("Sorry, the time you chose for %s was just taken. Please choose another.")
                               % self.name, code="slot_taken")
-        zone = self.signup_id.timezone or family.timezone or "America/New_York"
+        zone = self.signup_id.timezone or family.timezone
+        if not zone:
+            raise SignupError(_("Please choose your time zone."), code="timezone")
         try:
             request = Request._flow().create({
                 "name": f"تجربة · {self.child_id.name} · {arabic_label(self.slot_starts_at, 'Africa/Cairo')}",
@@ -487,5 +658,5 @@ class SignupStudent(models.Model):
         if self.preferred_times:
             parts.append(_("Times that suit them: %s") % self.preferred_times)
         if self.teacher_pref in ("male", "female"):
-            parts.append(dict(PREFS)[self.teacher_pref])
+            parts.append(dict(_pref_selection(self))[self.teacher_pref])
         return "\n".join(parts)

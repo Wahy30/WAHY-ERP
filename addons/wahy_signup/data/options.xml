@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The form's starting choices. Loaded once: changes made in Odoo are kept on update. -->
+<odoo noupdate="1">
+    <record id="level_new" model="wahy.reading.level"><field name="name">Just starting</field><field name="code">new</field><field name="sequence">10</field></record>
+    <record id="level_letters" model="wahy.reading.level"><field name="name">Knows the letters</field><field name="code">letters</field><field name="sequence">20</field></record>
+    <record id="level_reads_help" model="wahy.reading.level"><field name="name">Reads with help</field><field name="code">reads_help</field><field name="sequence">30</field></record>
+    <record id="level_reads" model="wahy.reading.level"><field name="name">Reads well</field><field name="code">reads</field><field name="sequence">40</field></record>
+    <record id="level_fluent" model="wahy.reading.level"><field name="name">Fluent, wants tajweed or memorisation</field><field name="code">fluent</field><field name="sequence">50</field></record>
+
+    <record id="source_tiktok" model="utm.source"><field name="name">TikTok</field><field name="wahy_signup_visible" eval="True"/><field name="wahy_signup_sequence">50</field></record>
+    <record id="source_friend" model="utm.source"><field name="name">A friend or family</field><field name="wahy_signup_visible" eval="True"/><field name="wahy_signup_sequence">60</field></record>
+    <record id="source_other" model="utm.source"><field name="name">Other</field><field name="wahy_signup_visible" eval="True"/><field name="wahy_signup_sequence">70</field><field name="wahy_signup_detail" eval="True"/></record>
+</odoo>

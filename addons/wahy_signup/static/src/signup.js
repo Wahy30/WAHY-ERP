@@ -18,12 +18,20 @@
         const params = new URLSearchParams(window.location.search);
         const utmKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "campaign_id",
             "adset_id", "ad_id", "fbclid", "gclid", "gbraid", "wbraid", "ttclid", "sccid"];
-        const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "America/New_York";
-        const zones = (cfg.zones || []).slice();
-        if (tz && !zones.some((z) => z.id === tz)) {
-            zones.unshift({id: tz, name: tz.replace(/_/g, " ")});
+        // The device's own zone is only a suggestion: it is used when the system knows it and it fits the place.
+        let device = "";
+        try {
+            device = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        } catch (e) {
+            device = "";
         }
+        const zones = cfg.zones || [];
+        const countries = cfg.countries || [];
         const consentAge = Number(cfg.consentAge) || 18;
+        const maxStudents = Number(cfg.maxStudents) || 5;
+        const perWeekOptions = (cfg.perWeek || []).map(String);
+        const defaultPerWeek = perWeekOptions.includes("2") ? "2" : perWeekOptions[0];
+        const startCountry = String(cfg.defaultCountry || (countries[0] && countries[0].id) || "");
         // Answers are kept in this tab, so a lost connection or a reload doesn't lose them.
         const storeKey = "wahy-join:" + (cfg.token || "public");
         const steps = ["About you", "Students", "Learning", "Trial time", "Review"];
@@ -32,11 +40,17 @@
         const prefilled = (prefill.students || []).map((p) => Object.assign(blank(), {name: p.name || "",
             age: p.age ? String(p.age) : ""}));
         const state = Object.assign({
-            step: 0, self: false, parent: prefill.parent_name || "", email: prefill.email || "", code: "+1", phone: "", tz: tz,
+            step: 0, self: false, parent: prefill.parent_name || "", email: prefill.email || "",
+            country: startCountry, region: "", dial: startCountry, dialManual: false, phone: "", e164: "",
+            tz: "", tzManual: false,
             students: prefilled.length ? prefilled : [blank()], heard: "", heardOther: "", consent: false,
             marketing: false, key: (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
                 : String(Date.now()) + Math.random().toString(16).slice(2),
-        }, saved || {}, {sending: false, done: false, error: "", slots: {}, slotsErr: {}});
+        }, saved || {}, {sending: false, done: false, error: "", notice: "", slots: {}, slotsErr: {}, checking: false,
+            geo: null, geoErr: false});
+        if (!countries.some((c) => String(c.id) === String(state.country))) state.country = startCountry;
+        if (!countries.some((c) => String(c.id) === String(state.dial))) state.dial = state.country;
+        if (state.tz && !zones.some((z) => z.id === state.tz)) state.tz = "";
         state.students = (state.students || []).map((s) => Object.assign(blank(), s, {
             prefs: Array.isArray(s.prefs) ? s.prefs : []}));
         if (!state.students.length) {
@@ -63,7 +77,8 @@
         function save() {
             try {
                 const keep = {step: state.step, self: state.self, parent: state.parent, email: state.email,
-                    code: state.code, phone: state.phone, tz: state.tz, heard: state.heard,
+                    country: state.country, region: state.region, dial: state.dial, dialManual: state.dialManual,
+                    phone: state.phone, tz: state.tz, tzManual: state.tzManual, heard: state.heard,
                     heardOther: state.heardOther, marketing: state.marketing, key: state.key,
                     students: state.students.map((s) => Object.assign({}, s, {slot: null}))};
                 window.sessionStorage.setItem(storeKey, JSON.stringify(keep));
@@ -86,7 +101,7 @@
         }
         function hourLabel(v) {
             const [h, m] = v.split(":").map(Number);
-            if (h === 24) return "12:00 midnight";
+            if (h === 24) return "12:00 AM";
             return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
         }
         function minutes(v) {
@@ -122,15 +137,60 @@
                 ${rows}${copy}`}</fieldset>`;
         }
         function zoneName(id) {
-            const z = zones.find((x) => x.id === id);
-            return z ? z.name : id;
+            const z = zones.find((x) => x.id === id) || ((state.geo && state.geo.zones) || []).find((x) => x.id === id);
+            return z ? z.name : (id || "");
         }
-        function zoneSelect(idAttr) {
-            return `<label>Your time zone<select id="${idAttr}">${options(zones, state.tz)}</select></label>`;
+        function country(id) {
+            return countries.find((c) => String(c.id) === String(id)) || null;
+        }
+        function flag(c) {
+            return c && c.flag ? `<img class="wj-flag" src="${esc(c.flag)}" alt="" loading="lazy" width="20" height="14"/>` : "";
+        }
+        function localTime(zone) {
+            if (!zone) return "";
+            try {
+                return new Intl.DateTimeFormat("en-US", {timeZone: zone, weekday: "short", hour: "numeric",
+                    minute: "2-digit"}).format(new Date());
+            } catch (e) {
+                return "";
+            }
+        }
+        // A searchable list: a button that shows the choice, and a search box over the system's own list.
+        function picker(key, label, items, value, emptyText) {
+            const chosen = items.find((x) => String(x.id) === String(value));
+            return `<div class="wj-pick" data-pick="${key}"><span class="wj-pick-label" id="wj-${key}-label">${esc(label)}</span>
+                <button type="button" class="wj-pick-btn" id="wj-${key}" aria-haspopup="listbox" aria-expanded="false"
+                    aria-labelledby="wj-${key}-label wj-${key}">${chosen ? (chosen.flagHtml || "") + "<span>" + esc(chosen.name)
+                    + (chosen.sub ? ' <span class="wj-soft">' + esc(chosen.sub) + "</span>" : "") + "</span>"
+                    : '<span class="wj-soft">' + esc(emptyText || "Choose") + "</span>"}</button>
+                <div class="wj-pick-pop" hidden><input type="search" class="wj-pick-search" placeholder="Search"
+                    aria-label="Search ${esc(label)}" autocomplete="off"/><ul class="wj-pick-list" role="listbox"
+                    aria-labelledby="wj-${key}-label"></ul></div></div>`;
+        }
+        const pickItems = {
+            country: () => countries.map((c) => ({id: c.id, name: c.name, flagHtml: flag(c),
+                find: c.name + " " + c.code + " +" + c.dial})),
+            dial: () => countries.filter((c) => c.dial).map((c) => ({id: c.id, name: "+" + c.dial, sub: c.name,
+                flagHtml: flag(c), find: c.name + " " + c.code + " +" + c.dial})),
+            region: () => ((state.geo && state.geo.states) || []).map((st) => ({id: st.id, name: st.name,
+                find: st.name + " " + (st.code || "")})),
+            tz: () => {
+                const near = (state.geo && state.geo.zones) || [];
+                const seen = new Set(near.map((z) => z.id));
+                return near.map((z) => ({id: z.id, name: z.name, sub: z.area || "", find: z.id + " " + z.name}))
+                    .concat(zones.filter((z) => !seen.has(z.id)).map((z) => ({id: z.id, name: z.name,
+                        find: z.id + " " + z.name, far: true})));
+            },
+        };
+        pickItems["tz-trial"] = pickItems.tz;
+        function tzBlock(key) {
+            const now = localTime(state.tz);
+            return picker(key, "Your time zone", pickItems.tz(), state.tz, "Choose your time zone")
+                + `<p class="wj-note wj-clock" aria-live="off">${now ? "Your local time now: <strong>" + esc(now) + "</strong>" : ""}</p>`;
         }
 
         function blank() {
-            return {name: "", age: "", subject: "", level: "", memorized: "", perWeek: "2", pref: "any",
+            return {name: "", age: "", subject: "", level: "", memorized: "", perWeek: defaultPerWeek, pref: "any",
                 prefs: [], flexible: false, slot: null, callback: false};
         }
         function esc(v) {
@@ -155,24 +215,34 @@
         }
 
         function viewAbout() {
+            const c = country(state.country);
+            const geo = state.geo;
+            const regionLabel = (geo && geo.stateLabel) || (c && c.stateLabel) || "State / Province";
+            const regions = geo ? geo.states : [];
+            const region = !geo ? `<p class="wj-note" aria-live="polite">Loading…</p>`
+                : regions.length ? picker("region", regionLabel + (geo.stateRequired ? "" : " (optional)"), pickItems.region(),
+                    state.region, "Choose") : "";
             const phone = cfg.maskedPhone
                 ? `<p class="wj-note">Registering for the WhatsApp number ending ${esc(cfg.maskedPhone.slice(-4))}.</p>`
-                : `<label>WhatsApp number<span class="wj-row"><select id="wj-code" aria-label="Country code">${
-                    ["+1", "+44", "+61", "+64", "+971", "+966", "+974", "+965", "+20", "+49", "+33", "+31", "+46",
-                        "+47", "+353", "+27", "+234", "+92", "+91", "+60", "+65", "+90"].map((c) =>
-                        `<option${c === state.code ? " selected" : ""}>${c}</option>`).join("")
-                }</select><input id="wj-phone" type="tel" inputmode="tel" autocomplete="tel-national" value="${esc(state.phone)}" placeholder="202 555 0123"/></span></label>`;
+                : `<div class="wj-phone"><span class="wj-pick-label">WhatsApp number</span><div class="wj-row">
+                    ${picker("dial", "Country code", pickItems.dial(), state.dial, "Code")}
+                    <input id="wj-phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(state.phone)}"
+                        aria-label="WhatsApp number" placeholder="Number"/></div>
+                    <p class="wj-note">You can paste the full number with its country code.</p></div>`;
             return `
                 ${cfg.expired ? `<p class="wj-note wj-warn">That link has expired or was already used. Please fill in the form below.</p>` : ""}
                 <fieldset class="wj-choice"><legend>Who is registering?</legend>
                     <label><input type="radio" name="wj-who" value="parent"${state.self ? "" : " checked"}/> I'm a parent registering my children</label>
                     <label><input type="radio" name="wj-who" value="self"${state.self ? " checked" : ""}/> I'm an adult registering myself</label>
                 </fieldset>
-                <label>Your full name<input id="wj-parent" autocomplete="name" value="${esc(state.parent)}"/></label>
+                <label>Full name<input id="wj-parent" autocomplete="name" value="${esc(state.parent)}"/></label>
                 <label>Email<input id="wj-email" type="email" autocomplete="email" value="${esc(state.email)}"/></label>
+                ${picker("country", "Country you live in", pickItems.country(), state.country, "Choose your country")}
+                ${region}
                 ${phone}
-                ${zoneSelect("wj-tz")}
-                <p class="wj-note">Trial times are shown in this time zone. Change it if it isn't where the student lives.</p>`;
+                ${tzBlock("tz")}
+                ${state.notice ? `<p class="wj-note wj-warn" role="status">${esc(state.notice)}</p>` : ""}
+                <p class="wj-note">Trial times are shown in this time zone.</p>`;
         }
         function viewStudents() {
             return state.students.map((s, i) => `
@@ -183,7 +253,7 @@
                         <label>${state.self ? "Your name as the student" : "Name"}<input data-f="name" value="${esc(s.name)}"/></label>
                         <label>Age<input data-f="age" type="number" inputmode="numeric" min="3" max="99" value="${esc(s.age)}"/></label>
                     </div>
-                </div>`).join("") + (state.self || state.students.length >= 5 ? "" :
+                </div>`).join("") + (state.self || state.students.length >= maxStudents ? "" :
                 `<button type="button" class="wj-add" id="wj-add">Add another child</button>`);
         }
         function viewLearning() {
@@ -194,8 +264,8 @@
                         <label>What to learn<select data-f="subject">${options(cfg.subjects || [], s.subject, "Choose")}</select></label>
                         <label>Reading level<select data-f="level">${options(cfg.levels || [], s.level, "Choose")}</select></label>
                         <label>Already memorised (optional)<input data-f="memorized" value="${esc(s.memorized)}" placeholder="e.g. Juz Amma"/></label>
-                        <label>Classes a week<select data-f="perWeek">${[1, 2, 3, 4, 5].map((n) =>
-                            `<option${String(n) === String(s.perWeek) ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+                        <label>Classes a week<select data-f="perWeek">${perWeekOptions.map((n) =>
+                            `<option${n === String(s.perWeek) ? " selected" : ""}>${n}</option>`).join("")}</select></label>
                         <label>Teacher<select data-f="pref">${options(cfg.prefs || [], s.pref)}</select></label>
                     </div>
                     ${viewTimes(s, i)}
@@ -208,7 +278,7 @@
                 + esc(t.teacherId) + "|" + esc(t.startsAt) + '" aria-pressed="' + on + '">' + esc(t.label) + "</button>";
         }
         function viewTrial() {
-            const head = `<div class="wj-zone">${zoneSelect("wj-tz-trial")}</div>`;
+            const head = `<div class="wj-zone">${tzBlock("tz-trial")}${state.notice ? `<p class="wj-note wj-warn" role="status">${esc(state.notice)}</p>` : ""}</div>`;
             return head + state.students.map((s, i) => {
                 const list = state.slots[i];
                 let body;
@@ -234,12 +304,18 @@
                 const found = (list || []).find((x) => String(x.id) === String(id));
                 return found ? found.name : "";
             };
-            const phone = cfg.maskedPhone ? "Number ending " + cfg.maskedPhone.slice(-4) : state.code + " " + state.phone;
+            const dial = country(state.dial);
+            const phone = cfg.maskedPhone ? "Number ending " + cfg.maskedPhone.slice(-4)
+                : state.e164 || ((dial ? "+" + dial.dial + " " : "") + state.phone);
+            const c = country(state.country);
+            const region = ((state.geo && state.geo.states) || []).find((x) => String(x.id) === String(state.region));
+            const now = localTime(state.tz);
             const contact = `<dl class="wj-dl">
                 <dt>Name</dt><dd>${esc(state.parent)}</dd>
                 <dt>Email</dt><dd>${esc(state.email)}</dd>
+                <dt>Country</dt><dd>${esc(c ? c.name : "")}${region ? ", " + esc(region.name) : ""}</dd>
                 <dt>WhatsApp</dt><dd>${esc(phone)}</dd>
-                <dt>Time zone</dt><dd>${esc(zoneName(state.tz))}</dd></dl>`;
+                <dt>Time zone</dt><dd>${esc(zoneName(state.tz))}${now ? " · now " + esc(now) : ""}</dd></dl>`;
             const rows = state.students.map((s) => {
                 const when = s.callback || !s.slot ? "We'll call you to find a time" : s.slot.label;
                 return `<li><strong>${esc(s.name)}</strong>, age ${esc(s.age)}
@@ -256,7 +332,7 @@
                 <h3>${state.self ? "Your lessons" : "Students"}</h3>
                 <ul class="wj-summary">${rows}</ul>
                 <label>How did you hear about us?<select id="wj-heard">${options(cfg.heard || [], state.heard, "Choose")}</select></label>
-                ${state.heard === "other" ? `<label>Where?<input id="wj-heard-other" value="${esc(state.heardOther)}"/></label>` : ""}
+                ${(cfg.heard || []).some((h) => String(h.id) === String(state.heard) && h.detail) ? `<label>Where?<input id="wj-heard-other" value="${esc(state.heardOther)}"/></label>` : ""}
                 ${anyMinor() ? `<label class="wj-check wj-consent"><input type="checkbox" id="wj-consent"${state.consent ? " checked" : ""}/> ${esc(cfg.consent || "")}</label>` : ""}
                 <label class="wj-check"><input type="checkbox" id="wj-marketing"${state.marketing ? " checked" : ""}/> Send me occasional news and offers from Wahy Academy (optional).</label>
                 <p class="wj-note">Nothing is booked yet. Our team confirms the trial, then you get an email${cfg.whatsapp ? " and a WhatsApp message" : ""}.</p>`;
@@ -280,7 +356,7 @@
                 ${state.error ? `<p class="wj-error" role="alert">${esc(state.error)}</p>` : ""}
                 <div class="wj-nav">
                     ${state.step ? `<button type="button" class="wj-btn wj-ghost" id="wj-back">Back</button>` : "<span></span>"}
-                    <button type="submit" class="wj-btn" ${state.sending || (state.step === 3 && loading()) ? "disabled" : ""}>${state.step === 4 ? (state.sending ? "Sending…" : "Send registration") : (state.step === 3 && loading() ? "Loading times…" : "Next")}</button>
+                    <button type="submit" class="wj-btn" ${state.sending || state.checking || (state.step === 0 && !state.geo) || (state.step === 3 && loading()) ? "disabled" : ""}>${state.step === 4 ? (state.sending ? "Sending…" : "Send registration") : state.checking ? "Checking…" : (state.step === 3 && loading() ? "Loading times…" : "Next")}</button>
                 </div></form>`;
             bind();
             save();
@@ -293,12 +369,10 @@
                 state.self = !!who && who.value === "self";
                 state.parent = (q("#wj-parent") || {}).value || "";
                 state.email = (q("#wj-email") || {}).value || "";
-                if (q("#wj-tz")) {
-                    state.tz = q("#wj-tz").value;
-                }
-                if (q("#wj-code")) {
-                    state.code = q("#wj-code").value;
-                    state.phone = q("#wj-phone").value;
+                if (q("#wj-phone")) {
+                    const typed = q("#wj-phone").value;
+                    if (typed !== state.phone) state.e164 = "";
+                    state.phone = typed;
                 }
                 if (state.self) {
                     state.students = [Object.assign(state.students[0] || blank(), {name: state.students[0] && state.students[0].name || state.parent})];
@@ -327,7 +401,11 @@
             if (state.step === 0) {
                 if (state.parent.trim().length < 2) return "Please enter your full name.";
                 if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(state.email.trim())) return "Please enter a valid email address.";
+                if (!country(state.country)) return "Please choose the country you live in.";
+                if (!state.geo) return "Still loading. Please wait a moment.";
+                if (state.geo.stateRequired && !state.region) return `Please choose your ${(state.geo.stateLabel || "state").toLowerCase()}.`;
                 if (!cfg.maskedPhone && state.phone.replace(/\D/g, "").length < 6) return "Please enter your WhatsApp number.";
+                if (!state.tz) return "Please choose your time zone.";
             }
             if (state.step === 1) {
                 for (const s of state.students) {
@@ -378,6 +456,13 @@
             state.slotsErr[i] = false;
             post("/join/slots", {subject_id: s.subject, pref: s.pref, tz: state.tz,
                 prefs: JSON.stringify(s.flexible ? [] : s.prefs), flexible: s.flexible ? "1" : ""}).then((res) => {
+                if (res && res.status === "timezone") {
+                    state.tz = "";
+                    state.step = 0;
+                    state.error = res.message || "Please choose your time zone again.";
+                    render();
+                    return;
+                }
                 if (!res || res.status === "network" || !Array.isArray(res.slots)) {
                     // A lost connection is not "no times": keep the answers and offer to try again.
                     state.slotsErr[i] = true;
@@ -400,8 +485,9 @@
             render();
             const payload = {
                 submission_key: state.key, token: cfg.token || "", parent_name: state.parent.trim(), email: state.email.trim(),
-                phone: cfg.maskedPhone ? "" : state.code + state.phone.replace(/[^\d]/g, ""),
-                timezone: state.tz, self_student: state.self, heard_from: state.heard, heard_other: state.heardOther,
+                phone: cfg.maskedPhone ? "" : (state.e164 || state.phone), phone_country_id: state.dial || "",
+                country_id: state.country || "", state_id: state.region || "",
+                timezone: state.tz, self_student: state.self, heard_source_id: state.heard, heard_other: state.heardOther,
                 consent: state.consent, marketing: state.marketing, landing_page: window.location.pathname,
                 students: state.students.map((s) => ({
                     name: s.name.trim(), age: Number(s.age), subject_id: s.subject, level: s.level,
@@ -438,6 +524,185 @@
             });
         }
 
+        function hideError() {
+            if (!state.error) return;
+            state.error = "";
+            const box = root.querySelector(".wj-error");
+            if (box) box.remove();
+        }
+        function loadGeo(keepRegion) {
+            const asked = String(state.country) + "|" + String(state.region);
+            state.geoErr = false;
+            if (!keepRegion) state.geo = null;
+            post("/join/geo", {country_id: state.country, state_id: state.region, device: device}).then((res) => {
+                if (asked !== String(state.country) + "|" + String(state.region)) return;
+                if (!res || res.status !== "ok") {
+                    state.geoErr = true;
+                    state.geo = {states: [], zones: [], stateLabel: "State / Province", stateRequired: false,
+                        scope: "all", pick: false, why: false};
+                } else {
+                    state.geo = res;
+                }
+                if (state.region && !state.geo.states.some((x) => String(x.id) === String(state.region))) {
+                    state.region = "";
+                }
+                suggestZone();
+                if (state.step === 0 || state.step === 4) {
+                    readInputs();
+                    render();
+                }
+            });
+        }
+        // The suggested zone fills the box only while the parent hasn't chosen one; their own choice is kept,
+        // with a note when it doesn't fit the place they chose.
+        function suggestZone() {
+            const geo = state.geo;
+            if (!geo) return;
+            const fits = geo.scope === "all" || geo.zones.some((z) => z.id === state.tz);
+            if (state.tzManual && state.tz) {
+                state.notice = fits ? "" : `Your time zone, ${zoneName(state.tz)}, isn't one used in the place you chose. Please check it.`;
+                return;
+            }
+            if (geo.pick) {
+                setZone(geo.pick, false);
+                state.notice = geo.why === "state_many"
+                    ? "This area uses more than one time zone. We chose " + zoneName(geo.pick) + "; change it if it isn't yours."
+                    : "";
+            } else if (!fits) {
+                setZone("", false);
+                state.notice = geo.zones.length > 1 ? "Please choose your time zone from the list." : "";
+            }
+        }
+        function setZone(id, manual) {
+            const changed = id !== state.tz;
+            state.tz = id;
+            if (manual) state.tzManual = true;
+            if (!changed) return;
+            // Times shown and picked belong to the old zone, so they are looked up again.
+            const hadPick = state.students.some((s) => s.slot);
+            state.students.forEach((s) => {
+                s.slot = null;
+            });
+            state.slots = {};
+            state.slotsErr = {};
+            if (hadPick) state.notice = "You changed the time zone, so the trial times were updated. Please pick the times again.";
+            if (state.step === 3) loadSlots();
+        }
+        function checkPhone(fromPaste) {
+            const raw = state.phone.trim();
+            const intl = /^(\+|00)/.test(raw);
+            return post("/join/phone", {phone: raw, phone_country_id: intl ? "" : state.dial}).then((res) => {
+                if (res && res.status === "ok") {
+                    state.e164 = res.e164;
+                    const c = country(res.countryId);
+                    if (intl && c) {
+                        // Keep the number as typed, minus the code now shown in the code box.
+                        state.dial = String(c.id);
+                        state.dialManual = true;
+                        state.phone = res.e164.slice(String(c.dial).length + 1);
+                    }
+                    return "";
+                }
+                if (fromPaste) return "";
+                if (res && res.status === "network") return "We couldn't reach Wahy Academy. Your answers are kept. Please check your connection and try again.";
+                return (res && res.message) || "This WhatsApp number doesn't look right.";
+            });
+        }
+        function choose(key, value) {
+            readInputs();
+            if (key === "country") {
+                if (String(value) === String(state.country)) return;
+                state.country = String(value);
+                state.region = "";
+                if (!state.dialManual) {
+                    state.dial = String(value);
+                    state.e164 = "";
+                }
+                loadGeo(false);
+            } else if (key === "region") {
+                state.region = String(value);
+                loadGeo(true);
+            } else if (key === "dial") {
+                state.dial = String(value);
+                state.dialManual = true;
+                state.e164 = "";
+            } else {
+                state.notice = "";
+                setZone(String(value), true);
+            }
+            hideError();
+            render();
+        }
+        function bindPicker(box) {
+            const key = box.dataset.pick;
+            const btn = box.querySelector(".wj-pick-btn");
+            const pop = box.querySelector(".wj-pick-pop");
+            const search = box.querySelector(".wj-pick-search");
+            const list = box.querySelector(".wj-pick-list");
+            const items = pickItems[key]();
+            function fill() {
+                const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+                const found = items.filter((x) => words.every((w) => (x.find || x.name).toLowerCase().includes(w))).slice(0, 120);
+                let farShown = false;
+                list.innerHTML = found.length ? found.map((x, n) => {
+                    const sep = x.far && !farShown && n > 0 ? (farShown = true, '<li class="wj-pick-sep" role="presentation">All time zones</li>') : "";
+                    return sep + `<li role="option" tabindex="-1" data-v="${esc(x.id)}">${x.flagHtml || ""}<span>${esc(x.name)}${x.sub ? ' <span class="wj-soft">' + esc(x.sub) + "</span>" : ""}</span></li>`;
+                }).join("") : '<li class="wj-pick-none">No matches</li>';
+                list.querySelectorAll("[data-v]").forEach((li) => li.addEventListener("click", () => {
+                    close();
+                    choose(key, li.dataset.v);
+                }));
+            }
+            function open() {
+                root.querySelectorAll(".wj-pick-pop").forEach((p) => {
+                    p.hidden = true;
+                });
+                pop.hidden = false;
+                btn.setAttribute("aria-expanded", "true");
+                search.value = "";
+                fill();
+                search.focus();
+            }
+            function close() {
+                pop.hidden = true;
+                btn.setAttribute("aria-expanded", "false");
+            }
+            btn.addEventListener("click", () => (pop.hidden ? open() : close()));
+            search.addEventListener("input", fill);
+            search.addEventListener("keydown", (ev) => {
+                const opts = [...list.querySelectorAll("[data-v]")];
+                if (ev.key === "Escape") {
+                    close();
+                    btn.focus();
+                } else if (ev.key === "Enter") {
+                    ev.preventDefault();
+                    if (opts[0]) opts[0].click();
+                } else if (ev.key === "ArrowDown" && opts[0]) {
+                    ev.preventDefault();
+                    opts[0].focus();
+                }
+            });
+            list.addEventListener("keydown", (ev) => {
+                const opts = [...list.querySelectorAll("[data-v]")];
+                const at = opts.indexOf(document.activeElement);
+                if (ev.key === "ArrowDown" && at < opts.length - 1) {
+                    ev.preventDefault();
+                    opts[at + 1].focus();
+                } else if (ev.key === "ArrowUp") {
+                    ev.preventDefault();
+                    (at > 0 ? opts[at - 1] : search).focus();
+                } else if (ev.key === "Enter" && at >= 0) {
+                    ev.preventDefault();
+                    opts[at].click();
+                } else if (ev.key === "Escape") {
+                    close();
+                    btn.focus();
+                }
+            });
+            box.addEventListener("focusout", (ev) => {
+                if (!box.contains(ev.relatedTarget)) close();
+            });
+        }
         function bind() {
             const form = root.querySelector("form");
             form.addEventListener("submit", (ev) => {
@@ -452,11 +717,33 @@
                     send();
                     return;
                 }
+                if (state.step === 0 && !cfg.maskedPhone) {
+                    // The number's format is checked on the server (phonenumbers) before moving on.
+                    state.checking = true;
+                    render();
+                    checkPhone().then((msg) => {
+                        state.checking = false;
+                        if (msg) {
+                            state.error = msg;
+                            render();
+                            return;
+                        }
+                        next();
+                    });
+                    return;
+                }
+                next();
+            });
+            function next() {
                 state.step += 1;
+                state.notice = "";
                 if (state.step === 3) loadSlots();
                 render();
                 root.scrollIntoView({behavior: "smooth", block: "start"});
-            });
+            }
+            // An error goes away as soon as the parent changes what it was about.
+            form.addEventListener("input", hideError);
+            form.addEventListener("change", hideError);
             const back = root.querySelector("#wj-back");
             if (back) back.addEventListener("click", () => {
                 readInputs();
@@ -518,15 +805,21 @@
                 readInputs();
                 render();
             }));
-            const tzTrial = root.querySelector("#wj-tz-trial");
-            if (tzTrial) tzTrial.addEventListener("change", () => {
+            root.querySelectorAll("input[data-f=callback]").forEach((el) => el.addEventListener("change", () => {
                 readInputs();
-                state.tz = tzTrial.value;
-                state.students.forEach((s) => {
-                    s.slot = null;
-                });
-                loadSlots();
+                const st = state.students[Number(el.closest(".wj-student").dataset.i)];
+                if (st.callback) st.slot = null;
                 render();
+            }));
+            root.querySelectorAll("[data-pick]").forEach(bindPicker);
+            const phoneBox = root.querySelector("#wj-phone");
+            if (phoneBox) phoneBox.addEventListener("blur", () => {
+                const raw = phoneBox.value.trim();
+                // A pasted international number brings its own country code.
+                if (/^(\+|00)/.test(raw)) {
+                    readInputs();
+                    checkPhone(true).then(() => render());
+                }
             });
             root.querySelectorAll("[data-retry]").forEach((b) => b.addEventListener("click", () => {
                 readInputs();
@@ -541,9 +834,16 @@
         }
 
         render();
+        loadGeo(true);
         if (resumeTrial) {
             loadSlots();
         }
+        // The local time under the zone box moves on by itself.
+        window.setInterval(() => {
+            const clock = root.querySelector(".wj-clock strong");
+            const now = localTime(state.tz);
+            if (clock && now) clock.textContent = now;
+        }, 30000);
     }
 
     if (document.readyState === "loading") {
