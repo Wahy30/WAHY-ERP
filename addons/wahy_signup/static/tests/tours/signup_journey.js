@@ -53,6 +53,18 @@ function recommendedFit(i, day, fromHour, toHour) {
     };
 }
 
+// Chooses an option by its exact text (the copy of staging has other subjects with similar names).
+function chooseText(selector, text) {
+    return () => {
+        const select = document.querySelector(selector);
+        const option = [...select.options].find((o) => o.textContent.trim() === text);
+        if (!option) fail(`No option "${text}" in ${selector}`);
+        select.value = option.value;
+        select.dispatchEvent(new Event("change", {bubbles: true}));
+        if (select.value !== option.value) fail(`Could not choose "${text}"`);
+    };
+}
+
 const studentField = (i, f) => `.wj-student[data-i="${i}"] [data-f=${f}]`;
 const next = {content: "Next", trigger: "#wahy-join button[type=submit]:enabled", run: "click"};
 
@@ -95,10 +107,14 @@ registry.category("web_tour.tours").add("wahy_signup_journey", {
         next,
         // Learning and each child's own times
         {content: "Learning step", trigger: "h2:contains('Learning')"},
-        {content: "First child's subject", trigger: studentField(0, "subject"), run: "selectByLabel Quran (tour)"},
-        {content: "Second child's subject", trigger: studentField(1, "subject"), run: "selectByLabel Quran (tour)"},
+        {content: "First child's subject", trigger: studentField(0, "subject"), run: chooseText(studentField(0, "subject"), "Quran (tour)")},
+        {content: "Second child's subject", trigger: studentField(1, "subject"), run: chooseText(studentField(1, "subject"), "Quran (tour)")},
         {content: "First child: Mondays", trigger: ".wj-student[data-i='0'] [data-day='0|0']", run: "click"},
         {content: "Monday's hours appear", trigger: ".wj-student[data-i='0'] [data-range='0|0|from']"},
+        {content: "The first child's subject stays chosen", trigger: ".wj-student[data-i='0'] [data-f=subject]", run: () => {
+            const select = document.querySelector(".wj-student[data-i='0'] [data-f=subject]");
+            if (select.options[select.selectedIndex].textContent.trim() !== "Quran (tour)") fail("The subject was lost");
+        }},
         {content: "Second child: Wednesdays", trigger: ".wj-student[data-i='1'] [data-day='1|2']", run: "click"},
         {content: "Wednesday from 9 AM", trigger: ".wj-student[data-i='1'] [data-range='1|0|from']", run: "select 09:00"},
         {content: "Wednesday to 12 PM", trigger: ".wj-student[data-i='1'] [data-range='1|0|to']", run: "select 12:00"},
@@ -132,7 +148,7 @@ registry.category("web_tour.tours").add("wahy_signup_journey", {
         {content: "Country and state", trigger: ".wj-dl:contains('United States, Texas')"},
         {content: "Full WhatsApp number", trigger: ".wj-dl:contains('+201001234567')"},
         {content: "Time zone", trigger: ".wj-dl:contains('Central Time')"},
-        {content: "How they heard", trigger: "#wj-heard", run: "selectByLabel Facebook"},
+        {content: "How they heard", trigger: "#wj-heard", run: chooseText("#wj-heard", "Facebook")},
         {content: "Parent's consent for children", trigger: "#wj-consent", run: "check"},
         shot("6_review"),
         {content: "Send", trigger: "#wahy-join button[type=submit]:contains('Send registration'):enabled", run: "click"},
