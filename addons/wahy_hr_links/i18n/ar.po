@@ -1,0 +1,87 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* wahy_hr_links
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261203\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 13:05+0000\n"
+"PO-Revision-Date: 2026-12-12 13:05+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: wahy_hr_links
+#. odoo-python
+#: code:addons/wahy_hr_links/models/links.py:0
+#: model:ir.model.fields,field_description:wahy_hr_links.field_wahy_teacher__appraisal_count
+#: model_terms:ir.ui.view,arch_db:wahy_hr_links.view_teacher_form_hr
+msgid "Appraisals"
+msgstr "التقييمات"
+
+#. module: wahy_hr_links
+#: model:ir.model.fields,field_description:wahy_hr_links.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:wahy_hr_links.field_wahy_teacher__display_name
+msgid "Display Name"
+msgstr "الاسم المعروض"
+
+#. module: wahy_hr_links
+#. odoo-python
+#: code:addons/wahy_hr_links/models/links.py:0
+#: model:ir.model.fields,field_description:wahy_hr_links.field_wahy_teacher__document_count
+#: model_terms:ir.ui.view,arch_db:wahy_hr_links.view_teacher_form_hr
+msgid "Documents"
+msgstr "المستندات"
+
+#. module: wahy_hr_links
+#: model:ir.model,name:wahy_hr_links.model_hr_employee
+msgid "Employee"
+msgstr "الموظف"
+
+#. module: wahy_hr_links
+#: model:ir.model.fields,field_description:wahy_hr_links.field_hr_employee__id
+#: model:ir.model.fields,field_description:wahy_hr_links.field_wahy_teacher__id
+msgid "ID"
+msgstr "المعرف"
+
+#. module: wahy_hr_links
+#. odoo-python
+#: code:addons/wahy_hr_links/models/links.py:0
+msgid "Teacher"
+msgstr "المعلم"
+
+#. module: wahy_hr_links
+#: model:ir.model.fields,field_description:wahy_hr_links.field_hr_employee__wahy_teacher_id
+#: model_terms:ir.ui.view,arch_db:wahy_hr_links.view_employee_form_teacher
+msgid "Teacher Profile"
+msgstr "ملف المعلم"
+
+#. module: wahy_hr_links
+#: model:ir.module.module,summary:base.module_wahy_hr_links
+msgid ""
+"Teacher and employee screens linked both ways, with time off, appraisals and"
+" documents"
+msgstr ""
+"ربط شاشة المعلم والموظف في الاتجاهين، مع الإجازات والتقييمات والمستندات"
+
+#. module: wahy_hr_links
+#. odoo-python
+#: code:addons/wahy_hr_links/models/links.py:0
+#: model:ir.model.fields,field_description:wahy_hr_links.field_wahy_teacher__leave_count
+#: model_terms:ir.ui.view,arch_db:wahy_hr_links.view_teacher_form_hr
+msgid "Time Off"
+msgstr "الإجازات"
+
+#. module: wahy_hr_links
+#: model:ir.module.module,shortdesc:base.module_wahy_hr_links
+msgid "Wahy HR Links"
+msgstr "وحي: روابط الموارد البشرية"
+
+#. module: wahy_hr_links
+#: model:ir.model,name:wahy_hr_links.model_wahy_teacher
+msgid "Wahy Teacher"
+msgstr "معلم وحي"

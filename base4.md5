@@ -37,3 +37,11 @@ f95d642be281095957613ae04a25059b  wahy_signup/tests/test_geo_form.py
 28bb10139600284a0de47f92d17e3fe3  wahy_signup/tests/test_signup.py
 f745106db74942cdfafc5678dd3bc823  wahy_signup/views/backend.xml
 76e22a9a40496f333dd5ba76690d5472  wahy_signup/views/pages.xml
+d8667765644bcd946e7f25d2c314ad49  wahy_hr_links/__init__.py
+9519588f1ace96eede19ae239b422f3d  wahy_hr_links/__manifest__.py
+da1b0efe7ca6bd6479982ddba0098ee2  wahy_hr_links/i18n/ar.po
+8835c78040bc3b1f5e382f8ee2de25bb  wahy_hr_links/models/__init__.py
+58bbe674cf0dba35ba552af270cdb073  wahy_hr_links/models/links.py
+ef86bd4ef271164272487f914e88145a  wahy_hr_links/tests/__init__.py
+9207ccf38dcea6a7ef6993ad2d9049e3  wahy_hr_links/tests/test_links.py
+28f2da7e5640f27e0c36cc775a803618  wahy_hr_links/views/links.xml
