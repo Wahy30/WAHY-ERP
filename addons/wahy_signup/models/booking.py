@@ -15,7 +15,14 @@ from odoo.addons.wahy_inbox_agents.models.agents import arabic_label
 from odoo.addons.wahy_inbox_agents.models.booking_request import (
     DEFAULT_CONFIRM_AR, DEFAULT_CONFIRM_EN, PARAM_CONFIRM_AR, PARAM_CONFIRM_EN, english_label)
 
+from .hold import lock_teachers
+
 SOURCES = [("chat", "الشات"), ("form", "الاستمارة"), ("staff", "الموظف")]
+# The confirmation email's own state, read from the outgoing mail: waiting, sent, or failed.
+EMAIL_STATES = [("none", "ما اتبعتش"), ("queued", "مستني الإرسال"), ("sent", "اتبعت"), ("failed", "فشل"),
+                ("missing", "مفيش إيميل")]
+MAIL_TO_EMAIL = {"outgoing": "queued", "sent": "sent", "received": "sent", "exception": "failed",
+                 "cancel": "failed"}
 
 
 class BookingRequest(models.Model):
@@ -33,8 +40,10 @@ class BookingRequest(models.Model):
     hold_ids = fields.One2many("wahy.trial.hold", "request_id", string="حجز الميعاد المؤقت", readonly=True)
     hold_state = fields.Selection(related="hold_ids.state", string="حالة حجز الميعاد")
     hold_expires_at = fields.Datetime(related="hold_ids.expires_at", string="الحجز المؤقت لحد")
-    email_state = fields.Selection([("none", "ما اتبعتش"), ("queued", "اتبعت"), ("missing", "مفيش إيميل")],
-                                   default="none", readonly=True, string="إيميل التأكيد")
+    email_state = fields.Selection(EMAIL_STATES, default="none", readonly=True, string="إيميل التأكيد")
+    email_mail_id = fields.Many2one("mail.mail", string="رسالة الإيميل", readonly=True, ondelete="set null",
+                                    index="btree_not_null")
+    email_note = fields.Char(string="سبب فشل الإيميل", readonly=True)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -69,6 +78,9 @@ class BookingRequest(models.Model):
         request = self.sudo().try_lock_for_update()
         if not request or request.state != "pending":
             raise UserError("الطلب اتقفل بالفعل")
+        # Same lock order as every other booking path (the teacher first), so two bookings wait for each other
+        # instead of deadlocking.
+        lock_teachers(self.env, request.teacher_id.ids)
         if auto and request.source != "chat":
             raise AccessError("الحجز التلقائي للشات بس، وطلبات الاستمارة بتستنى موافقة موظف")
         # Read the time again with the same rule as the offer, ignoring this request's own hold.
@@ -194,18 +206,44 @@ class BookingRequest(models.Model):
         return True
 
     def _wahy_confirm_email(self):
+        """Queue the confirmation email. Its real outcome (sent or failed) comes from the mail itself."""
         request = self.sudo()
         family = request.family_id
         if not family.email:
-            request._flow().write({"email_state": "missing"})
+            request._flow().write({"email_state": "missing", "email_mail_id": False, "email_note": False})
             return False
         template = self.env.ref("wahy_signup.mail_trial_confirmed", raise_if_not_found=False)
         if not template:
             return False
-        template.sudo().send_mail(request.id, force_send=False,
-                                  email_values={"email_to": family.email, "recipient_ids": []})
-        request._flow().write({"email_state": "queued"})
+        mail_id = template.sudo().send_mail(request.id, force_send=False,
+                                            email_values={"email_to": family.email, "recipient_ids": []})
+        request._flow().write({"email_state": "queued", "email_mail_id": mail_id, "email_note": False})
         return True
+
+    def _wahy_email_update(self):
+        """Called when the outgoing mail changes state. A failure tells the family's owner, once."""
+        for request in self.sudo():
+            mail = request.email_mail_id
+            new = MAIL_TO_EMAIL.get(mail.state) if mail else False
+            if not new or new == request.email_state:
+                continue
+            was = request.email_state
+            request._flow().write({"email_state": new,
+                                   "email_note": (mail.failure_reason or "")[:250] if new == "failed" else False})
+            if new == "failed" and was != "failed":
+                request._wahy_tell_owner(_("إيميل تأكيد التجربة %(name)s ما وصلش للأسرة (%(why)s). اضغط إعادة الإرسال "
+                                           "أو أكّد لهم بنفسك.", name=request.name,
+                                           why=(mail.failure_reason or "سبب غير معروف")[:120]))
+
+    def action_wahy_retry_email(self):
+        """Staff: send the confirmation email again after a failure or after adding the family's email."""
+        self.ensure_one()
+        self._check_decider()
+        if self.state != "booked":
+            raise UserError(_("التأكيد بيتبعت بعد الحجز بس"))
+        if self.email_state not in ("failed", "missing"):
+            raise UserError(_("الإيميل مش فاشل، مفيش داعي لإعادة الإرسال"))
+        return self._wahy_confirm_email()
 
     def _wahy_when_label(self):
         self.ensure_one()
@@ -244,3 +282,14 @@ class Followup(models.Model):
             "scope": "family", "family_id": family.id, "assignee_id": family.owner_id.id or False,
             "due_date": fields.Date.context_today(self) + timedelta(days=1), "description": note,
         })
+
+
+class MailMail(models.Model):
+    _inherit = "mail.mail"
+
+    def write(self, vals):
+        result = super().write(vals)
+        if "state" in vals and self.ids:
+            requests = self.env["wahy.agent.booking.request"].sudo().search([("email_mail_id", "in", self.ids)])
+            requests._wahy_email_update()
+        return result

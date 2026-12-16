@@ -252,6 +252,15 @@ class TestSignup(SignupCase):
         self.assertEqual(caught.exception.code, "consent")
         self.assertFalse(self.families(self.ph("108")))
 
+    def test_s08_teenager_under_18_needs_consent_too(self):
+        with self.assertRaises(SignupError) as caught:
+            self.Signup.wahy_submit(self.payload([self.student("Teen", 15, callback=True)],
+                                                 phone=self.ph("119"), consent=False))
+        self.assertEqual(caught.exception.code, "consent")
+        signup = self.Signup.wahy_submit(self.payload([self.student("Grown", 19, callback=True)],
+                                                      phone=self.ph("129"), consent=False))
+        self.assertEqual(signup.family_id.registration_state, "verified", "no consent needed for an adult student")
+
     def test_s08_consent_saved_with_text_version_and_time(self):
         signup = self.Signup.wahy_submit(self.payload([self.student("Small", 6, callback=True)],
                                                       phone=self.ph("118"), marketing=False))
@@ -383,18 +392,55 @@ class TestSignup(SignupCase):
         self.assertEqual(self.read_link(row, "sales")["status"], ctx.OK)
         self.assertEqual(self.read_link(row, "aftersales")["status"], ctx.DENIED)
 
-    def test_s31_subscribed_family_adds_a_child_through_staff(self):
+    def test_s31_registered_family_adds_a_child(self):
         row = self.chat_family(self.peer("131"))
         family = row.family_id
         family.registration_state = "verified"
+        self.env["wahy.child"].create({"name": "Older Sister", "family_id": family.id})
         self.assertEqual(self.read_link(row, "aftersales")["status"], ctx.DENIED)
-        self.assertEqual(self.read_link(row, "sales")["status"], ctx.EMPTY, "a verified family gets no new link")
-        family.with_user(self.sales).action_wahy_signup_draft()
-        draft = self.Signup.search([("family_id", "=", family.id), ("state", "=", "draft")])
-        draft.student_ids = [(0, 0, {"name": "New Baby", "age": 5, "subject_id": self.quran.id})]
-        draft.with_user(self.sales).action_wahy_staff_confirm()
+        # The assistant can still send a link to a registered family: it only adds students.
+        link_read = self.read_link(row, "sales")
+        self.assertEqual(link_read["status"], ctx.OK)
+        link = self.env["wahy.signup.link"]._wahy_for_conversation(row)
+        free = self.slots(self.quran)
+        self.Signup.wahy_submit(self.payload([self.student("New Baby", 5, slot=free[0])], phone=""), link=link)
         self.assertIn("New Baby", family.child_ids.mapped("name"))
         self.assertEqual(family.registration_state, "verified")
+        # Staff can do the same from the family screen; the parent still has to agree for a child.
+        family.with_user(self.sales).action_wahy_signup_draft()
+        draft = self.Signup.search([("family_id", "=", family.id), ("state", "=", "draft")])
+        draft.student_ids = [(0, 0, {"name": "Twin", "age": 5, "subject_id": self.quran.id})]
+        draft.with_user(self.sales).action_wahy_staff_confirm()
+        self.assertIn("Twin", family.child_ids.mapped("name"))
+        self.assertEqual(family.registration_state, "pending", "a child added by staff waits for the parent")
+
+    def test_staff_draft_invents_nothing(self):
+        row = self.chat_family(self.peer("160"))
+        family = row.family_id
+        free = self.slots(self.quran)
+        self.env["wahy.agent.booking.request"].sudo()._flow().create({
+            "name": "chat", "conversation_id": row.id, "family_id": family.id, "student_name": "Laila",
+            "teacher_id": free[0]["teacherId"], "starts_at": fields.Datetime.to_datetime(free[0]["startsAt"]),
+            "state": "rejected"})
+        family.with_user(self.sales).action_wahy_signup_draft()
+        draft = self.Signup.search([("family_id", "=", family.id), ("state", "=", "draft")])
+        self.assertEqual(draft.student_ids.mapped("name"), ["Laila"])
+        self.assertFalse(draft.student_ids.age, "no made-up age")
+        self.assertFalse(draft.student_ids.subject_id)
+        with self.assertRaises(UserError):
+            draft.with_user(self.sales).action_wahy_staff_confirm()
+
+    def test_link_prefills_only_what_the_family_said_in_this_chat(self):
+        row = self.chat_family(self.peer("161"))
+        family = row.family_id
+        self.env["wahy.child"].create({"name": "Saved Child", "family_id": family.id})
+        free = self.slots(self.quran)
+        self.env["wahy.agent.booking.request"].sudo()._flow().create({
+            "name": "chat", "conversation_id": row.id, "family_id": family.id, "student_name": "Laila",
+            "teacher_id": free[0]["teacherId"], "starts_at": fields.Datetime.to_datetime(free[0]["startsAt"]),
+            "state": "rejected"})
+        link = self.env["wahy.signup.link"]._wahy_for_conversation(row)
+        self.assertEqual(link._wahy_prefill(), {"students": [{"name": "Laila"}]})
 
     # S16 / S30: staff drafts ----------------------------------------------------------------------------
     def test_s16_staff_draft_needs_the_parent_to_confirm(self):
@@ -469,6 +515,29 @@ class TestSignup(SignupCase):
         self.assertEqual(request.email_state, "missing")
         self.assertTrue(family.activity_ids.filtered(lambda a: "تأكيد" in (a.summary or "")))
 
+    def test_email_failure_is_recorded_tells_staff_and_can_be_retried(self):
+        free = self.slots(self.quran)
+        signup = self.Signup.wahy_submit(self.payload([self.student("Yusuf", 9, slot=free[0])],
+                                                      phone=self.ph("170")))
+        request = signup.student_ids.request_id
+        request.with_user(self.sales).action_approve()
+        self.assertEqual(request.email_state, "queued", "waiting to be sent, not sent yet")
+        Server = self.registry["ir.mail_server"]
+        with patch.object(Server, "_connect__", side_effect=OSError("SMTP server down")):
+            request.email_mail_id.send()
+        self.assertEqual(request.email_state, "failed")
+        self.assertIn("SMTP server down", request.email_note)
+        self.assertTrue(signup.family_id.activity_ids.filtered(lambda a: "إيميل" in (a.summary or "")))
+        first = request.email_mail_id
+        request.with_user(self.sales).action_wahy_retry_email()
+        self.assertEqual(request.email_state, "queued")
+        self.assertNotEqual(request.email_mail_id, first)
+        # Odoo marks a delivered mail as sent; the request follows it.
+        request.email_mail_id.write({"state": "sent"})
+        self.assertEqual(request.email_state, "sent")
+        with self.assertRaises(UserError):
+            request.with_user(self.sales).action_wahy_retry_email()
+
     # Held times: manual booking can't take them; when the hold runs out the request stays ----------------
     def test_hold_blocks_manual_booking_and_other_offers(self):
         free = self.slots(self.quran)
@@ -489,6 +558,83 @@ class TestSignup(SignupCase):
         self.assertEqual(request.state, "pending")
         self.assertEqual(request.hold_ids.state, "expired")
         self.assertTrue(request.with_user(self.sales).action_approve(), "the time is still free, so it books")
+
+    # Smart availability matching ---------------------------------------------------------------------------
+    def chicago_day(self, ahead=3):
+        import pytz
+        local = pytz.UTC.localize(fields.Datetime.now()).astimezone(pytz.timezone("America/Chicago"))
+        return (local + timedelta(days=ahead)).date()
+
+    def match(self, prefs, flexible=False, subject=None, gender=None, tz="America/Chicago"):
+        from ..models.preferred import clean_prefs
+        return self.Finder.wahy_match(lambda utc: english_label(utc, tz), clean_prefs(prefs), tz, flexible=flexible,
+                                      subject=subject or self.quran, gender=gender)
+
+    def test_match_puts_fitting_times_first_before_any_cut(self):
+        from ..models.preferred import clean_prefs, fits
+        day = str(self.chicago_day().weekday())
+        prefs = [{"day": day, "from": "10:00", "to": "11:00"}]
+        found = self.match(prefs)
+        self.assertTrue(found["matched"])
+        self.assertTrue(found["recommended"])
+        for slot in found["recommended"]:
+            self.assertTrue(fits(fields.Datetime.to_datetime(slot["startsAt"]), 30, clean_prefs(prefs),
+                                 "America/Chicago"), slot)
+        for slot in found["other"]:
+            self.assertFalse(fits(fields.Datetime.to_datetime(slot["startsAt"]), 30, clean_prefs(prefs),
+                                  "America/Chicago"), slot)
+        # The plain list (one time per teacher a day) never reaches 10 AM Chicago; matching reads every time first.
+        plain = self.slots(self.quran)
+        self.assertFalse([s for s in plain if fits(fields.Datetime.to_datetime(s["startsAt"]), 30, clean_prefs(prefs),
+                                                   "America/Chicago")])
+
+    def test_match_several_ranges_on_one_day(self):
+        day = str(self.chicago_day().weekday())
+        found = self.match([{"day": day, "from": "09:00", "to": "09:30"}, {"day": day, "from": "11:00", "to": "11:30"}])
+        times = {s["label"].split(", ")[1] for s in found["recommended"]}
+        self.assertEqual(times, {"9:00 AM", "11:00 AM"})
+
+    def test_match_in_the_parents_zone_across_daylight_saving(self):
+        with freeze_time("2027-03-11 06:00:00"):
+            teacher = self.teacher("Evening teacher", "female", self.tajweed, start=18.0, end=18.5)
+            # 18:00 in Cairo is 10 AM in Chicago before 14 March and 11 AM after it.
+            found = self.match([{"day": "4", "from": "10:00", "to": "10:30"},
+                                {"day": "0", "from": "11:00", "to": "11:30"}], subject=self.tajweed, gender="female")
+            labels = [s["label"] for s in found["recommended"] if s["teacherId"] == teacher.id]
+            self.assertIn("Friday 12 March, 10:00 AM", labels)
+            self.assertIn("Monday 15 March, 11:00 AM", labels)
+
+    def test_no_fitting_time_offers_others(self):
+        prefs = [{"day": str(d), "from": "16:00", "to": "17:00"} for d in range(7)]  # midnight in Cairo
+        found = self.match(prefs)
+        self.assertFalse(found["matched"])
+        self.assertFalse(found["recommended"])
+        self.assertTrue(found["other"])
+        flexible = self.match([], flexible=True)
+        self.assertTrue(flexible["recommended"], "flexible: every free time fits")
+
+    def test_siblings_keep_their_own_preferred_times(self):
+        free = self.slots(self.quran)
+        signup = self.Signup.wahy_submit(self.payload([
+            dict(self.student("Yusuf", 9, slot=free[0]), prefs=[{"day": "0", "from": "17:00", "to": "19:00"},
+                                                                {"day": "0", "from": "18:30", "to": "20:00"},
+                                                                {"day": "5", "from": "09:00", "to": "12:00"}]),
+            dict(self.student("Maryam", 7, callback=True), flexible=True)], phone=self.ph("180")))
+        yusuf = signup.student_ids.filtered(lambda l: l.name == "Yusuf").child_id
+        maryam = signup.student_ids.filtered(lambda l: l.name == "Maryam").child_id
+        rows = [(t.weekday, t.start_hour, t.end_hour, t.timezone) for t in yusuf.preferred_time_ids]
+        self.assertEqual(rows, [("0", 17.0, 20.0, "America/Chicago"), ("5", 9.0, 12.0, "America/Chicago")],
+                         "overlapping ranges on one day are joined")
+        self.assertFalse(yusuf.preferred_flexible)
+        self.assertTrue(maryam.preferred_flexible)
+        self.assertFalse(maryam.preferred_time_ids)
+        self.assertIn("Monday", signup.student_ids.filtered(lambda l: l.name == "Yusuf").preferred_times)
+
+    def test_wrong_times_are_refused(self):
+        with self.assertRaises(SignupError):
+            self.Signup.wahy_submit(self.payload([dict(self.student("Yusuf", 9, callback=True),
+                                                       prefs=[{"day": "0", "from": "19:00", "to": "17:00"}])],
+                                                 phone=self.ph("181")))
 
     # A close name goes to a person -------------------------------------------------------------------------
     def test_similar_child_name_goes_to_review(self):

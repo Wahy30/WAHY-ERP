@@ -22,13 +22,17 @@ from odoo.addons.wahy_inbox.advice import clean
 from odoo.addons.wahy_inbox_agents.models.agents import arabic_label
 from odoo.addons.wahy_respondio.models.conversation import normalized_phone
 
+from .preferred import clean_prefs, describe
+
 PARAM_CLOSED = "wahy_signup.closed"
 PARAM_RATE = "wahy_signup.rate_limit"
 PARAM_CONSENT = "wahy_signup.consent_text"
-DEFAULT_CONSENT = ("I am the parent or legal guardian of the children listed above. I agree that Wahy Academy may "
+DEFAULT_CONSENT = ("I am the parent or legal guardian of the students under 18 listed above. I agree that Wahy "
+                   "Academy may "
                    "use these details to arrange and run their lessons, as described in the academy's privacy "
                    "policy.")
-CONSENT_AGE = 13
+# Academy policy: a parent or guardian agrees for every student under 18.
+CONSENT_AGE = 18
 ADULT_AGE = 18
 MAX_STUDENTS = 5
 LEVELS = [("new", "Just starting"), ("letters", "Knows the letters"), ("reads_help", "Reads with help"),
@@ -175,11 +179,20 @@ class Signup(models.Model):
                 per_week = min(max(int(item.get("per_week") or 2), 1), 7)
             except (TypeError, ValueError):
                 per_week = 2
+            flexible = bool(item.get("flexible"))
+            try:
+                prefs = [] if flexible else clean_prefs(item.get("prefs") or [])
+            except ValueError:
+                raise SignupError(_("Please check the days and times for %s.") % name) from None
             slot = item.get("slot") if isinstance(item.get("slot"), dict) else {}
             callback = bool(item.get("callback")) or not slot
             row = {"name": name, "age": age, "subject_id": subject.id, "teacher_pref": pref, "level": level,
                    "memorized": str(item.get("memorized") or "")[:200], "per_week": per_week,
-                   "preferred_times": str(item.get("preferred_times") or "")[:300], "callback": callback}
+                   "preferred_times": describe(prefs, flexible) if (prefs or flexible)
+                   else str(item.get("preferred_times") or "")[:300],
+                   "flexible": flexible, "callback": callback,
+                   "preferred_time_ids": [(0, 0, {"weekday": d, "start_hour": s, "end_hour": e, "timezone": zone})
+                                          for d, s, e in prefs]}
             if not callback:
                 try:
                     teacher_id = int(slot.get("teacherId"))
@@ -192,7 +205,7 @@ class Signup(models.Model):
             rows.append(row)
         consent_needed = any(r["age"] < CONSENT_AGE for r in rows)
         if consent_needed and not payload.get("consent"):
-            raise SignupError(_("A parent or guardian must agree before we can register a child under 13."),
+            raise SignupError(_("A parent or guardian must agree before we can register a student under 18."),
                               code="consent")
         heard = payload.get("heard_from") if payload.get("heard_from") in dict(HEARD) else False
         utm = {key: str(payload.get(key))[:300] for key in UTM_KEYS if payload.get(key)}
@@ -293,6 +306,10 @@ class Signup(models.Model):
                 needs_review.append(line.name)
                 continue
             line.child_id = child
+            if line.preferred_time_ids or line.flexible:
+                child._wahy_set_preferences([(t.weekday, t.start_hour, t.end_hour) for t in line.preferred_time_ids],
+                                            line.preferred_time_ids[:1].timezone or self.timezone or family.timezone
+                                            or "America/New_York", line.flexible)
             if line.callback or from_staff:
                 if line.callback:
                     line.followup_id = self.env["wahy.followup"]._wahy_callback(
@@ -304,8 +321,10 @@ class Signup(models.Model):
                         "review_reason": _("أسماء قريبة من طلاب موجودين: %s") % "، ".join(needs_review)})
             self._wahy_ask_review()
         if from_staff:
-            family.registration_state = family.registration_state if family.registration_state == "verified" \
-                else "pending"
+            # Staff can't give the parent's agreement: a student under 18 added by staff waits for the parent.
+            minors = any(line.age < CONSENT_AGE for line in self.student_ids)
+            family.registration_state = "pending" if minors or family.registration_state != "verified" \
+                else "verified"
         elif self.consent_given or not any(line.age < CONSENT_AGE for line in self.student_ids):
             family.registration_state = "verified"
         else:
@@ -337,9 +356,14 @@ class Signup(models.Model):
                                                            order="occurred_at desc, id desc", limit=1)
         if conv and "wahy_analysis_ids" in conv._fields:
             analysis = conv.wahy_analysis_ids[:1]
-        lines = []
+        # Only what is known: a student the chat already pointed to, and names the assistant took down in this chat.
+        # No age, subject or time is filled in; staff ask the family for what's missing.
+        names = []
         if analysis and analysis.student_id:
-            lines.append((0, 0, {"name": analysis.student_id.name, "age": 8, "callback": True}))
+            names.append(analysis.student_id.name)
+        if conv:
+            names += self.env["wahy.signup.link"]._wahy_chat_names(conv)
+        lines = [(0, 0, {"name": n, "callback": True}) for n in dict.fromkeys(n for n in names if n)]
         return self.sudo().create({
             "family_id": family.id, "source": "staff", "state": "draft", "parent_name": family.name,
             "email": family.email, "phone": family.respondio_phone or family.phone,
@@ -353,6 +377,9 @@ class Signup(models.Model):
         self.check_access("write")
         if not self.student_ids:
             raise UserError(_("ضيف طالب واحد على الأقل"))
+        missing = self.student_ids.filtered(lambda line: not line.age or not line.subject_id)
+        if missing:
+            raise UserError(_("اكتب السن والمادة لكل طالب: %s") % "، ".join(missing.mapped("name")))
         signup = self.sudo()
         signup._wahy_apply(signup.family_id, from_staff=True)
         if signup.state == "draft":
@@ -392,6 +419,8 @@ class SignupStudent(models.Model):
     per_week = fields.Integer(string="حصص في الأسبوع", default=2)
     teacher_pref = fields.Selection(PREFS, string="المعلم", default="any")
     preferred_times = fields.Char(string="أوقات مناسبة")
+    flexible = fields.Boolean(string="أي وقت مناسب")
+    preferred_time_ids = fields.One2many("wahy.preferred.time", "signup_student_id", string="الأوقات المناسبة")
     slot_teacher_id = fields.Many2one("wahy.teacher", string="مدرّس التجربة")
     slot_starts_at = fields.Datetime(string="ميعاد التجربة")
     callback = fields.Boolean(string="اطلب نكلمه")

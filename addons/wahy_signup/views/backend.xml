@@ -116,8 +116,8 @@
         <field name="inherit_id" ref="wahy_operations.view_family_form"/>
         <field name="arch" type="xml">
             <xpath expr="//header/button[@name='action_enroll_self']" position="after">
-                <button name="action_wahy_signup_draft" type="object" string="سجّل العيلة من الشات"
-                        invisible="not id or registration_state == 'verified'"
+                <button name="action_wahy_signup_draft" type="object" string="سجّل طلاب من الشات"
+                        invisible="not id"
                         groups="base.group_system,wahy_core.group_wahy_owner,wahy_core.group_wahy_management,wahy_core.group_wahy_sales"/>
             </xpath>
             <xpath expr="//field[@name='phone']" position="after">
@@ -153,6 +153,9 @@
             </xpath>
             <xpath expr="//field[@name='confirm_note']" position="after">
                 <field name="email_state"/>
+                <field name="email_note" invisible="email_state != 'failed'"/>
+                <button name="action_wahy_retry_email" type="object" string="إعادة إرسال الإيميل" class="btn-link"
+                        icon="fa-repeat" invisible="state != 'booked' or email_state not in ('failed', 'missing')"/>
             </xpath>
         </field>
     </record>
@@ -179,6 +182,28 @@
                 <setting string="نص موافقة ولي الأمر" help="بيظهر في الاستمارة لو فيه طفل أقل من 13 سنة، وبيتسجل بنسخته مع كل تسجيل. لازم الإدارة تعتمده قبل التشغيل الفعلي.">
                     <field name="wahy_signup_consent_text" widget="text" class="w-100"/>
                 </setting>
+            </xpath>
+        </field>
+    </record>
+    <!-- The student's preferred lesson times, from the form, kept for planning regular lessons -->
+    <record id="view_child_form_preferred_times" model="ir.ui.view">
+        <field name="name">wahy.child.form.preferred.times</field>
+        <field name="model">wahy.child</field>
+        <field name="inherit_id" ref="wahy_operations.view_child_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook/page[@name='notes']" position="after">
+                <page string="الأوقات المناسبة" name="preferred_times">
+                    <field name="preferred_flexible"/>
+                    <label for="preferred_flexible" string="أي وقت مناسب"/>
+                    <field name="preferred_time_ids" invisible="preferred_flexible">
+                        <list editable="bottom">
+                            <field name="weekday"/>
+                            <field name="start_hour" widget="float_time"/>
+                            <field name="end_hour" widget="float_time"/>
+                            <field name="timezone"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>

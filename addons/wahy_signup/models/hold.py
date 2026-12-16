@@ -19,10 +19,13 @@ STATES = [("held", "محجوز مؤقتًا"), ("released", "اتفك"), ("expir
 
 
 def lock_teachers(env, teacher_ids):
-    """Serialise everything that books or holds a time for these teachers."""
+    """Serialise everything that books or holds a time for these teachers.
+
+    NO KEY UPDATE, not UPDATE: saving a request or a session already takes a key-share lock on the teacher (its
+    foreign key), and a plain FOR UPDATE on top of that lets two bookings deadlock each other."""
     ids = sorted({int(t) for t in teacher_ids if t})
     if ids:
-        env.cr.execute("SELECT id FROM wahy_teacher WHERE id = ANY(%s) ORDER BY id FOR UPDATE", [ids])
+        env.cr.execute("SELECT id FROM wahy_teacher WHERE id = ANY(%s) ORDER BY id FOR NO KEY UPDATE", [ids])
 
 
 class TrialHold(models.Model):

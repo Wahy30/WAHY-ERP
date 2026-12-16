@@ -1,7 +1,8 @@
 """The reception and sales assistants can read a sign-up link for the chat; after-sales can't.
 
 Like every other source, it goes through the context assembly with its own read time and status, so the agent's
-instructions in Settings decide when to send it. A family that already confirmed its registration gets none.
+instructions in Settings decide when to send it. A family that already registered can get one too, to add a
+child: the link only adds students and never shows or changes what the family has on file.
 """
 from odoo import fields, models
 
@@ -18,8 +19,6 @@ class AgentContext(models.AbstractModel):
 
     def _read_signup_link(self, conv, student):
         if not self.env["wahy.signup"]._wahy_enabled():
-            return ctx.EMPTY, None, []
-        if conv.family_id.sudo().registration_state == "verified":
             return ctx.EMPTY, None, []
         link = self.env["wahy.signup.link"]._wahy_for_conversation(conv)
         return ctx.OK, {"url": link._wahy_url(), "expires_at": fields.Datetime.to_string(link.expires_at)}, []

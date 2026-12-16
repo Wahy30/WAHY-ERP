@@ -10,3 +10,8 @@ access_signup_student_sales,Sign-up student sales,wahy.signup.student,wahy_core.
 access_signup_link_system,Sign-up link system,wahy.signup.link,base.group_system,r,
 access_trial_hold_system,Trial hold system,wahy.trial.hold,base.group_system,r,
 access_trial_hold_staff,Trial hold staff,wahy.trial.hold,wahy_core.group_wahy_staff,r,
+access_preferred_time_system,Preferred time system,wahy.preferred.time,base.group_system,crud,
+access_preferred_time_owner,Preferred time owner,wahy.preferred.time,wahy_core.group_wahy_owner,crud,
+access_preferred_time_management,Preferred time management,wahy.preferred.time,wahy_core.group_wahy_management,crud,
+access_preferred_time_sales,Preferred time sales,wahy.preferred.time,wahy_core.group_wahy_sales,crud,
+access_preferred_time_coordination,Preferred time coordination,wahy.preferred.time,wahy_core.group_wahy_coordination,crud,

@@ -32,7 +32,7 @@
         <field name="model_id" ref="wahy_inbox_agents.model_wahy_agent_booking_request"/>
         <field name="subject">Your free trial is confirmed · Wahy Academy</field>
         <field name="email_from">{{ (object.env.company.email_formatted or '') }}</field>
-        <field name="auto_delete" eval="True"/>
+        <field name="auto_delete" eval="False"/>
         <field name="body_html" type="html">
 <div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#2a2116">
     <p>Assalamu alaikum,</p>

@@ -58,8 +58,11 @@ class TrialFinder(models.AbstractModel):
 
     @api.model
     def wahy_find(self, label, limit=6, days=7, minutes=30, subject=None, gender=None, per_teacher=2,
-                  min_notice_hours=3):
-        """[{teacherId, teacher, startsAt, label}] sorted by time. label(utc) formats each time for the family."""
+                  min_notice_hours=3, every=False):
+        """[{teacherId, teacher, startsAt, label}] sorted by time. label(utc) formats each time for the family.
+
+        By default each teacher offers one time a day, up to per_teacher. every=True returns every free time
+        (each half hour) with no cut, for callers that sort the times themselves; limit=0 means no limit."""
         now = fields.Datetime.now()
         found = []
         for teacher in self._wahy_teachers(subject, gender):
@@ -74,7 +77,7 @@ class TrialFinder(models.AbstractModel):
                 day = today + timedelta(days=offset)
                 for slot in teacher.availability_ids.filtered(lambda a: int(a.weekday) == day.weekday()):
                     start = slot.start_hour * 60
-                    while start + minutes <= slot.end_hour * 60 and count < per_teacher:
+                    while start + minutes <= slot.end_hour * 60 and (every or count < per_teacher):
                         local = datetime.combine(day, time.min) + timedelta(minutes=start)
                         start += minutes
                         try:
@@ -91,10 +94,12 @@ class TrialFinder(models.AbstractModel):
                         found.append({"teacherId": teacher.id, "teacher": teacher.name,
                                       "startsAt": fields.Datetime.to_string(utc), "label": label(utc)})
                         count += 1
+                        if every:
+                            continue
                         spans.append((utc, end))
                         break
         found.sort(key=lambda s: s["startsAt"])
-        return found[:limit]
+        return found[:limit] if limit else found
 
     @api.model
     def wahy_is_free(self, teacher, starts_at, minutes=30, subject=None, gender=None, min_notice_hours=3):

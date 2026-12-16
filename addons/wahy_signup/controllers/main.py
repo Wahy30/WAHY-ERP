@@ -9,7 +9,8 @@ from odoo.http import request
 
 from odoo.addons.wahy_inbox_agents.models.booking_request import english_label
 
-from ..models.signup import HEARD, LEVELS, PREFS, SignupError
+from ..models.preferred import clean_prefs
+from ..models.signup import CONSENT_AGE, HEARD, LEVELS, PREFS, SignupError
 
 _logger = logging.getLogger(__name__)
 MAX_BODY = 64 * 1024
@@ -19,6 +20,23 @@ def _ip_hash():
     secret = request.env["ir.config_parameter"].sudo().get_str("database.secret") or ""
     ip = request.httprequest.remote_addr or ""
     return hashlib.sha256((secret + "|" + ip).encode()).hexdigest()[:32]
+
+
+# Time zones offered in the form, families' usual places first. The browser's own zone is added when it isn't here.
+ZONES = [
+    ("America/New_York", "US Eastern (New York)"), ("America/Chicago", "US Central (Chicago, Houston)"),
+    ("America/Denver", "US Mountain (Denver)"), ("America/Phoenix", "Arizona (Phoenix)"),
+    ("America/Los_Angeles", "US Pacific (Los Angeles)"), ("America/Anchorage", "Alaska"),
+    ("Pacific/Honolulu", "Hawaii"), ("America/Toronto", "Canada Eastern (Toronto)"),
+    ("America/Vancouver", "Canada Pacific (Vancouver)"), ("Europe/London", "UK (London)"),
+    ("Europe/Dublin", "Ireland (Dublin)"), ("Europe/Paris", "Central Europe (Paris, Berlin)"),
+    ("Europe/Istanbul", "Turkey (Istanbul)"), ("Africa/Cairo", "Egypt (Cairo)"),
+    ("Asia/Riyadh", "Saudi Arabia, Kuwait, Qatar"), ("Asia/Dubai", "UAE (Dubai)"),
+    ("Asia/Karachi", "Pakistan (Karachi)"), ("Asia/Kolkata", "India"),
+    ("Asia/Kuala_Lumpur", "Malaysia, Singapore"), ("Australia/Sydney", "Australia Eastern (Sydney)"),
+    ("Australia/Perth", "Australia Western (Perth)"), ("Pacific/Auckland", "New Zealand"),
+    ("Africa/Johannesburg", "South Africa"), ("Africa/Lagos", "Nigeria"),
+]
 
 
 def _zone(name):
@@ -45,6 +63,9 @@ class SignupController(http.Controller):
             "token": link.sudo().token if link else False,
             "maskedPhone": masked,
             "expired": expired,
+            "zones": [{"id": k, "name": v} for k, v in ZONES],
+            "prefill": link._wahy_prefill() if link else {},
+            "consentAge": CONSENT_AGE,
             "consent": Signup._wahy_consent_text(),
             "whatsapp": "".join(ch for ch in (env["ir.config_parameter"].get_str("wahy_signup.whatsapp_number") or "")
                                 if ch.isdigit())[:15] or False,
@@ -62,7 +83,7 @@ class SignupController(http.Controller):
         return self._page(link=link or None, expired=not link)
 
     @http.route("/join/slots", type="http", auth="public", website=True, methods=["POST"], csrf=True)
-    def slots(self, subject_id=None, pref=None, tz=None, **kw):
+    def slots(self, subject_id=None, pref=None, tz=None, prefs=None, flexible=None, **kw):
         env = request.env(su=True)
         if not env["wahy.signup"]._wahy_enabled():
             return request.make_json_response({"status": "closed", "slots": []})
@@ -70,10 +91,19 @@ class SignupController(http.Controller):
             else env["wahy.subject"]
         zone = _zone(tz)
         gender = pref if pref in ("male", "female") else None
-        found = env["wahy.trial.finder"].wahy_find(lambda utc: english_label(utc, zone), limit=12, days=10,
-                                                   subject=subject or None, gender=gender)
-        return request.make_json_response({"status": "ok", "slots": [
-            {"teacherId": s["teacherId"], "startsAt": s["startsAt"], "label": s["label"]} for s in found]})
+        try:
+            ranges = clean_prefs(json.loads(prefs)) if prefs and len(prefs) < 4096 else []
+        except ValueError:
+            ranges = []
+        found = env["wahy.trial.finder"].wahy_match(lambda utc: english_label(utc, zone), ranges, zone,
+                                                    flexible=flexible in ("1", "true", "True"), days=10,
+                                                    subject=subject or None, gender=gender)
+
+        def out(slots):
+            return [{"teacherId": s["teacherId"], "startsAt": s["startsAt"], "label": s["label"]} for s in slots]
+        return request.make_json_response({"status": "ok", "recommended": out(found["recommended"]),
+                                           "other": out(found["other"]), "matched": found["matched"],
+                                           "slots": out(found["recommended"] + found["other"])})
 
     @http.route("/join/submit", type="http", auth="public", website=True, methods=["POST"], csrf=True)
     def submit(self, payload=None, website_url=None, **kw):
