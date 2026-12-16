@@ -2,7 +2,7 @@
     "name": "Wahy Sign-up",
     "summary": "English sign-up form that ends with a free trial request: one family record, held trial times, "
                "staff approval, chat links and campaign source",
-    "version": "20.0.1.2.0",
+    "version": "20.0.1.3.0",
     "category": "Wahy",
     "license": "LGPL-3",
     "author": "Wahy Academy",

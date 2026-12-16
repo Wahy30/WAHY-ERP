@@ -257,6 +257,14 @@
                     <field name="wahy_signup_default_country_id" options="{'no_create': True}"/>
                     <field name="wahy_signup_max_students"/>
                 </setting>
+                <setting string="مواعيد التجربة" help="مدة التجربة وأقل وقت قبلها بيمشوا على الاستمارة والشات مع بعض. الباقي للاستمارة: بتدور كام يوم قدام، وبتعرض كام ميعاد.">
+                    <field name="wahy_trial_minutes"/>
+                    <field name="wahy_trial_notice_hours"/>
+                    <field name="wahy_trial_days"/>
+                    <field name="wahy_trial_recommended"/>
+                    <field name="wahy_trial_other"/>
+                    <field name="wahy_trial_per_day"/>
+                </setting>
                 <setting string="الاستمارة: الاختيارات" help="الاختيارات دي بتظهر في الاستمارة من السيستم مباشرة. المواد من قايمة المواد (خانة 'في استمارة التسجيل')، وعدد الحصص من الباقات الشغالة، وتوقيت الولايات من Contacts.">
                     <button name="%(wahy_signup.action_reading_levels)d" type="action" string="المستويات" class="btn-link" icon="fa-book"/>
                     <button name="%(wahy_signup.action_signup_sources)d" type="action" string="عرفونا منين" class="btn-link" icon="fa-bullhorn"/>

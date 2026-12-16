@@ -123,10 +123,18 @@ class TrialFinder(models.AbstractModel):
     _inherit = "wahy.trial.finder"
 
     @api.model
-    def wahy_match(self, label, prefs, zone, flexible=False, days=10, minutes=30, subject=None, gender=None,
-                   recommended=8, other=6, per_day=2):
+    def wahy_match(self, label, prefs, zone, flexible=False, days=None, minutes=None, subject=None, gender=None,
+                   recommended=None, other=None, per_day=None):
         """Times that fit the family's preferred times first, then other free times. All free times are read
-        before anything is cut, so a fitting time is never dropped because of the search order."""
+        before anything is cut, so a fitting time is never dropped because of the search order. Numbers not
+        given come from Wahy settings."""
+        from .trial_settings import (PARAM_TRIAL_DAYS, PARAM_TRIAL_MINUTES, PARAM_TRIAL_OTHER, PARAM_TRIAL_PER_DAY,
+                                     PARAM_TRIAL_RECOMMENDED, trial_setting)
+        days = days or trial_setting(self.env, PARAM_TRIAL_DAYS)
+        minutes = minutes or trial_setting(self.env, PARAM_TRIAL_MINUTES)
+        recommended = recommended or trial_setting(self.env, PARAM_TRIAL_RECOMMENDED)
+        other = trial_setting(self.env, PARAM_TRIAL_OTHER) if other is None else other
+        per_day = per_day or trial_setting(self.env, PARAM_TRIAL_PER_DAY)
         every = self.wahy_find(label, limit=0, days=days, minutes=minutes, subject=subject, gender=gender,
                                every=True)
         fitting, rest = [], []

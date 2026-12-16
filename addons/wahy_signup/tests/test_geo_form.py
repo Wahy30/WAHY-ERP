@@ -261,7 +261,7 @@ class TestGeoRoutes(HttpCase):
         script = self.url_open("/wahy_signup/static/src/signup.js").text
         self.assertNotIn('"+44", "+61"', script)
         self.assertNotIn("[1, 2, 3, 4, 5].map", script)
-        self.assertIn("signup.js?v=20.0.1.2.0", page.text)
+        self.assertIn("signup.js?v=20.0.1.3.0", page.text)
 
 
 @tagged("post_install", "-at_install")

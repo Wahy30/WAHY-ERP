@@ -71,7 +71,7 @@ class SignupController(http.Controller):
         except ValueError:
             ranges = []
         found = env["wahy.trial.finder"].wahy_match(lambda utc: english_label(utc, zone), ranges, zone,
-                                                    flexible=flexible in ("1", "true", "True"), days=10,
+                                                    flexible=flexible in ("1", "true", "True"),
                                                     subject=subject or None, gender=gender)
 
         def out(slots):

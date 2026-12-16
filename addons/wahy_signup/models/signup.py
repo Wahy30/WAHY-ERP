@@ -664,7 +664,7 @@ class SignupStudent(models.Model):
         if Request.search_count([("child_id", "=", self.child_id.id), ("state", "=", "pending")], limit=1):
             return Request
         free = self.env["wahy.trial.finder"].wahy_is_free(
-            self.slot_teacher_id, self.slot_starts_at, 30, subject=self.subject_id, gender=self._wahy_gender())
+            self.slot_teacher_id, self.slot_starts_at, subject=self.subject_id, gender=self._wahy_gender())
         if not free:
             raise SignupError(_("Sorry, the time you chose for %s was just taken. Please choose another.")
                               % self.name, code="slot_taken")
@@ -675,7 +675,7 @@ class SignupStudent(models.Model):
             request = Request._flow().create({
                 "name": f"تجربة · {self.child_id.name} · {arabic_label(self.slot_starts_at, 'Africa/Cairo')}",
                 "family_id": family.id, "child_id": self.child_id.id, "teacher_id": self.slot_teacher_id.id,
-                "starts_at": self.slot_starts_at, "minutes": 30, "role_code": "form", "source": "form",
+                "starts_at": self.slot_starts_at, "role_code": "form", "source": "form",
                 "signup_student_id": self.id, "subject_id": self.subject_id.id,
                 "teacher_gender": self._wahy_gender(), "touchpoint_id": touch.id if touch else False,
                 "timezone": zone})
