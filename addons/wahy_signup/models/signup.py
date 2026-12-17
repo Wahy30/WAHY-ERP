@@ -700,9 +700,7 @@ class SignupStudent(models.Model):
             raise SignupError(_("Sorry, the time you chose for %s was just taken. Please choose another.")
                               % self.name, code="slot_taken") from exc
         self.request_id = request
-        request._wahy_tell_owner(_("طلب تجربة من الاستمارة مستني موافقتك: %(who)s · %(when)s · %(teacher)s",
-                                   who=self.child_id.name, when=arabic_label(self.slot_starts_at, zone),
-                                   teacher=self.slot_teacher_id.name))
+        request._wahy_tell_owner(_("ترايل مستني موافقتك"), _("من الاستمارة. وافق أو ارفض من الطلب."))
         return request
 
     def _wahy_callback_note(self):

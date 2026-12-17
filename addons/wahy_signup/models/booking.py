@@ -23,6 +23,26 @@ EMAIL_STATES = [("none", "ما اتبعتش"), ("queued", "مستني الإرس
                 ("missing", "مفيش إيميل")]
 MAIL_TO_EMAIL = {"outgoing": "queued", "sent": "sent", "received": "sent", "exception": "failed",
                  "cancel": "failed"}
+# Odoo's own failure types, said in plain Arabic for the staff task. The technical reason stays on the request.
+MAIL_FAILURE_AR = {
+    "mail_email_invalid": "عنوان إيميل الأسرة غلط",
+    "mail_email_missing": "مفيش عنوان إيميل",
+    "mail_from_invalid": "عنوان الإيميل اللي بنبعت منه غلط",
+    "mail_from_missing": "مفيش عنوان إيميل نبعت منه",
+    "mail_smtp": "سيرفر الإيميل ما قبلش الرسالة",
+    "mail_bl": "العنوان ده في قايمة الممنوعين من الإيميلات",
+    "mail_optout": "الأسرة طالبة ما يوصلهاش إيميلات",
+    "mail_dup": "نفس الإيميل اتبعت قبل كده",
+    "mail_bounce": "الإيميل رجع",
+    "mail_spam": "الإيميل اتعلّم كرسالة مزعجة",
+}
+
+
+def zone_place(zone_name):
+    """'القاهرة' for Cairo, else the city part of the zone: 'Chicago'."""
+    if zone_name == "Africa/Cairo":
+        return "القاهرة"
+    return (zone_name or "").split("/")[-1].replace("_", " ") or zone_name
 
 
 class BookingRequest(models.Model):
@@ -47,6 +67,9 @@ class BookingRequest(models.Model):
     email_mail_id = fields.Many2one("mail.mail", string="رسالة الإيميل", readonly=True, ondelete="set null",
                                     index="btree_not_null")
     email_note = fields.Char(string="سبب فشل الإيميل", readonly=True)
+    # One staff task per request: it changes as the request changes and closes when nothing is left to do.
+    owner_activity_id = fields.Many2one("mail.activity", string="مهمة الموظف", readonly=True, copy=False,
+                                        ondelete="set null")
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -91,17 +114,29 @@ class BookingRequest(models.Model):
             request.teacher_id, request.starts_at, request.minutes or 30, subject=request.subject_id or None,
             gender=request.teacher_gender or None, min_notice_hours=0)
         approver = request.create_uid if auto else self.env.user
+        if request.starts_at and request.starts_at <= fields.Datetime.now():
+            request.hold_ids._wahy_release()
+            request._flow().write({"state": "failed", "failure": "الميعاد فات", "auto": auto,
+                                   "approved_by_id": approver.id, "approved_on": fields.Datetime.now()})
+            request._wahy_tell_owner(_("الترايل فشل: الميعاد فات"),
+                                     _("الأسرة ما اتقالهاش إنه اتحجز. اعرض عليهم مواعيد تانية."))
+            return False
         if not free:
             request.hold_ids._wahy_release()
             request._flow().write({"state": "failed", "failure": "الميعاد ما بقاش فاضي وقت الموافقة", "auto": auto,
                                    "approved_by_id": approver.id, "approved_on": fields.Datetime.now()})
-            request._wahy_tell_owner(_("طلب التجربة %s فشل: الميعاد ما بقاش فاضي. اعرض على الأسرة مواعيد تانية.")
-                                     % request.name)
+            request._wahy_tell_owner(_("الترايل فشل: الميعاد اتحجز"),
+                                     _("الأسرة ما اتقالهاش إنه اتحجز. اعرض عليهم مواعيد تانية."))
             return False
         # The hold steps aside for the real booking (same transaction, teacher row locked).
         request.hold_ids._wahy_release("booked")
         if request.conversation_id:
-            return super()._wahy_book(auto=auto)
+            result = super()._wahy_book(auto=auto)
+            # The chat already has the inbox's own note; only a task that exists is brought up to date.
+            if request.state == "failed" and request._wahy_open_task():
+                request._wahy_tell_owner(_("الترايل فشل: %s") % (request.failure or "")[:60],
+                                         _("الأسرة ما اتقالهاش إنه اتحجز."), chat=False)
+            return result
         return request._wahy_book_without_chat(approver)
 
     def _wahy_book_without_chat(self, approver):
@@ -135,8 +170,8 @@ class BookingRequest(models.Model):
         if problem:
             request._flow().write({"state": "failed", "failure": problem, "approved_by_id": approver.id,
                                    "approved_on": fields.Datetime.now()})
-            request._wahy_tell_owner(_("طلب التجربة %(name)s فشل (%(why)s). الأسرة ما اتقالهاش إنه اتحجز.",
-                                       name=request.name, why=problem))
+            request._wahy_tell_owner(_("الترايل فشل: %s") % problem[:60],
+                                     _("الأسرة ما اتقالهاش إنه اتحجز."))
             return False
         if hasattr(session, "_wahy_create_google_meeting") and not session.join_url:
             try:
@@ -162,6 +197,7 @@ class BookingRequest(models.Model):
                                        "approved_on": fields.Datetime.now(), "failure": "رفضه الموظف"})
             result = True
         self.hold_ids._wahy_release()
+        self.sudo()._wahy_close_task(_("اترفض"))
         return result
 
     # Confirmation: email always; WhatsApp too when the chat can still take a free message. ---------------
@@ -174,7 +210,9 @@ class BookingRequest(models.Model):
             chat_ok = self._wahy_confirm_open_chat()
         email_ok = self._wahy_confirm_email()
         if not chat_ok and not email_ok:
-            self._wahy_tell_owner(_("الحصة اتحجزت (%s) بس ما وصلش للأسرة أي تأكيد. أكّد لهم بنفسك.") % self.name)
+            self._wahy_tell_owner(_("الترايل اتحجز وما وصلش تأكيد للأسرة"), _("أكّد لهم بنفسك."))
+        else:
+            self.sudo()._wahy_close_task(_("اتحجز: %s") % self._wahy_when_for_staff())
         return chat_ok or email_ok
 
     def _wahy_confirm_open_chat(self):
@@ -234,9 +272,11 @@ class BookingRequest(models.Model):
             request._flow().write({"email_state": new,
                                    "email_note": (mail.failure_reason or "")[:250] if new == "failed" else False})
             if new == "failed" and was != "failed":
-                request._wahy_tell_owner(_("إيميل تأكيد التجربة %(name)s ما وصلش للأسرة (%(why)s). اضغط إعادة الإرسال "
-                                           "أو أكّد لهم بنفسك.", name=request.name,
-                                           why=(mail.failure_reason or "سبب غير معروف")[:120]))
+                why = MAIL_FAILURE_AR.get(mail.failure_type) or _("سبب غير معروف، والتفاصيل في الطلب")
+                request._wahy_tell_owner(_("إيميل تأكيد الترايل ما وصلش"),
+                                         _("%s. اضغط إعادة الإرسال من الطلب، أو أكّد لهم بنفسك.") % why)
+            elif new == "sent" and request.state == "booked":
+                request._wahy_close_task(_("إيميل التأكيد اتبعت"))
 
     def action_wahy_retry_email(self):
         """Staff: send the confirmation email again after a failure or after adding the family's email."""
@@ -264,20 +304,61 @@ class BookingRequest(models.Model):
     # Held times that run out keep the request; the owner is told. ----------------------------------
     def _wahy_hold_expired(self):
         for request in self.filtered(lambda r: r.state == "pending"):
-            request._wahy_tell_owner(_("الميعاد المحجوز مؤقتًا لطلب %s خلصت مدته واتفك. الطلب لسه مفتوح، والميعاد "
-                                       "هيتفحص تاني وقت الموافقة.") % request.name)
+            request._wahy_tell_owner(_("ترايل مستني موافقتك"),
+                                     _("الحجز المؤقت خلص والميعاد اتفك. الطلب لسه مفتوح، والميعاد هيتفحص تاني "
+                                       "وقت الموافقة."))
 
-    def _wahy_tell_owner(self, text):
-        """A note in the chat when there is one; always a to-do for the family's owner."""
+    def _wahy_staff_zone(self):
+        self.ensure_one()
+        return self.sudo().family_id.owner_id.tz or "Africa/Cairo"
+
+    def _wahy_when_for_staff(self):
+        """'الاثنين 21 ديسمبر · 6:30 ص بتوقيت القاهرة (الأحد 20 ديسمبر · 10:30 م بتوقيت الأسرة، Chicago)'."""
+        self.ensure_one()
+        if not self.starts_at:
+            return ""
+        staff, family = self._wahy_staff_zone(), self._wahy_zone()
+        text = _("%(when)s بتوقيت %(place)s", when=arabic_label(self.starts_at, staff), place=zone_place(staff))
+        theirs = arabic_label(self.starts_at, family)
+        if theirs != arabic_label(self.starts_at, staff):
+            text += _(" (%(when)s بتوقيت الأسرة، %(place)s)", when=theirs, place=zone_place(family))
+        return text
+
+    def _wahy_open_task(self):
+        task = self.sudo().owner_activity_id.exists()
+        return task if task and getattr(task, "active", True) and not getattr(task, "date_done", False) else \
+            self.env["mail.activity"]
+
+    def _wahy_tell_owner(self, what, detail="", chat=True):
+        """One task per request on the family, kept up to date: a short title (student · what), then the time in
+        the staff's and the family's zones, the teacher, and what to do. A note in the chat when there is one."""
         self.ensure_one()
         request = self.sudo()
-        if request.conversation_id:
-            request.conversation_id._internal_note(text, request.family_id.owner_id.id)
+        student = request._wahy_student_label()
+        summary = f"{student} · {what}" if student else what
+        lines = [request._wahy_when_for_staff(), request.teacher_id.name or "", detail]
+        note = "<br/>".join(line for line in lines if line)
+        if chat and request.conversation_id:
+            request.conversation_id._internal_note(f"{summary}: {' · '.join(l for l in lines if l)}",
+                                                   request.family_id.owner_id.id)
         owner = request.family_id.owner_id or self.env.ref("base.user_admin", raise_if_not_found=False)
-        if owner:
-            request.family_id.activity_schedule("mail.mail_activity_data_todo", summary=text[:120], note=text,
-                                                user_id=owner.id,
-                                                date_deadline=fields.Date.context_today(self))
+        if not owner:
+            return
+        values = {"summary": summary[:120], "note": note, "user_id": owner.id,
+                  "date_deadline": fields.Date.context_today(self)}
+        task = request._wahy_open_task()
+        if task:
+            task.write(values)
+        else:
+            task = request.family_id.activity_schedule("mail.mail_activity_data_todo", **values)
+            request._flow().write({"owner_activity_id": task.id})
+
+    def _wahy_close_task(self, outcome):
+        """Mark the request's open task done, with what happened, so it leaves the family's to-do list."""
+        for request in self.sudo():
+            task = request._wahy_open_task()
+            if task:
+                task.action_feedback(feedback=f"{request._wahy_student_label()} · {outcome}")
 
 
 class Followup(models.Model):
@@ -298,6 +379,17 @@ class MailMail(models.Model):
     def write(self, vals):
         result = super().write(vals)
         if "state" in vals and self.ids:
-            requests = self.env["wahy.agent.booking.request"].sudo().search([("email_mail_id", "in", self.ids)])
-            requests._wahy_email_update()
+            # Odoo marks a mail failed just before it sends it, then writes the real outcome. Read the state once,
+            # right before the transaction commits, so a mail that is sent is never reported as failed.
+            pending = self.env.cr.precommit.data.setdefault("wahy_signup.mail_ids", set())
+            if not pending:
+                env = self.env(su=True)
+
+                def update():
+                    ids = env.cr.precommit.data.pop("wahy_signup.mail_ids", set())
+                    if ids:
+                        env["wahy.agent.booking.request"].search([("email_mail_id", "in", list(ids))]) \
+                            ._wahy_email_update()
+                self.env.cr.precommit.add(update)
+            pending.update(self.ids)
         return result

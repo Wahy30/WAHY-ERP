@@ -542,6 +542,7 @@ class TestSignup(SignupCase):
         Server = self.registry["ir.mail_server"]
         with patch.object(Server, "_connect__", side_effect=OSError("SMTP server down")):
             request.email_mail_id.send()
+        self.env.cr.flush()  # the state is read right before commit
         self.assertEqual(request.email_state, "failed")
         self.assertIn("SMTP server down", request.email_note)
         self.assertTrue(signup.family_id.activity_ids.filtered(lambda a: "إيميل" in (a.summary or "")))
@@ -551,6 +552,7 @@ class TestSignup(SignupCase):
         self.assertNotEqual(request.email_mail_id, first)
         # Odoo marks a delivered mail as sent; the request follows it.
         request.email_mail_id.write({"state": "sent"})
+        self.env.cr.flush()
         self.assertEqual(request.email_state, "sent")
         with self.assertRaises(UserError):
             request.with_user(self.sales).action_wahy_retry_email()
