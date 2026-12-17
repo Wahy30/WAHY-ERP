@@ -92,11 +92,13 @@ class TestTrialTasks(SignupCase):
         self.assertIn("Invalid recipient", request.email_note)
 
     def test_emails_are_sent_within_seconds_not_the_next_hour(self):
+        from unittest.mock import patch
         cron = self.env.ref("mail.ir_cron_mail_scheduler_action")
-        Trigger = self.env["ir.cron.trigger"].sudo()
-        before = Trigger.search_count([("cron_id", "=", cron.id)])
-        signup, request = self.submit("309")
+        Cron = self.registry["ir.cron"]
+        # The job itself may be switched off in a test copy, so check the ask, not the trigger row it makes.
+        with patch.object(Cron, "_trigger", autospec=True) as trigger:
+            signup, request = self.submit("309")
         self.assertTrue(self.env["mail.mail"].search([("model", "=", "wahy.signup"), ("res_id", "=", signup.id)]),
                         "the receipt email is queued")
-        self.assertGreater(Trigger.search_count([("cron_id", "=", cron.id)]), before,
-                           "and Odoo's mail job is asked to run now")
+        self.assertIn(cron.id, [call.args[0].id for call in trigger.call_args_list],
+                      "and Odoo's mail job is asked to run now")
