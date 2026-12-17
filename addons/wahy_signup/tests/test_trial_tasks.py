@@ -90,3 +90,13 @@ class TestTrialTasks(SignupCase):
         self.assertIn("عنوان إيميل الأسرة غلط", tasks.note)
         self.assertNotIn("Invalid recipient", tasks.note, "the technical reason stays on the request")
         self.assertIn("Invalid recipient", request.email_note)
+
+    def test_emails_are_sent_within_seconds_not_the_next_hour(self):
+        cron = self.env.ref("mail.ir_cron_mail_scheduler_action")
+        Trigger = self.env["ir.cron.trigger"].sudo()
+        before = Trigger.search_count([("cron_id", "=", cron.id)])
+        signup, request = self.submit("309")
+        self.assertTrue(self.env["mail.mail"].search([("model", "=", "wahy.signup"), ("res_id", "=", signup.id)]),
+                        "the receipt email is queued")
+        self.assertGreater(Trigger.search_count([("cron_id", "=", cron.id)]), before,
+                           "and Odoo's mail job is asked to run now")
