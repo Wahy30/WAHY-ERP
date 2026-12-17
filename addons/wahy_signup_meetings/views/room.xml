@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_lesson_room_form_both_times" model="ir.ui.view">
+        <field name="name">discuss.channel.lesson.room.both.times</field>
+        <field name="model">discuss.channel</field>
+        <field name="inherit_id" ref="wahy_meetings.view_lesson_room_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='wahy_session_ids']/list/field[@name='starts_at']" position="attributes">
+                <attribute name="string">الميعاد بتوقيتك</attribute>
+            </xpath>
+            <xpath expr="//field[@name='wahy_session_ids']/list/field[@name='starts_at']" position="after">
+                <field name="family_when"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

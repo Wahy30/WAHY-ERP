@@ -136,7 +136,8 @@
                             <field name="teacher_pref"/>
                             <field name="per_week"/>
                             <field name="preferred_times" optional="show"/>
-                            <field name="slot_starts_at" readonly="1"/>
+                            <field name="slot_starts_at" readonly="1" string="ميعاد التجربة بتوقيتك"/>
+                            <field name="slot_family_when" optional="show"/>
                             <field name="slot_teacher_id" readonly="1"/>
                             <field name="callback"/>
                             <field name="child_id" readonly="1"/>
@@ -203,6 +204,7 @@
         <field name="inherit_id" ref="wahy_inbox_agents.view_booking_request_list"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='state']" position="before">
+                <field name="family_when" optional="show"/>
                 <field name="source"/>
                 <field name="hold_expires_at" optional="show"/>
             </xpath>
@@ -213,7 +215,11 @@
         <field name="model">wahy.agent.booking.request</field>
         <field name="inherit_id" ref="wahy_inbox_agents.view_booking_request_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='starts_at']" position="attributes">
+                <attribute name="string">الميعاد بتوقيتك</attribute>
+            </xpath>
             <xpath expr="//field[@name='starts_at']" position="after">
+                <field name="family_when"/>
                 <field name="source"/>
                 <field name="subject_id" invisible="not subject_id"/>
                 <field name="teacher_gender" invisible="not teacher_gender"/>
@@ -328,6 +334,7 @@
                             <field name="start_hour" widget="float_time"/>
                             <field name="end_hour" widget="float_time"/>
                             <field name="timezone"/>
+                            <field name="staff_time"/>
                         </list>
                     </field>
                 </page>

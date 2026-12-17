@@ -5,6 +5,7 @@ from . import booking
 from . import link
 from . import options
 from . import preferred
+from . import both_times
 from . import trial_settings
 from . import signup
 from . import context

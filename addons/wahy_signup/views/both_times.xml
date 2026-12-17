@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Every family time on a staff screen shows twice: in your zone (Odoo's own) and in the family's. -->
+    <record id="view_session_list_both_times" model="ir.ui.view">
+        <field name="name">wahy.session.list.both.times</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_list"/>
+        <field name="arch" type="xml">
+            <field name="starts_at" position="attributes">
+                <attribute name="string">الميعاد بتوقيتك</attribute>
+            </field>
+            <field name="starts_at" position="after">
+                <field name="family_when" optional="show"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_session_form_both_times" model="ir.ui.view">
+        <field name="name">wahy.session.form.both.times</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='when']/field[@name='starts_at']" position="attributes">
+                <attribute name="string">الميعاد بتوقيتك</attribute>
+            </xpath>
+            <xpath expr="//group[@name='when']/field[@name='starts_at']" position="after">
+                <field name="family_when" invisible="not family_when"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_session_calendar_both_times" model="ir.ui.view">
+        <field name="name">wahy.session.calendar.both.times</field>
+        <field name="model">wahy.session</field>
+        <field name="inherit_id" ref="wahy_operations.view_session_calendar"/>
+        <field name="arch" type="xml">
+            <field name="child_id" position="after">
+                <field name="family_when"/>
+            </field>
+        </field>
+    </record>
+    <record id="view_subscription_form_both_times" model="ir.ui.view">
+        <field name="name">wahy.subscription.form.both.times</field>
+        <field name="model">wahy.subscription</field>
+        <field name="inherit_id" ref="wahy_operations.view_subscription_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='slot_ids']/list/field[@name='start_hour']" position="attributes">
+                <attribute name="string">الساعة بتوقيت الأسرة</attribute>
+            </xpath>
+            <xpath expr="//field[@name='slot_ids']/list/field[@name='start_hour']" position="after">
+                <field name="staff_time"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_inbox_booking_both_times" model="ir.ui.view">
+        <field name="name">wahy.inbox.booking.both.times</field>
+        <field name="model">wahy.inbox.booking</field>
+        <field name="inherit_id" ref="wahy_inbox.book_form"/>
+        <field name="arch" type="xml">
+            <field name="starts_at" position="attributes">
+                <attribute name="string">بداية التجربة بتوقيتك</attribute>
+            </field>
+            <field name="starts_at" position="after">
+                <field name="family_when" invisible="not family_when"/>
+            </field>
+        </field>
+    </record>
+</odoo>

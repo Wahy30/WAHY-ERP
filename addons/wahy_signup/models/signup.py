@@ -647,11 +647,20 @@ class SignupStudent(models.Model):
     preferred_time_ids = fields.One2many("wahy.preferred.time", "signup_student_id", string="الأوقات المناسبة")
     slot_teacher_id = fields.Many2one("wahy.teacher", string="مدرّس التجربة")
     slot_starts_at = fields.Datetime(string="ميعاد التجربة")
+    slot_family_when = fields.Char(string="الميعاد بتوقيت الأسرة", compute="_compute_slot_family_when")
     callback = fields.Boolean(string="اطلب نكلمه")
     child_id = fields.Many2one("wahy.child", string="الطالب في النظام", readonly=True, ondelete="set null")
     request_id = fields.Many2one("wahy.agent.booking.request", string="طلب الحجز", readonly=True,
                                  ondelete="set null")
     followup_id = fields.Many2one("wahy.followup", string="مهمة المتابعة", readonly=True, ondelete="set null")
+
+    @api.depends("slot_starts_at", "signup_id.timezone")
+    def _compute_slot_family_when(self):
+        from .booking import family_when
+        for line in self:
+            zone = line.signup_id.timezone or line.signup_id.family_id.timezone or "Africa/Cairo"
+            line.slot_family_when = family_when(line.slot_starts_at, zone, english=False) \
+                if line.slot_starts_at else False
 
     def _wahy_child(self, family, self_student):
         """The family's student for this line: the same name reused, a new one created, or none when a name is

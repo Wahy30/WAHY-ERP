@@ -37,7 +37,7 @@
 <div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#2a2116">
     <p>Assalamu alaikum,</p>
     <p><t t-out="object._wahy_student_label()"/>'s free trial with Wahy Academy is confirmed for
-    <strong><t t-out="object._wahy_when_label()"/></strong> (your local time).</p>
+    <strong><t t-out="object._wahy_when_label()"/></strong>.</p>
     <p>We'll send the class link before it starts, inshaAllah.</p>
     <p>Wahy Academy</p>
 </div>

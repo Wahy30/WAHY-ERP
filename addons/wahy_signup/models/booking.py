@@ -38,11 +38,24 @@ MAIL_FAILURE_AR = {
 }
 
 
+def zone_city(zone_name):
+    """The city part of a zone, as the family's English messages name it: 'Chicago', 'New York'."""
+    return (zone_name or "").split("/")[-1].replace("_", " ") or zone_name
+
+
 def zone_place(zone_name):
     """'القاهرة' for Cairo, else the city part of the zone: 'Chicago'."""
     if zone_name == "Africa/Cairo":
         return "القاهرة"
-    return (zone_name or "").split("/")[-1].replace("_", " ") or zone_name
+    return zone_city(zone_name)
+
+
+def family_when(utc, zone_name, english=True):
+    """The time for the family, with the city of its zone so a wrong zone is easy to spot:
+    'Monday 21 December, 6:00 AM (Casablanca time)' or 'الاثنين 21 ديسمبر · 6:00 ص بتوقيت Casablanca'."""
+    if english:
+        return f"{english_label(utc, zone_name)} ({zone_city(zone_name)} time)"
+    return f"{arabic_label(utc, zone_name)} بتوقيت {zone_place(zone_name)}"
 
 
 class BookingRequest(models.Model):
@@ -68,6 +81,8 @@ class BookingRequest(models.Model):
                                     index="btree_not_null")
     email_note = fields.Char(string="سبب فشل الإيميل", readonly=True)
     # One staff task per request: it changes as the request changes and closes when nothing is left to do.
+    family_when = fields.Char(string="الميعاد بتوقيت الأسرة", compute="_compute_family_when",
+                              help="نفس الميعاد بالتوقيت اللي الأسرة اختارته. خانة الميعاد فوقها بتوقيتك أنت.")
     owner_activity_id = fields.Many2one("mail.activity", string="مهمة الموظف", readonly=True, copy=False,
                                         ondelete="set null")
 
@@ -231,7 +246,7 @@ class BookingRequest(models.Model):
         template = (params.get_str(PARAM_CONFIRM_EN) or DEFAULT_CONFIRM_EN) if english else \
             (params.get_str(PARAM_CONFIRM_AR) or DEFAULT_CONFIRM_AR)
         zone = request._wahy_zone()
-        when = english_label(request.starts_at, zone) if english else arabic_label(request.starts_at, zone)
+        when = family_when(request.starts_at, zone, english)
         try:
             text = template.format(student=request._wahy_student_label(), when=when)
         except (KeyError, IndexError, ValueError):
@@ -295,7 +310,13 @@ class BookingRequest(models.Model):
 
     def _wahy_when_label(self):
         self.ensure_one()
-        return english_label(self.starts_at, self._wahy_zone())
+        return family_when(self.starts_at, self._wahy_zone())
+
+    @api.depends("starts_at", "timezone", "family_id.timezone")
+    def _compute_family_when(self):
+        for request in self:
+            request.family_when = family_when(request.starts_at, request._wahy_zone(), english=False) \
+                if request.starts_at else False
 
     def _wahy_student_label(self):
         self.ensure_one()
